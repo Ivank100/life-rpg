@@ -16,7 +16,10 @@
     "db:seed": "tsx src/db/seed.ts",
     "db:studio": "drizzle-kit studio",
     "test:e2e": "playwright test",
-    "e2e:prepare": "rm -f data/e2e.db data/e2e.db-wal data/e2e.db-shm && tsx src/db/seed.ts --demo && next build"
+    "e2e:prepare": "rm -f data/e2e.db data/e2e.db-wal data/e2e.db-shm && tsx src/db/seed.ts --demo && next build",
+    "db:backup": "tsx src/db/backupCli.ts backup",
+    "db:backups": "tsx src/db/backupCli.ts list",
+    "db:restore": "tsx src/db/backupCli.ts restore"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

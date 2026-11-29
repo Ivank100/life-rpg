@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from 'react';
 import { validateQuestDraft, type DraftErrors, type QuestDraft } from '@/lib/game/quests';
-import type { ActionResult } from '@/server/actions/quests';
+import type { ActionResult } from '@/lib/actionResult';
 import { QuestFields } from './QuestFields';
 import styles from './QuestLog.module.css';
 

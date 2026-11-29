@@ -1,0 +1,104 @@
+.intro {
+  display: grid;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-4);
+  line-height: 1.05;
+}
+
+.lede {
+  margin: 0;
+  font-size: var(--step-1);
+  line-height: 1.45;
+  max-width: 30em;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.list li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 14px 8px;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 2px;
+}
+
+.card:hover {
+  background: color-mix(in srgb, var(--c) 8%, transparent);
+}
+
+.roundel {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--c);
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 8%, transparent);
+}
+
+.roundel svg {
+  width: 26px;
+  height: 26px;
+}
+
+.body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-2);
+  line-height: 1;
+}
+
+.card:hover .name {
+  color: var(--c);
+}
+
+.level {
+  font-style: italic;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.level :global(.num) {
+  font-style: normal;
+  font-weight: 700;
+  font-size: var(--step-1);
+  color: var(--ink);
+}
+
+.meta {
+  font-style: italic;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}

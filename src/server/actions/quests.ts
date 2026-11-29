@@ -9,11 +9,10 @@
  * the same response.
  */
 import { refresh } from 'next/cache';
-import { getDb } from '@/db/client';
+import { backupBeforeChange, getDb } from '@/db/client';
 import * as store from '@/db/questStore';
-import { isQuestKind, validateQuestDraft, type DraftErrors } from '@/lib/game/quests';
-
-export type ActionResult = { ok: true } | { ok: false; error: string; fieldErrors?: DraftErrors };
+import type { ActionResult } from '@/lib/actionResult';
+import { isQuestKind, validateQuestDraft } from '@/lib/game/quests';
 
 const BAD_REQUEST: ActionResult = { ok: false, error: 'That request didn’t make sense. Reload the page and try again.' };
 
@@ -24,12 +23,13 @@ function isId(value: unknown): value is string {
 function done(result: store.StoreResult<unknown>): ActionResult {
   if (!result.ok) return { ok: false, error: result.error };
   refresh();
-  return { ok: true };
+  return { ok: true, data: null };
 }
 
 export async function createQuestAction(input: unknown): Promise<ActionResult> {
   const draft = validateQuestDraft(input);
   if (!draft.ok) return { ok: false, error: 'Check the quest details.', fieldErrors: draft.errors };
+  backupBeforeChange();
   return done(store.createQuest(getDb(), draft.value));
 }
 
@@ -37,20 +37,24 @@ export async function updateQuestAction(id: unknown, input: unknown): Promise<Ac
   if (!isId(id)) return BAD_REQUEST;
   const draft = validateQuestDraft(input);
   if (!draft.ok) return { ok: false, error: 'Check the quest details.', fieldErrors: draft.errors };
+  backupBeforeChange();
   return done(store.updateQuest(getDb(), id, draft.value));
 }
 
 export async function archiveQuestAction(id: unknown): Promise<ActionResult> {
   if (!isId(id)) return BAD_REQUEST;
+  backupBeforeChange();
   return done(store.archiveQuest(getDb(), id));
 }
 
 export async function restoreQuestAction(id: unknown): Promise<ActionResult> {
   if (!isId(id)) return BAD_REQUEST;
+  backupBeforeChange();
   return done(store.restoreQuest(getDb(), id));
 }
 
 export async function reorderQuestsAction(kind: unknown, ids: unknown): Promise<ActionResult> {
   if (!isQuestKind(kind) || !Array.isArray(ids) || ids.length > 200 || !ids.every(isId)) return BAD_REQUEST;
+  backupBeforeChange();
   return done(store.reorderQuests(getDb(), kind, ids));
 }

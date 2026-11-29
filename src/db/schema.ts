@@ -7,6 +7,7 @@
  * the game (`local_day`) are stored as 'YYYY-MM-DD' in the hero's time zone.
  */
 import { index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { COMPLETION_SOURCES, PATH_RUN_STATUSES } from '@/lib/game/paths';
 import { QUEST_KINDS } from '@/lib/game/quests';
 import { STAT_KEYS } from '@/lib/game/stats';
 import { TIER_KEYS } from '@/lib/game/xp';
@@ -43,6 +44,11 @@ export const quests = sqliteTable('quests', {
  * The event log: one row per finished quest. XP totals, levels, streaks and
  * the chronicle are all derived from it. The reward is stored as it was at
  * the time (including any catch-up bonus), so history never changes.
+ *
+ * `source` says where a completion came from: one of the hero's own quests,
+ * a step of a path, or the bonus for finishing a path. Abandoning a path
+ * sets `forfeited_at` on its completions: they stay in history but no
+ * longer count for XP.
  */
 export const completions = sqliteTable(
   'completions',
@@ -51,19 +57,45 @@ export const completions = sqliteTable(
     questId: text('quest_id').references(() => quests.id, { onDelete: 'set null' }),
     questTitle: text('quest_title').notNull(),
     stat: text('stat', { enum: STAT_KEYS }).notNull(),
-    tier: text('tier', { enum: TIER_KEYS }).notNull(),
+    /** Difficulty of the hero's own quests; null for path steps. */
+    tier: text('tier', { enum: TIER_KEYS }),
     baseXp: integer('base_xp').notNull(),
     multiplier: real('multiplier').notNull(),
     xp: integer('xp').notNull(),
     completedAt: integer('completed_at', { mode: 'timestamp_ms' }).notNull(),
     localDay: text('local_day').notNull(),
+    source: text('source', { enum: COMPLETION_SOURCES }).notNull().default('quest'),
+    pathRunId: text('path_run_id').references(() => pathRuns.id),
+    /** 1-based step number for path steps. */
+    pathStep: integer('path_step'),
+    forfeitedAt: integer('forfeited_at', { mode: 'timestamp_ms' }),
   },
   (t) => [
     index('completions_quest_day_idx').on(t.questId, t.localDay),
     index('completions_completed_at_idx').on(t.completedAt),
+    index('completions_path_run_idx').on(t.pathRunId),
   ],
+);
+
+/**
+ * Each time the hero starts a path. The path itself (name, steps) lives in
+ * the code's path library (src/lib/game/paths.ts); this records the hero's
+ * journey along it. A path started again later gets a new run.
+ */
+export const pathRuns = sqliteTable(
+  'path_runs',
+  {
+    id: text('id').primaryKey(),
+    pathId: text('path_id').notNull(),
+    status: text('status', { enum: PATH_RUN_STATUSES }).notNull(),
+    startedAt: integer('started_at', { mode: 'timestamp_ms' }).notNull(),
+    /** When it was finished or abandoned. */
+    endedAt: integer('ended_at', { mode: 'timestamp_ms' }),
+  },
+  (t) => [index('path_runs_path_idx').on(t.pathId)],
 );
 
 export type ProfileRow = typeof profile.$inferSelect;
 export type QuestRow = typeof quests.$inferSelect;
 export type CompletionRow = typeof completions.$inferSelect;
+export type PathRunRow = typeof pathRuns.$inferSelect;

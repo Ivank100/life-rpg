@@ -24,7 +24,8 @@ export default defineConfig({
   webServer: {
     command: `npm run e2e:prepare && npx next start -H 127.0.0.1 -p ${PORT}`,
     url: `http://127.0.0.1:${PORT}`,
-    env: { DATABASE_PATH: 'data/e2e.db' },
+    // A throwaway database with backups off, so tests never touch your save or its backups.
+    env: { DATABASE_PATH: 'data/e2e.db', LIFE_RPG_BACKUPS: 'off' },
     reuseExistingServer: false,
     timeout: 240_000,
   },

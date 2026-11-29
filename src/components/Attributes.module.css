@@ -50,6 +50,14 @@
 .name {
   font-weight: 700;
   font-size: 18px;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.name:hover {
+  color: var(--c);
+  border-bottom-color: currentColor;
 }
 
 .abbr {
@@ -87,24 +95,8 @@
   color: var(--ink-soft);
 }
 
-/* XP bar drawn in ink: a fine track, the filled part hatched in the pigment */
 .bar {
-  position: relative;
-  height: 9px;
   margin: 7px 0 4px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 1px;
-  background: rgba(255, 250, 235, 0.35);
-  overflow: hidden;
-}
-
-.bar > span {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background:
-    repeating-linear-gradient(135deg, rgba(255, 245, 220, 0.28) 0 1.5px, transparent 1.5px 4.5px),
-    var(--c);
-  transition: width 0.5s ease;
 }
 
 .foot {

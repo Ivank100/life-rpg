@@ -1,0 +1,150 @@
+/*
+ * Wide screens: a running header printed across the top of the open book.
+ * It lies over the two pages (same columns, same margins) rather than inside
+ * them; Journal.module.css leaves room for it with --head-top and --head-h.
+ */
+.head {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--book-pad) + var(--head-top));
+  left: var(--book-pad);
+  right: var(--book-pad);
+  height: var(--head-h);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  pointer-events: none; /* only the links take the mouse, not the strip */
+}
+
+.verso,
+.recto {
+  list-style: none;
+  margin: 0 var(--page-pad-x);
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  /* A printer's double rule under the header */
+  border-bottom: 3px double var(--rule-strong);
+}
+
+.verso {
+  gap: 24px;
+}
+
+.recto {
+  justify-content: flex-end;
+  gap: 15px;
+}
+
+.chapter,
+.pillar {
+  position: relative;
+  display: block;
+  padding-bottom: 7px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  pointer-events: auto;
+  transition: color 0.15s ease;
+}
+
+.chapter {
+  font-size: 17px;
+  color: var(--ink-soft);
+}
+
+/* On a pillar page, Pillars is the section you're in */
+.chapter.inSection {
+  color: var(--ink);
+}
+
+.pillar {
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  /* Each pigment, deepened a little with ink so even the gold reads on vellum */
+  color: color-mix(in srgb, var(--c) 85%, var(--ink));
+}
+
+.chapter:hover,
+.chapter[aria-current='page'] {
+  color: var(--rubric);
+}
+
+/* The open chapter is inked over the rule in its own colour */
+.chapter::after,
+.pillar::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
+  height: 3px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.pillar::after {
+  left: -2px;
+  right: calc(-2px + 0.06em); /* the trailing letter-spacing */
+}
+
+.chapter:hover::after,
+.pillar:hover::after {
+  opacity: 0.3;
+}
+
+.chapter[aria-current='page']::after,
+.pillar[aria-current='page']::after {
+  opacity: 1;
+}
+
+/* Phones: a bar along the bottom of the screen */
+.bar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .head {
+    display: none;
+  }
+
+  .bar {
+    list-style: none;
+    margin: 0;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+    background: linear-gradient(180deg, var(--oxblood), var(--oxblood-dark));
+    border-top: 2px solid var(--brass);
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.5);
+  }
+
+  .barLink {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 6px 4px;
+    color: var(--vellum);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 4px;
+  }
+
+  .barLink svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .barLink[aria-current='page'] {
+    color: var(--gold-light);
+    background: rgba(0, 0, 0, 0.2);
+  }
+}

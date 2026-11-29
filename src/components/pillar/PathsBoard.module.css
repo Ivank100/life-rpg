@@ -1,0 +1,292 @@
+.board {
+  display: grid;
+  gap: 34px;
+  min-width: 0;
+}
+
+.activeList {
+  display: grid;
+  gap: 26px;
+}
+
+/* A path under way: a framed leaf within the page */
+.path {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--rule-strong);
+  border-left: 3px solid var(--c);
+  border-radius: 2px;
+  background: rgba(255, 250, 235, 0.38);
+}
+
+.pathHeader {
+  display: grid;
+  gap: 6px;
+}
+
+.pathName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-2);
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.summary {
+  margin: 0;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.progressText {
+  font-style: italic;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* The steps, in order: sealed, current, locked */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  position: relative;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 7px 6px 7px 0;
+}
+
+/* A thread of ink joining the steps */
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: calc(50% + 15px);
+  height: calc(100% - 30px);
+  border-left: 1.5px dotted var(--rule-strong);
+}
+
+/* Between finished steps the thread is solid, in the pillar's pigment */
+.done:not(:last-child)::after {
+  border-left: 1.5px solid var(--c);
+}
+
+.current {
+  background: color-mix(in srgb, var(--c) 10%, transparent);
+  border-radius: 2px;
+}
+
+.stepTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.done .stepTitle {
+  color: var(--ink-soft);
+}
+
+.current .stepTitle {
+  font-weight: 700;
+}
+
+.locked .stepTitle,
+.locked .stepXp {
+  color: color-mix(in srgb, var(--ink-soft) 70%, transparent);
+}
+
+.stepXp {
+  font-weight: 700;
+  font-size: var(--step--1);
+  white-space: nowrap;
+}
+
+.tick,
+.seal,
+.lock {
+  width: 30px;
+  height: 30px;
+  margin-left: 2px;
+  display: grid;
+  place-items: center;
+}
+
+.tick svg,
+.seal svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* The current step's box, in the pillar's pigment */
+.tick {
+  padding: 0;
+  border: 1.5px solid var(--c);
+  border-radius: 2px;
+  background: var(--vellum-light);
+  color: transparent;
+  cursor: pointer;
+}
+
+.tick:hover:not(:disabled) {
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, var(--vellum-light));
+}
+
+.tick:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.seal {
+  border-radius: 48% 52% 50% 50% / 52% 46% 54% 48%;
+  border: 1px solid #5a120e;
+  color: var(--gold-light);
+  background: radial-gradient(circle at 38% 32%, #c4402b 0%, #8e211a 55%, #5a120e 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 0 3px rgba(0, 0, 0, 0.14);
+}
+
+.seal svg {
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6));
+}
+
+.stamp {
+  animation: stamp 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes stamp {
+  0% {
+    transform: scale(1.7) rotate(-14deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.9) rotate(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+.lock {
+  color: color-mix(in srgb, var(--ink-soft) 60%, transparent);
+}
+
+.lock svg {
+  width: 17px;
+  height: 17px;
+}
+
+.pathFooter {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+}
+
+.abandonLink {
+  font: inherit;
+  font-style: italic;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 3px;
+}
+
+.abandonLink:hover:not(:disabled) {
+  color: var(--bad);
+}
+
+.confirm {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--bad);
+  border-radius: 2px;
+  background: rgba(165, 50, 31, 0.06);
+}
+
+.confirm p {
+  margin: 0;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Paths that can be started */
+.available {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.availableItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 18px;
+  align-items: start;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.availableItem:last-child {
+  border-bottom: 0;
+}
+
+.availableText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.availableName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--step-1);
+  color: var(--ink);
+}
+
+.availableMeta {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+@media (max-width: 520px) {
+  .path {
+    padding: 14px 12px 12px;
+  }
+  .availableItem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .availableItem :global(.btn) {
+    justify-self: start;
+  }
+}

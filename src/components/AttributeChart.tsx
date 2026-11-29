@@ -4,18 +4,22 @@ import styles from './AttributeChart.module.css';
 const CX = 170;
 const CY = 152;
 const R = 104;
+const N = STATS.length;
+
+function angle(i: number): number {
+  return -Math.PI / 2 + (i * 2 * Math.PI) / N;
+}
 
 function point(i: number, r: number): [number, number] {
-  const angle = -Math.PI / 2 + (i * Math.PI) / 3;
-  return [CX + r * Math.cos(angle), CY + r * Math.sin(angle)];
+  return [CX + r * Math.cos(angle(i)), CY + r * Math.sin(angle(i))];
 }
 
 const fmt = (p: [number, number]) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
 
 /**
- * Hexagon chart of the six attribute levels, drawn like ink on a map.
- * The outer ring is the scale: the next multiple of 5 at or above the
- * highest level (minimum 5).
+ * A chart of the pillar levels, one point per pillar, drawn like ink on a
+ * map. The outer ring is the scale: the next multiple of 5 at or above the
+ * highest level (minimum 5). Each label links to its pillar's page.
  */
 export function AttributeChart({ levels }: { levels: StatRecord<number> }) {
   const highest = Math.max(...STATS.map((s) => levels[s.key]));
@@ -54,15 +58,18 @@ export function AttributeChart({ levels }: { levels: StatRecord<number> }) {
         ))}
         {STATS.map((s, i) => {
           const [x, y] = point(i, R + 20);
-          const anchor = Math.abs(x - CX) < 2 ? 'middle' : x > CX ? 'start' : 'end';
-          const dy = i === 0 ? -2 : i === 3 ? 12 : 5;
+          const cos = Math.cos(angle(i));
+          const sin = Math.sin(angle(i));
+          const anchor = Math.abs(cos) < 0.15 ? 'middle' : cos > 0 ? 'start' : 'end';
           return (
-            <text key={s.key} className={styles.label} x={x.toFixed(1)} y={(y + dy).toFixed(1)} textAnchor={anchor}>
-              <tspan style={{ fill: `var(--${s.key})` }}>{s.abbr}</tspan>
-              <tspan className={styles.value} dx={5}>
-                {levels[s.key]}
-              </tspan>
-            </text>
+            <a key={s.key} href={`/pillars/${s.key}`} className={styles.link} aria-hidden="true" tabIndex={-1}>
+              <text className={styles.label} x={x.toFixed(1)} y={(y + 5 + 8 * sin).toFixed(1)} textAnchor={anchor}>
+                <tspan style={{ fill: `var(--${s.key})` }}>{s.abbr}</tspan>
+                <tspan className={styles.value} dx={5}>
+                  {levels[s.key]}
+                </tspan>
+              </text>
+            </a>
           );
         })}
       </svg>

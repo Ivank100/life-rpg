@@ -39,9 +39,10 @@
   --body: #8f2b1c; /* cinnabar */
   --mind: #2c4f8c; /* lapis */
   --wealth: #87620f; /* ochre */
-  --bonds: #8e2f5b; /* madder */
-  --will: #5a3a80; /* tyrian purple */
-  --adventure: #2e6a55; /* verdigris */
+  --social: #8e2f5b; /* madder */
+  --spirit: #5a3a80; /* tyrian purple */
+  --adventure: #2f6a37; /* verdigris */
+  --creative: #1b6878; /* azurite */
 
   /* Font variables come from next/font in layout.tsx. */
   --font-display: var(--font-grenze), 'Iowan Old Style', Georgia, serif;

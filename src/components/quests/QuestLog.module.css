@@ -100,15 +100,48 @@
   opacity: 0.2;
 }
 
-/* A hand-ruled box; once done it becomes a red wax seal */
+/* A hand-ruled box you tick; once done it becomes a red wax seal */
 .check {
   width: 30px;
   height: 30px;
+  padding: 0;
   border: 1.5px solid var(--ink-soft);
   border-radius: 2px;
+  background: transparent;
   display: grid;
   place-items: center;
   color: transparent;
+  cursor: pointer;
+}
+
+/* Hovering an open box shows a faint tick in the attribute's pigment */
+.check:hover:not(:disabled) {
+  color: var(--c);
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 8%, transparent);
+}
+
+.check:disabled {
+  cursor: default;
+}
+
+/* The seal pressed onto the page, only for the quest just ticked */
+.stamp {
+  animation: stamp 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes stamp {
+  0% {
+    transform: scale(1.7) rotate(-14deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.9) rotate(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
 }
 
 .check svg {
@@ -126,6 +159,13 @@
 
 .done .check svg {
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6));
+}
+
+.done .check:hover:not(:disabled) {
+  color: var(--gold-light);
+  border-color: #5a120e;
+  background: radial-gradient(circle at 38% 32%, #c4402b 0%, #8e211a 55%, #5a120e 100%);
+  filter: brightness(1.1);
 }
 
 .body {

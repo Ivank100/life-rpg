@@ -1,0 +1,44 @@
+.finishedList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.finishedList li {
+  display: grid;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.finishedList li:last-child {
+  border-bottom: 0;
+}
+
+.finishedName {
+  font-weight: 700;
+}
+
+.finishedName::before {
+  content: '✦ ';
+  color: var(--gold);
+}
+
+.finishedMeta {
+  font-style: italic;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* On phones: the pillar, then its paths, then what's been done */
+@media (max-width: 900px) {
+  .paths {
+    order: 1;
+  }
+  .deeds {
+    order: 2;
+  }
+  .finished {
+    order: 3;
+  }
+}

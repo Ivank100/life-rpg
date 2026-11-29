@@ -53,6 +53,15 @@
   stroke-width: 2;
 }
 
+/* Chart labels are shortcuts for the mouse; the attribute list below has the accessible links. */
+.link {
+  cursor: pointer;
+}
+
+.link:hover .label {
+  text-decoration: underline;
+}
+
 .label {
   font-family: var(--font-text);
   font-size: 14px;

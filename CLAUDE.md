@@ -2,9 +2,11 @@
 
 # Life RPG
 
-A personal "life as a fantasy RPG" tracker: six attributes (Body, Mind, Wealth,
-Bonds, Discipline, Adventure), daily and one-time quests, XP and levels, streaks,
-catch-up bonuses and rust. Single user, runs locally, data in SQLite. A phone app
+A personal "life as a fantasy RPG" tracker: seven fixed pillars (Body, Mind, Wealth,
+Social, Spirit, Adventure, Creative), daily and one-time quests, paths (ordered
+step-by-step programs inside a pillar), XP and levels, streaks, catch-up bonuses and
+rust. Game design is decided with the owner first; the source of truth for pillars
+and paths is `docs/spec-pillars-and-paths.md`. Single user, runs locally, data in SQLite. A phone app
 comes later, so game rules stay framework-free.
 
 The owner builds this with Claude to ship fast and to learn: when introducing a
@@ -22,20 +24,27 @@ it in a sentence or two.
 - `npm run db:migrate`: apply migrations (also happens automatically when the app opens the DB)
 - `npm run db:seed [-- --demo] [-- --reset]`: create a save; refuses to overwrite one without `--reset`
 - `npm run db:studio`: browse the database in Drizzle Studio
+- `npm run db:backup` / `db:backups` / `db:restore -- <name> [--yes]`: backups (see `src/db/backup.ts`). Never run a restore with `--yes` against the owner's real save unless they ask.
 
 ## Layout
 
 - `src/lib/game/`: pure game rules (XP curve, levels, classes, streaks, days, `buildSheet`). No React, no DB, no Next imports. Every rule has a test beside it.
 - `src/db/`: Drizzle schema, connection (`getDb()`, `openDb(':memory:')` for tests), migrate and seed scripts, and `*Store.ts` modules with the write operations (each takes the db as a parameter and returns `{ ok, value } | { ok: false, error }`). DB file: `data/life-rpg.db` (gitignored), override with `DATABASE_PATH`.
-- `src/server/`: server-only data loaders (`sheet.ts`) and Server Actions (`actions/*.ts`, `'use server'`).
+- `src/server/`: server-only data loaders (`game.ts`: one cached `loadGame()` per request feeding every page) and Server Actions (`actions/*.ts`, `'use server'`).
+- Routes: `/` Today, `/pillars` overview, `/pillars/[pillar]` (pillar chapter with its paths), `/history` (filters via `?pillar=&path=&page=`). Every page renders inside `components/journal/Journal` with a `chapter` prop that drives the running header across the top of the book (desktop: Today / Pillars / History on the left page, the pillars as STR, INT, ... on the right) / bottom bar (phone).
+- Paths: library in `src/lib/game/paths.ts` (code, mock content; path ids are stored in saves, never rename them), runs in the `path_runs` table, step/finish completions in `completions` (`source`, `path_run_id`, `path_step`, `forfeited_at`). Rules in `src/db/pathStore.ts`; views in `src/lib/game/pathView.ts`. XP numbers are placeholders (`pathStepXp`, `PATH_FINISH_XP`).
 - `src/components/`: Server Components by default, each with a `*.module.css`. Interactive parts are Client Components (`'use client'`), currently `components/quests/*` and `Toast`.
 - `src/app/`: routes, root layout (fonts), `globals.css` (design tokens + shared primitives like `.tag`).
 
 ## Rules that matter
 
+- **Backups:** `openDb` backs up an existing save before pending migrations (`before-migration`) and makes the daily copy; every mutating Server Action calls `backupBeforeChange()` before writing; `db:seed --reset` and restores make labelled safety copies. Copies use `VACUUM INTO` to a `.partial` file then rename. Daily copies are pruned to 30; labelled ones never. Tests and e2e run with backups off (`openDb(':memory:')` / `LIFE_RPG_BACKUPS=off`). Scripts that open the DB must close it (`db.$client.close()`), or the leftover -wal/-shm files make `db:restore` think the app is running.
+- **Forfeited completions** (from an abandoned path) stay in the log and in history (crossed out) but never count for XP, streaks or levels: filter on `forfeitedAt` everywhere XP is summed.
+- **Migrations:** after `db:generate`, read the SQL. drizzle-kit's SQLite table rebuilds can copy columns that don't exist in the old table (it did in `0002_paths.sql`; fixed by hand). Rehearse on a copy of a backup before it touches the real save. In development, `getDb()` applies new migrations to the running server's connection (after a `before-migration` backup).
 - **Completions are an event log.** Never store XP totals, levels or streaks; derive them in `buildSheet`. A completion stores the reward as awarded (with multiplier) plus a snapshot of the quest title.
 - **Days are the hero's local calendar days** (`profile.time_zone`), as `YYYY-MM-DD` strings via `lib/game/days.ts`. Never use `new Date().toDateString()` or server-local dates for game logic.
-- **Next.js 16 with Cache Components**: better-sqlite3 is synchronous, so any DB read in a render path must `await io()` (from `next/cache`) first and sit under a `<Suspense>`, or it gets frozen into the build. See `src/server/sheet.ts`.
+- **Next.js 16 with Cache Components**: better-sqlite3 is synchronous, so any DB read in a render path must `await io()` (from `next/cache`) first and sit under a `<Suspense>`, or it gets frozen into the build. See `src/server/game.ts`.
+- **URL data goes inside Suspense too**: with Partial Prefetching, every link to a route shares one prefetched shell, so a page must not `await params` / `searchParams` at its top level. Pass the promise into a child under `<Suspense>` and await it there (see `app/pillars/[pillar]/page.tsx`, `app/history/page.tsx`). A `notFound()` there streams the not-found page with status 200 plus `noindex`, which is expected. The dev server reports these warnings through its MCP endpoint: POST `tools/call` `get_errors` to `http://127.0.0.1:3000/_next/mcp` after loading the page in a browser.
 - Mutations: Client Component → Server Action (`src/server/actions`) → store function (`src/db/*Store.ts`) → `refresh()` from `next/cache`. Actions validate every argument (they're public POST endpoints) with the same pure validators the client uses for instant feedback (`validateQuestDraft`). Actions return `{ ok: true } | { ok: false, error, fieldErrors? }`; they don't throw for expected failures.
 - Interactive lists use `useOptimistic` (reducers in e.g. `components/quests/optimistic.ts`, unit-tested) so changes show instantly; the refreshed server data replaces the optimistic state.
 - Quests are never deleted: "remove" sets `archived_at` (Undo restores it), so completions keep pointing at them. A quest's type (daily/once) is fixed once it has completions.
@@ -48,9 +57,8 @@ it in a sentence or two.
 
 1. ✅ Setup, design system, game rules + tests, SQLite schema, read-only character sheet
 2. ✅ Quest management: add, edit, remove (with Undo), reorder by drag or keyboard; e2e tests
-3. Next, per the owner: tailor the app to them and rethink the pillars in depth; character creation becomes a questionnaire that assesses each pillar's starting level (not 1–10 sliders)
-4. Complete/undo quests (the checkbox is display-only today), name + main quest editing
-5. History: chronicle paging, per-attribute history chart, weekly review
-6. Quest giver (Claude API, server-side key, usage limits)
-7. Installable app (PWA), offline, reminders
-8. Phone app (reuse `lib/game` + Drizzle schema with expo-sqlite)
+3. ✅ Completing quests: tick to complete (dailies once per local day, one-time quests once), tick a seal again to unmark today, Undo, level-up toast. Store in `src/db/completionStore.ts`, actions in `src/server/actions/completions.ts`.
+4. ✅ Backups (daily, before migrations/reset/restore, CLI).
+5. ✅ Pillars v2 (seven pillars), pillar chapters, paths (mock library), history page, chapter navigation.
+6. Next: design the real paths with the owner; XP tuning; character-creation questionnaire (assesses each pillar's starting level); placement evaluation when starting some paths; name + main quest editing.
+7. Later: flexible schedules, coin shop, per-attribute history chart and weekly review, quest giver (Claude API), installable app (PWA) with reminders, phone app (reuse `lib/game` + Drizzle schema with expo-sqlite).

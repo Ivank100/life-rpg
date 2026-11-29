@@ -8,10 +8,14 @@ export interface ToastAction {
   run: () => void;
 }
 
+/** 'triumph' is for level-ups: gold instead of red. */
+export type ToastTone = 'plain' | 'triumph';
+
 interface ToastMessage {
   id: number;
   text: string;
   action?: ToastAction;
+  tone: ToastTone;
 }
 
 /** A short parchment note at the bottom of the screen, optionally with one action (like Undo). */
@@ -25,10 +29,10 @@ export function useToast() {
     setToast(null);
   }, []);
 
-  const show = useCallback((text: string, action?: ToastAction) => {
+  const show = useCallback((text: string, action?: ToastAction, tone: ToastTone = 'plain') => {
     clearTimeout(timer.current);
     nextId.current += 1;
-    setToast({ id: nextId.current, text, action });
+    setToast({ id: nextId.current, text, action, tone });
     timer.current = setTimeout(() => setToast(null), action ? 6000 : 3500);
   }, []);
 
@@ -42,7 +46,7 @@ export function Toast({ toast, onDismiss }: { toast: ToastMessage | null; onDism
   return (
     <div className={styles.region} role="status" aria-live="polite">
       {toast ? (
-        <div key={toast.id} className={styles.toast}>
+        <div key={toast.id} className={`${styles.toast} ${toast.tone === 'triumph' ? styles.triumph : ''}`}>
           <span>{toast.text}</span>
           {toast.action ? (
             <button

@@ -1,0 +1,102 @@
+.intro {
+  display: grid;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-5);
+  line-height: 1;
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--step-1);
+  line-height: 1.45;
+  max-width: 30em;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px 18px;
+  align-items: end;
+}
+
+.filterActions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+}
+
+.clear {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-strong);
+  font-style: italic;
+}
+
+.pager a {
+  color: var(--rubric);
+}
+
+/* Deeds and XP per pillar, each linking to that pillar's deeds */
+.tally {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.tally li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tally li:last-child {
+  border-bottom: 0;
+}
+
+.tallyName {
+  font-weight: 700;
+  color: var(--c);
+  text-decoration: none;
+}
+
+.tallyName:hover {
+  text-decoration: underline;
+}
+
+.tallyCount {
+  font-style: italic;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.tallyXp {
+  font-weight: 700;
+  min-width: 5em;
+  text-align: right;
+}

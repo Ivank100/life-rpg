@@ -1,0 +1,160 @@
+.desk {
+  padding-block: 40px 72px;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+}
+
+.bookWrap {
+  /* Shared with the running header in ChapterNav.module.css */
+  --book-pad: 14px;
+  --page-pad-x: 52px;
+  --head-top: 30px;
+  --head-h: 28px;
+  position: relative;
+  max-width: 1260px;
+  margin: 0 auto;
+}
+
+/* Oxblood leather binding with brass corner caps */
+.book {
+  position: relative;
+  z-index: 1;
+  padding: var(--book-pad);
+  border-radius: 8px;
+  background-color: var(--oxblood);
+  background-image:
+    var(--grain),
+    radial-gradient(ellipse at 50% 40%, rgba(150, 50, 30, 0.35), rgba(0, 0, 0, 0) 70%);
+  background-size: 220px 220px, 100% 100%;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 210, 170, 0.08),
+    inset 0 0 26px rgba(0, 0, 0, 0.55),
+    0 2px 0 var(--oxblood-dark),
+    0 34px 70px rgba(0, 0, 0, 0.65);
+}
+
+.book::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(135deg, var(--brass) 0 46%, #7d6230 46% 50%, transparent 50%) top left / 38px 38px no-repeat,
+    linear-gradient(225deg, var(--brass) 0 46%, #7d6230 46% 50%, transparent 50%) top right / 38px 38px no-repeat,
+    linear-gradient(45deg, var(--brass) 0 46%, #7d6230 46% 50%, transparent 50%) bottom left / 38px 38px no-repeat,
+    linear-gradient(315deg, var(--brass) 0 46%, #7d6230 46% 50%, transparent 50%) bottom right / 38px 38px no-repeat;
+}
+
+.pages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  /* A short chapter still looks like an open book */
+  min-height: 680px;
+}
+
+/* A page: mottled vellum, darker at the edges */
+.page {
+  position: relative;
+  min-width: 0;
+  /* The top margin holds the running header (ChapterNav) */
+  padding: calc(var(--head-top) + var(--head-h) + 36px) var(--page-pad-x) 56px;
+  background-color: var(--vellum);
+  background-image:
+    var(--mottle),
+    var(--grain),
+    radial-gradient(ellipse at 50% 40%, var(--vellum-light) 0%, var(--vellum) 55%, var(--vellum-deep) 100%);
+  background-size: 600px 600px, 220px 220px, 100% 100%;
+  background-repeat: repeat, repeat, no-repeat;
+  display: grid;
+  align-content: start;
+  gap: 34px;
+}
+
+/* The gutter shadow and the stacked page edges on the outer side */
+.left {
+  border-radius: 4px 0 0 4px;
+  box-shadow:
+    inset -34px 0 34px -22px rgba(70, 42, 15, 0.55),
+    inset 0 0 44px rgba(120, 80, 30, 0.22),
+    -2px 0 0 #dccba5,
+    -4px 0 0 #c9b58b,
+    -6px 0 0 #b9a379;
+}
+
+.right {
+  border-radius: 0 4px 4px 0;
+  box-shadow:
+    inset 34px 0 34px -22px rgba(70, 42, 15, 0.55),
+    inset 0 0 44px rgba(120, 80, 30, 0.22),
+    2px 0 0 #dccba5,
+    4px 0 0 #c9b58b,
+    6px 0 0 #b9a379;
+}
+
+/* A ribbon bookmark, its forked tail hanging below the book */
+.ribbon {
+  position: absolute;
+  right: 64px;
+  bottom: -46px;
+  width: 22px;
+  height: 64px;
+  background: linear-gradient(90deg, #6e1a10, #a5321f 45%, #7d2014);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* The backup note, written small on the desk under the book */
+.backupNote {
+  max-width: 1260px;
+  margin: 58px auto 0;
+  text-align: center;
+  font-style: italic;
+  font-size: var(--step--1);
+  color: #b9a37f;
+}
+
+.backupNote code {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-style: normal;
+  font-size: 13px;
+}
+
+/* Phones and narrow windows: the book closes to a single page */
+@media (max-width: 900px) {
+  .desk {
+    padding-block: 16px calc(96px + env(safe-area-inset-bottom, 0px)); /* clear the chapter bar */
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .book {
+    padding: 8px;
+  }
+  .book::before {
+    background-size: 26px 26px;
+  }
+  .pages {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 32px 22px 40px;
+    border-radius: 4px;
+    background-color: var(--vellum);
+    background-image:
+      var(--mottle),
+      var(--grain),
+      radial-gradient(ellipse at 50% 30%, var(--vellum-light) 0%, var(--vellum) 55%, var(--vellum-deep) 100%);
+    background-size: 600px 600px, 220px 220px, 100% 100%;
+    background-repeat: repeat, repeat, no-repeat;
+    box-shadow: inset 0 0 36px rgba(120, 80, 30, 0.25);
+  }
+  .page {
+    display: contents;
+  }
+  .ribbon {
+    display: none;
+  }
+  .backupNote {
+    margin-top: 28px;
+  }
+}

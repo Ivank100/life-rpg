@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { StatRecord } from '@/lib/game/stats';
 import { applyQuestChange, type QuestLists, type QuestRowData } from './optimistic';
 
-const levels: StatRecord<number> = { body: 5, mind: 1, wealth: 1, bonds: 1, will: 1, adventure: 1 };
+const levels: StatRecord<number> = { body: 5, mind: 1, wealth: 1, social: 1, spirit: 1, adventure: 1, creative: 1 };
 
 const row = (id: string, kind: 'daily' | 'once' = 'daily'): QuestRowData => ({
   id,
@@ -32,6 +32,21 @@ describe('applyQuestChange', () => {
 
   it('removes from whichever list holds the quest', () => {
     expect(applyQuestChange(lists, { type: 'remove', id: 'b' }, levels).daily.map((q) => q.id)).toEqual(['a', 'c']);
+  });
+
+  it('seals a completed daily and extends its streak', () => {
+    const next = applyQuestChange(lists, { type: 'complete', id: 'b' }, levels);
+    expect(next.daily[1]).toMatchObject({ id: 'b', doneToday: true, streak: 1, hasHistory: true });
+    expect(applyQuestChange(next, { type: 'complete', id: 'b' }, levels).daily[1].streak).toBe(1); // no double count
+  });
+
+  it('moves a completed one-time quest out of the log', () => {
+    expect(applyQuestChange(lists, { type: 'complete', id: 'x' }, levels).once).toEqual([]);
+  });
+
+  it('unticks a daily', () => {
+    const done = applyQuestChange(lists, { type: 'complete', id: 'a' }, levels);
+    expect(applyQuestChange(done, { type: 'uncomplete', id: 'a' }, levels).daily[0]).toMatchObject({ doneToday: false, streak: 0 });
   });
 
   it('reorders one list and keeps unknown rows at the end', () => {

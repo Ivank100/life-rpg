@@ -8,14 +8,10 @@ import { randomUUID } from 'node:crypto';
 import { and, count, eq, inArray, isNotNull, isNull, max } from 'drizzle-orm';
 import { MAX_ACTIVE_QUESTS, type QuestDraft, type QuestKind } from '@/lib/game/quests';
 import type { DB } from './client';
+import { fail, ok, QUEST_NOT_FOUND as NOT_FOUND, type StoreResult } from './result';
 import { completions, quests } from './schema';
 
-export type StoreResult<T = null> = { ok: true; value: T } | { ok: false; error: string };
-
-const ok = <T>(value: T): StoreResult<T> => ({ ok: true, value });
-const fail = (error: string): StoreResult<never> => ({ ok: false, error });
-
-const NOT_FOUND = 'That quest no longer exists. Reload the page to see the current list.';
+export type { StoreResult } from './result';
 const FULL = `Your quest log is full (${MAX_ACTIVE_QUESTS} quests). Remove a few before adding more.`;
 
 /** Anything that can run queries: the database itself or a transaction. */

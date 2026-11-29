@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { STAT_BY_KEY } from '@/lib/game/stats';
 import type { CharacterSheet } from '@/lib/game/sheet';
 import { AttributeChart } from './AttributeChart';
@@ -5,6 +6,7 @@ import styles from './Attributes.module.css';
 import { PageSection } from './PageSection';
 import { StatIcon } from './StatIcon';
 import { statStyle } from './statStyle';
+import { XpBar } from './XpBar';
 
 export function Attributes({ sheet, className }: { sheet: CharacterSheet; className?: string }) {
   const next = sheet.nextLevelUp;
@@ -17,7 +19,6 @@ export function Attributes({ sheet, className }: { sheet: CharacterSheet; classN
       <AttributeChart levels={sheet.levels} />
       <ul className={styles.list}>
         {sheet.attributes.map((a) => {
-          const pct = Math.min(100, (a.xpIntoLevel / a.xpForNext) * 100);
           return (
             <li key={a.key} className={styles.row} style={statStyle(a.key)}>
               <span className={styles.roundel}>
@@ -25,7 +26,9 @@ export function Attributes({ sheet, className }: { sheet: CharacterSheet; classN
               </span>
               <div className={styles.body}>
                 <div className={styles.top}>
-                  <span className={styles.name}>{a.name}</span>
+                  <Link href={`/pillars/${a.key}`} className={styles.name}>
+                    {a.name}
+                  </Link>
                   <span className={styles.abbr}>{a.abbr}</span>
                   {a.catchUp ? <span className={styles.blessed}>catch-up ×1.5</span> : null}
                   {a.rustyDays !== null ? <span className={styles.cursed}>rusty</span> : null}
@@ -33,16 +36,12 @@ export function Attributes({ sheet, className }: { sheet: CharacterSheet; classN
                     <span className={styles.levelWord}>level</span> <span className="num">{a.level}</span>
                   </span>
                 </div>
-                <div
+                <XpBar
+                  label={`${a.name} XP toward level ${a.level + 1}`}
+                  value={a.xpIntoLevel}
+                  max={a.xpForNext}
                   className={styles.bar}
-                  role="progressbar"
-                  aria-label={`${a.name} XP toward level ${a.level + 1}`}
-                  aria-valuemin={0}
-                  aria-valuemax={a.xpForNext}
-                  aria-valuenow={a.xpIntoLevel}
-                >
-                  <span style={{ width: `${pct.toFixed(1)}%` }} />
-                </div>
+                />
                 <div className={styles.foot}>
                   <span>{a.blurb}</span>
                   <span className={`num ${styles.xp}`}>

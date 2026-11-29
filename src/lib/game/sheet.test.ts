@@ -22,7 +22,7 @@ function input(overrides: Partial<SheetInput> = {}): SheetInput {
       createdAt: new Date('2026-11-01T09:00:00Z'),
       setupAt: new Date('2026-11-01T09:05:00Z'),
     },
-    baseXp: { body: 25, mind: 0, wealth: 0, bonds: 0, will: 0, adventure: 0 },
+    baseXp: { body: 25, mind: 0, wealth: 0, social: 0, spirit: 0, adventure: 0, creative: 0 },
     quests,
     completions: [
       done('trip', 'adventure', 50, '2026-11-20T18:00:00Z'),
@@ -73,7 +73,7 @@ describe('buildSheet', () => {
   });
 
   it('applies catch-up to quest rewards for lagging attributes', () => {
-    const sheet = buildSheet(input({ baseXp: { body: 500, mind: 0, wealth: 0, bonds: 0, will: 0, adventure: 0 } }));
+    const sheet = buildSheet(input({ baseXp: { body: 500, mind: 0, wealth: 0, social: 0, spirit: 0, adventure: 0, creative: 0 } }));
     const read = sheet.dailies.find((q) => q.id === 'read')!;
     expect(read.reward).toEqual({ baseXp: 10, multiplier: 1.5, xp: 15 });
     expect(sheet.effects.some((e) => e.type === 'catch-up')).toBe(true);

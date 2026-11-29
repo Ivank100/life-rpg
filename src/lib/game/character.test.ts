@@ -6,9 +6,10 @@ const levels = (overrides: Partial<StatRecord<number>> = {}): StatRecord<number>
   body: 1,
   mind: 1,
   wealth: 1,
-  bonds: 1,
-  will: 1,
+  social: 1,
+  spirit: 1,
   adventure: 1,
+  creative: 1,
   ...overrides,
 });
 
@@ -23,7 +24,7 @@ describe('characterLevel', () => {
 describe('heroClass', () => {
   it('names the build', () => {
     expect(heroClass(levels())).toBe('Wanderer');
-    expect(heroClass(levels({ body: 2, mind: 2, wealth: 2, bonds: 2, will: 2, adventure: 3 }))).toBe('Paladin');
+    expect(heroClass(levels({ body: 2, mind: 2, wealth: 2, social: 2, spirit: 2, adventure: 3, creative: 2 }))).toBe('Paladin');
     expect(heroClass(levels({ body: 5 }))).toBe('Warrior');
     expect(heroClass(levels({ body: 5, mind: 5 }))).toBe('Warrior-Scholar');
   });

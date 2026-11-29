@@ -2,7 +2,8 @@ import { Suspense } from 'react';
 import { CharacterSheetView } from '@/components/CharacterSheetView';
 import { EmptySave } from '@/components/EmptySave';
 import { SheetLoading } from '@/components/SheetLoading';
-import { getCharacterSheet } from '@/server/sheet';
+import { getBackupStatus } from '@/server/backups';
+import { getCharacterSheet } from '@/server/game';
 
 export default function Home() {
   return (
@@ -15,6 +16,6 @@ export default function Home() {
 }
 
 async function Sheet() {
-  const sheet = await getCharacterSheet();
-  return sheet ? <CharacterSheetView sheet={sheet} /> : <EmptySave />;
+  const [sheet, backup] = await Promise.all([getCharacterSheet(), getBackupStatus()]);
+  return sheet ? <CharacterSheetView sheet={sheet} backup={backup} /> : <EmptySave />;
 }

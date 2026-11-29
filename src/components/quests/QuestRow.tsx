@@ -6,7 +6,7 @@ import { useState, useTransition, type FormEvent, type KeyboardEvent } from 'rea
 import { validateQuestDraft, type DraftErrors, type QuestDraft } from '@/lib/game/quests';
 import { STAT_BY_KEY } from '@/lib/game/stats';
 import { TIER_KEYS, TIERS, type TierKey } from '@/lib/game/xp';
-import type { ActionResult } from '@/server/actions/quests';
+import type { ActionResult } from '@/lib/actionResult';
 import { CheckIcon, CrossIcon, GripIcon, QuillIcon } from '../icons';
 import { StatIcon } from '../StatIcon';
 import { statStyle } from '../statStyle';
@@ -19,7 +19,10 @@ export const editButtonId = (questId: string) => `quest-edit-${questId}`;
 interface QuestRowProps {
   quest: QuestRowData;
   editing: boolean;
+  /** Play the seal-stamp animation (only for the quest just ticked). */
+  stamped: boolean;
   dragDisabled: boolean;
+  onToggle: () => void;
   onEdit: () => void;
   onRemove: () => void;
   onCloseEditor: () => void;
@@ -39,7 +42,7 @@ function DifficultyPips({ tier }: { tier: TierKey }) {
   );
 }
 
-export function QuestRow({ quest: q, editing, dragDisabled, onEdit, onRemove, onCloseEditor, onSave }: QuestRowProps) {
+export function QuestRow({ quest: q, editing, stamped, dragDisabled, onToggle, onEdit, onRemove, onCloseEditor, onSave }: QuestRowProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: q.id,
     disabled: editing || q.pending || dragDisabled,
@@ -80,10 +83,16 @@ export function QuestRow({ quest: q, editing, dragDisabled, onEdit, onRemove, on
       >
         <GripIcon />
       </button>
-      {/* Completing quests comes later; for now the box shows today's state: a wax seal once done. */}
-      <span className={styles.check} aria-hidden="true">
+      {/* Tick to complete; a done daily shows a wax seal, and ticking it again unmarks it for today. */}
+      <button
+        type="button"
+        className={`${styles.check} ${q.doneToday && stamped ? styles.stamp : ''}`}
+        onClick={onToggle}
+        disabled={q.pending}
+        aria-label={q.doneToday ? `Mark “${q.title}” not done today` : `Complete “${q.title}”`}
+      >
         <CheckIcon />
-      </span>
+      </button>
       <div className={styles.body}>
         <span className={styles.title}>
           {q.doneToday ? <span className="sr-only">Done today: </span> : null}

@@ -1,0 +1,17 @@
+.bar {
+  position: relative;
+  height: 9px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 1px;
+  background: rgba(255, 250, 235, 0.35);
+  overflow: hidden;
+}
+
+.bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 245, 220, 0.28) 0 1.5px, transparent 1.5px 4.5px),
+    var(--c, var(--ink-soft));
+  transition: width 0.5s ease;
+}

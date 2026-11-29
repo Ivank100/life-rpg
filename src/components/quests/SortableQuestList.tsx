@@ -13,7 +13,7 @@ import {
 import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import type { QuestDraft, QuestKind } from '@/lib/game/quests';
-import type { ActionResult } from '@/server/actions/quests';
+import type { ActionResult } from '@/lib/actionResult';
 import type { QuestRowData } from './optimistic';
 import styles from './QuestLog.module.css';
 import { QuestRow } from './QuestRow';
@@ -25,7 +25,10 @@ interface SortableQuestListProps {
   quests: QuestRowData[];
   emptyText: string;
   editingId: string | null;
+  /** The quest whose seal was just stamped (it plays the stamp animation). */
+  stampedId: string | null;
   dragDisabled: boolean;
+  onToggle: (quest: QuestRowData) => void;
   onReorder: (ids: string[]) => void;
   onEdit: (id: string) => void;
   onRemove: (quest: QuestRowData) => void;
@@ -35,7 +38,8 @@ interface SortableQuestListProps {
 
 /** One list of quests that can be reordered by dragging the handle, or with the keyboard. */
 export function SortableQuestList(props: SortableQuestListProps) {
-  const { kind, label, quests, emptyText, editingId, dragDisabled, onReorder, onEdit, onRemove, onCloseEditor, onSave } = props;
+  const { kind, label, quests, emptyText, editingId, stampedId, dragDisabled, onToggle, onReorder, onEdit, onRemove, onCloseEditor, onSave } =
+    props;
 
   const sensors = useSensors(
     // A few pixels of movement before a drag starts, so clicks still work.
@@ -89,7 +93,9 @@ export function SortableQuestList(props: SortableQuestListProps) {
               key={q.id}
               quest={q}
               editing={editingId === q.id}
+              stamped={stampedId === q.id}
               dragDisabled={dragDisabled}
+              onToggle={() => onToggle(q)}
               onEdit={() => onEdit(q.id)}
               onRemove={() => onRemove(q)}
               onCloseEditor={() => onCloseEditor(q.id)}

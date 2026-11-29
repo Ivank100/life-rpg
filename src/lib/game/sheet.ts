@@ -9,8 +9,9 @@
  */
 import { awardFor, characterLevel, catchUpMultiplier, heroClass, levelsFromXp, type Award } from './character';
 import { daysBetween, toDayKey, type DayKey } from './days';
+import { replayDeeds, type DeedEntry, type DeedSource } from './deeds';
 import type { QuestKind } from './quests';
-import { STATS, STAT_KEYS, statRecord, type StatKey, type StatRecord } from './stats';
+import { isStatKey, STATS, STAT_KEYS, statRecord, type StatKey, type StatRecord } from './stats';
 import { currentStreak } from './streaks';
 import { levelInfo, type TierKey } from './xp';
 
@@ -34,15 +35,10 @@ export interface QuestInput {
   kind: QuestKind;
 }
 
-export interface CompletionInput {
-  id: string;
+export interface CompletionInput extends DeedSource {
   questId: string | null;
   /** The quest's title when it was done, so history survives edits and deletes. */
   questTitle: string;
-  stat: StatKey;
-  xp: number;
-  multiplier: number;
-  completedAt: Date;
   /** The day it counts for, in the hero's time zone at the time. */
   localDay: DayKey;
 }
@@ -53,8 +49,10 @@ export interface SheetInput {
   baseXp: StatRecord<number>;
   /** Active (not archived) quests, in display order. */
   quests: QuestInput[];
-  /** Every completion, in any order. */
+  /** Every completion, in any order (forfeited ones included; they don't count). */
   completions: CompletionInput[];
+  /** Path runs, so deeds can name the path they came from. */
+  runs?: { id: string; pathId: string }[];
   now: Date;
 }
 
@@ -87,9 +85,7 @@ export type Effect =
   | { type: 'catch-up'; stats: StatKey[] }
   | { type: 'rust'; stats: { stat: StatKey; days: number }[] };
 
-export type ChronicleEntry =
-  | { kind: 'deed'; id: string; at: Date; title: string; stat: StatKey; xp: number; bonus: boolean; levelUp: number | null }
-  | { kind: 'begin'; id: 'begin'; at: Date };
+export type ChronicleEntry = DeedEntry | { kind: 'begin'; id: 'begin'; at: Date };
 
 export interface CharacterSheet {
   name: string;
@@ -111,9 +107,12 @@ export interface CharacterSheet {
 }
 
 export function buildSheet(input: SheetInput): CharacterSheet {
-  const { profile, baseXp, quests, completions, now } = input;
+  const { profile, baseXp, quests, completions, runs = [], now } = input;
   const today = toDayKey(now, profile.timeZone);
-  const ordered = [...completions].sort((a, b) => a.completedAt.getTime() - b.completedAt.getTime());
+  // Forfeited completions (from abandoned paths) stay in history but count for nothing.
+  const ordered = completions
+    .filter((c) => !c.forfeitedAt && isStatKey(c.stat))
+    .sort((a, b) => a.completedAt.getTime() - b.completedAt.getTime());
 
   // Totals per attribute: starting XP plus every completion.
   const xp = statRecord((k) => baseXp[k] ?? 0);
@@ -195,24 +194,8 @@ export function buildSheet(input: SheetInput): CharacterSheet {
     .map((a) => ({ stat: a.key, days: a.rustyDays as number }));
   if (rusty.length) effects.push({ type: 'rust', stats: rusty });
 
-  // Chronicle: replay the log to find the deeds that crossed a level.
-  const running = statRecord((k) => baseXp[k] ?? 0);
-  const deeds: ChronicleEntry[] = ordered.map((c) => {
-    const before = levelInfo(running[c.stat]).level;
-    running[c.stat] += c.xp;
-    const after = levelInfo(running[c.stat]).level;
-    return {
-      kind: 'deed',
-      id: c.id,
-      at: c.completedAt,
-      title: c.questTitle,
-      stat: c.stat,
-      xp: c.xp,
-      bonus: c.multiplier > 1,
-      levelUp: after > before ? after : null,
-    };
-  });
-  const chronicle: ChronicleEntry[] = deeds.reverse().slice(0, CHRONICLE_LIMIT);
+  // Chronicle: the newest deeds, with level-ups and where each came from.
+  const chronicle: ChronicleEntry[] = replayDeeds(baseXp, completions, runs).slice(0, CHRONICLE_LIMIT);
   if (profile.setupAt && chronicle.length < CHRONICLE_LIMIT) {
     chronicle.push({ kind: 'begin', id: 'begin', at: profile.setupAt });
   }

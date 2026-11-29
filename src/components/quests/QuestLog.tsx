@@ -1,16 +1,17 @@
 'use client';
 
 import { useOptimistic, useRef, useState, useTransition } from 'react';
+import type { ActionResult } from '@/lib/actionResult';
 import type { QuestDraft, QuestKind } from '@/lib/game/quests';
 import type { QuestView } from '@/lib/game/sheet';
-import type { StatRecord } from '@/lib/game/stats';
+import { STAT_BY_KEY, type StatRecord } from '@/lib/game/stats';
+import { completeQuestAction, uncompleteTodayAction, undoCompletionAction } from '@/server/actions/completions';
 import {
   archiveQuestAction,
   createQuestAction,
   reorderQuestsAction,
   restoreQuestAction,
   updateQuestAction,
-  type ActionResult,
 } from '@/server/actions/quests';
 import { PageSection } from '../PageSection';
 import { Toast, useToast } from '../Toast';
@@ -52,20 +53,45 @@ export function QuestLog({ dayTitle, dailies, openQuests, levels, className }: Q
   );
   const [isPending, startTransition] = useTransition();
   const [editingId, setEditingId] = useState<string | null>(null);
+  // The quest whose seal was just stamped, so only that one animates.
+  const [stampedId, setStampedId] = useState<string | null>(null);
   const tempIds = useRef(0);
   const toast = useToast();
 
-  function run(change: QuestChange | null, action: () => Promise<ActionResult>, onSuccess?: () => void) {
+  function run<T>(change: QuestChange | null, action: () => Promise<ActionResult<T>>, onSuccess?: (data: T) => void) {
     startTransition(async () => {
       if (change) applyChange(change);
       try {
         const result = await action();
-        if (result.ok) onSuccess?.();
+        if (result.ok) onSuccess?.(result.data);
         else toast.show(result.error);
       } catch {
         toast.show(OFFLINE);
       }
     });
+  }
+
+  function complete(quest: QuestRowData) {
+    setStampedId(quest.id);
+    run({ type: 'complete', id: quest.id }, () => completeQuestAction(quest.id), (receipt) => {
+      const stat = STAT_BY_KEY[receipt.stat].name;
+      const undo = {
+        label: 'Undo',
+        run: () => run(quest.kind === 'daily' ? { type: 'uncomplete', id: quest.id } : null, () => undoCompletionAction(receipt.completionId)),
+      };
+      if (receipt.levelUp) {
+        toast.show(`Level up! ${stat} reached level ${receipt.levelUp}.`, undo, 'triumph');
+      } else {
+        const bonus = receipt.multiplier > 1 ? ' with the catch-up bonus' : '';
+        toast.show(`+${receipt.xp} ${stat} XP${bonus} for “${receipt.questTitle}”`, undo);
+      }
+    });
+  }
+
+  function uncomplete(quest: QuestRowData) {
+    run({ type: 'uncomplete', id: quest.id }, () => uncompleteTodayAction(quest.id), () =>
+      toast.show(`“${quest.title}” is no longer marked done today`),
+    );
   }
 
   function reorder(kind: QuestKind, ids: string[]) {
@@ -99,6 +125,8 @@ export function QuestLog({ dayTitle, dailies, openQuests, levels, className }: Q
   const hasUnsavedRows = lists.daily.some((q) => q.pending) || lists.once.some((q) => q.pending);
   const listProps = {
     editingId,
+    stampedId,
+    onToggle: (quest: QuestRowData) => (quest.doneToday ? uncomplete(quest) : complete(quest)),
     dragDisabled: isPending || hasUnsavedRows,
     onEdit: setEditingId,
     onRemove: remove,

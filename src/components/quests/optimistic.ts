@@ -16,7 +16,11 @@ export type QuestLists = Record<QuestKind, QuestRowData[]>;
 export type QuestChange =
   | { type: 'add'; tempId: string; draft: QuestDraft }
   | { type: 'remove'; id: string }
-  | { type: 'reorder'; kind: QuestKind; ids: string[] };
+  | { type: 'reorder'; kind: QuestKind; ids: string[] }
+  /** Ticked: a daily gets its seal, a one-time quest leaves the log. */
+  | { type: 'complete'; id: string }
+  /** A daily unticked for today. */
+  | { type: 'uncomplete'; id: string };
 
 export function applyQuestChange(lists: QuestLists, change: QuestChange, levels: StatRecord<number>): QuestLists {
   switch (change.type) {
@@ -44,5 +48,19 @@ export function applyQuestChange(lists: QuestLists, change: QuestChange, levels:
       const rest = current.filter((q) => !change.ids.includes(q.id));
       return { ...lists, [change.kind]: [...moved, ...rest] };
     }
+    case 'complete':
+      return {
+        daily: lists.daily.map((q) =>
+          q.id === change.id && !q.doneToday ? { ...q, doneToday: true, streak: q.streak + 1, hasHistory: true } : q,
+        ),
+        once: lists.once.filter((q) => q.id !== change.id),
+      };
+    case 'uncomplete':
+      return {
+        ...lists,
+        daily: lists.daily.map((q) =>
+          q.id === change.id && q.doneToday ? { ...q, doneToday: false, streak: Math.max(0, q.streak - 1) } : q,
+        ),
+      };
   }
 }

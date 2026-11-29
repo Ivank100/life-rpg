@@ -13,8 +13,10 @@ import { toDayKey } from '@/lib/game/days';
 import { STARTER_QUESTS } from '@/lib/game/starter';
 import { STAT_KEYS, statRecord, type StatKey } from '@/lib/game/stats';
 import { totalXpForLevel } from '@/lib/game/xp';
-import { DATABASE_PATH, getDb } from './client';
-import { attributeBase, completions, profile, quests } from './schema';
+import { backupsEnabled, labelledBackup } from './backup';
+import { BACKUP_DIR, DATABASE_PATH, getDb } from './client';
+import { abandonPath, completePathStep, startPath } from './pathStore';
+import { attributeBase, completions, pathRuns, profile, quests } from './schema';
 
 const args = new Set(process.argv.slice(2));
 const demo = args.has('--demo');
@@ -22,10 +24,16 @@ const reset = args.has('--reset');
 
 const db = getDb();
 
-if (db.select().from(profile).get() && !reset) {
+const hasSave = !!db.select().from(profile).get();
+if (hasSave && !reset) {
   console.error(`A save file already exists in ${DATABASE_PATH}.`);
   console.error('Run with --reset to erase it and start over.');
+  db.$client.close();
   process.exit(1);
+}
+if (hasSave && backupsEnabled()) {
+  const copy = labelledBackup(db.$client, DATABASE_PATH, BACKUP_DIR, 'before-reset');
+  console.log(`Your previous save was copied to ${copy}`);
 }
 
 const DAY = 86_400_000;
@@ -33,7 +41,7 @@ const now = new Date();
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const journeyStart = demo ? new Date(now.getTime() - 21 * DAY) : null;
 const startingLevels: Record<StatKey, number> = demo
-  ? { body: 3, mind: 5, wealth: 2, bonds: 4, will: 3, adventure: 2 }
+  ? { body: 3, mind: 5, wealth: 2, social: 4, spirit: 3, adventure: 2, creative: 3 }
   : statRecord(() => 1);
 
 // Small deterministic random generator, so --demo gives the same history every time.
@@ -48,6 +56,7 @@ function random(): number {
 db.transaction((tx) => {
   if (reset) {
     tx.delete(completions).run();
+    tx.delete(pathRuns).run();
     tx.delete(quests).run();
     tx.delete(attributeBase).run();
     tx.delete(profile).run();
@@ -81,7 +90,7 @@ db.transaction((tx) => {
 
   // Invent history: each daily is done on most days, with Body the most
   // reliable and Discipline the least. Adventure is left to go rusty.
-  const odds: Record<StatKey, number> = { body: 0.8, mind: 0.65, wealth: 0.5, bonds: 0.55, will: 0.4, adventure: 0 };
+  const odds: Record<StatKey, number> = { body: 0.8, mind: 0.65, wealth: 0.5, social: 0.55, spirit: 0.45, adventure: 0, creative: 0.5 };
   const running = { ...baseXp };
   const finish = (q: (typeof questRows)[number], at: Date) => {
     const award = awardFor(q.tier, q.stat, levelsFromXp(running));
@@ -119,6 +128,25 @@ db.transaction((tx) => {
   events.sort((a, b) => a.at.getTime() - b.at.getTime()).forEach((e) => finish(e.q, e.at));
 });
 
+// Demo paths: one under way, one just begun, one finished and one abandoned.
+if (demo) {
+  const at = (daysAgo: number) => new Date(now.getTime() - daysAgo * DAY);
+  const must = <T>(r: { ok: true; value: T } | { ok: false; error: string }): T => {
+    if (!r.ok) throw new Error(r.error);
+    return r.value;
+  };
+  const walk = (pathId: string, startedDaysAgo: number, stepDaysAgo: number[]) => {
+    const { runId } = must(startPath(db, pathId, at(startedDaysAgo)));
+    stepDaysAgo.forEach((d, i) => must(completePathStep(db, runId, i + 1, at(d))));
+    return runId;
+  };
+  walk('spirit-stillness', 20, [19, 17, 15, 13, 12]); // finished
+  walk('body-marathon', 18, [17, 10]); // two steps in
+  walk('creative-guitar', 6, [5]); // just begun
+  must(abandonPath(db, walk('social-reconnect', 15, [14]), at(9))); // given up
+}
+
 const count = db.select().from(completions).all().length;
 console.log(`Save file created in ${DATABASE_PATH}`);
 console.log(demo ? `Demo hero with ${count} completed quests over three weeks.` : 'Fresh hero at level 1.');
+db.$client.close();
