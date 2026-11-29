@@ -1,0 +1,125 @@
+.list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 11px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+/* The attribute's icon in its pigment, inside an inked ring */
+.roundel {
+  width: 34px;
+  height: 34px;
+  margin-top: 1px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--c);
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 8%, transparent);
+}
+
+.roundel svg {
+  width: 19px;
+  height: 19px;
+}
+
+.body {
+  min-width: 0;
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+.name {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.abbr {
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--c);
+}
+
+.blessed,
+.cursed {
+  font-style: italic;
+  font-size: var(--step--1);
+}
+
+.blessed {
+  color: var(--good);
+}
+
+.cursed {
+  color: var(--bad);
+}
+
+.level {
+  margin-left: auto;
+  font-weight: 700;
+  font-size: var(--step-1);
+  line-height: 1;
+}
+
+.levelWord {
+  font-weight: 400;
+  font-style: italic;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* XP bar drawn in ink: a fine track, the filled part hatched in the pigment */
+.bar {
+  position: relative;
+  height: 9px;
+  margin: 7px 0 4px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 1px;
+  background: rgba(255, 250, 235, 0.35);
+  overflow: hidden;
+}
+
+.bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 245, 220, 0.28) 0 1.5px, transparent 1.5px 4.5px),
+    var(--c);
+  transition: width 0.5s ease;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--step--1);
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.foot > span:first-child {
+  min-width: 0;
+}
+
+.xp {
+  white-space: nowrap;
+}

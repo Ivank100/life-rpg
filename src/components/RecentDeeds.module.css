@@ -1,0 +1,66 @@
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+/* when · what · reward, ruled like a ledger */
+.entry {
+  display: grid;
+  grid-template-columns: 7.2em minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.entry:last-child {
+  border-bottom: 0;
+}
+
+.time {
+  font-style: italic;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.levelUp {
+  display: block;
+  font-style: italic;
+  font-size: var(--step--1);
+  color: var(--rubric);
+}
+
+.levelUp::before {
+  content: '✦ ';
+  color: var(--gold);
+  font-style: normal;
+}
+
+.xp {
+  font-weight: 700;
+  color: var(--c, var(--ink));
+  white-space: nowrap;
+}
+
+.abbr {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 480px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+  }
+  .time {
+    grid-column: 1 / -1;
+  }
+}

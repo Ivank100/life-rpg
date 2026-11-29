@@ -1,0 +1,48 @@
+.region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding-inline: 16px;
+  pointer-events: none;
+}
+
+/* A slip of paper laid on the desk */
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  max-width: min(100%, 560px);
+  color: var(--ink);
+  font-size: var(--step-0);
+  padding: 11px 18px;
+  border-radius: 2px;
+  background-color: var(--vellum-light);
+  background-image: var(--grain);
+  border-left: 3px solid var(--rubric);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 14px 30px rgba(0, 0, 0, 0.5);
+  animation: rise 0.18s ease-out;
+}
+
+.action {
+  font: inherit;
+  font-weight: 700;
+  background: transparent;
+  border: 0;
+  color: var(--rubric);
+  cursor: pointer;
+  padding: 2px 2px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}

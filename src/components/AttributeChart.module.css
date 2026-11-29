@@ -1,0 +1,66 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 4px 0 2px;
+}
+
+.caption {
+  margin: -6px 0 0;
+  font-style: italic;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.chart {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+}
+
+.ring {
+  fill: none;
+  stroke: rgba(42, 33, 24, 0.18);
+  stroke-width: 1;
+}
+
+.outer {
+  stroke: rgba(42, 33, 24, 0.55);
+  stroke-width: 1.4;
+}
+
+.axis {
+  stroke: rgba(42, 33, 24, 0.22);
+  stroke-width: 1;
+  stroke-dasharray: 1.5 3;
+}
+
+.rose {
+  fill: var(--ink-soft);
+  opacity: 0.45;
+}
+
+.shape {
+  fill: var(--rubric);
+  fill-opacity: 0.12;
+  stroke: var(--rubric);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.dot {
+  stroke: var(--vellum-light);
+  stroke-width: 2;
+}
+
+.label {
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.value {
+  fill: var(--ink);
+  font-weight: 400;
+}

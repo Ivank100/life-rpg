@@ -1,0 +1,38 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.note {
+  position: relative;
+  padding-left: 20px;
+  max-width: 38em;
+}
+
+/* A small lozenge in the margin: green for blessings, red for curses */
+.note::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: var(--tone);
+}
+
+.blessing {
+  --tone: var(--good);
+}
+
+.curse {
+  --tone: var(--bad);
+}
+
+.lead {
+  font-style: italic;
+  color: var(--tone);
+}

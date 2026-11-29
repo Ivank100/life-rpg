@@ -1,0 +1,72 @@
+import { STATS, type StatRecord } from '@/lib/game/stats';
+import styles from './AttributeChart.module.css';
+
+const CX = 170;
+const CY = 152;
+const R = 104;
+
+function point(i: number, r: number): [number, number] {
+  const angle = -Math.PI / 2 + (i * Math.PI) / 3;
+  return [CX + r * Math.cos(angle), CY + r * Math.sin(angle)];
+}
+
+const fmt = (p: [number, number]) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+
+/**
+ * Hexagon chart of the six attribute levels, drawn like ink on a map.
+ * The outer ring is the scale: the next multiple of 5 at or above the
+ * highest level (minimum 5).
+ */
+export function AttributeChart({ levels }: { levels: StatRecord<number> }) {
+  const highest = Math.max(...STATS.map((s) => levels[s.key]));
+  const scale = Math.max(5, Math.ceil(highest / 5) * 5);
+  const values = STATS.map((s, i) => point(i, (R * Math.min(levels[s.key], scale)) / scale));
+  const label = STATS.map((s) => `${s.name} level ${levels[s.key]}`).join(', ');
+
+  return (
+    <div className={styles.wrap}>
+      <svg viewBox="0 0 340 300" className={styles.chart} role="img" aria-label={`Attribute chart: ${label}`}>
+        {[1, 2, 3, 4, 5].map((k) => (
+          <polygon
+            key={k}
+            className={k === 5 ? `${styles.ring} ${styles.outer}` : styles.ring}
+            points={STATS.map((_, i) => fmt(point(i, (R * k) / 5))).join(' ')}
+          />
+        ))}
+        {STATS.map((s, i) => {
+          const [x, y] = point(i, R);
+          return <line key={s.key} className={styles.axis} x1={CX} y1={CY} x2={x.toFixed(1)} y2={y.toFixed(1)} />;
+        })}
+        <path
+          className={styles.rose}
+          d={`M${CX} ${CY - 11}L${CX + 2.6} ${CY - 2.6}L${CX + 11} ${CY}L${CX + 2.6} ${CY + 2.6}L${CX} ${CY + 11}L${CX - 2.6} ${CY + 2.6}L${CX - 11} ${CY}L${CX - 2.6} ${CY - 2.6}Z`}
+        />
+        <polygon className={styles.shape} points={values.map(fmt).join(' ')} />
+        {STATS.map((s, i) => (
+          <circle
+            key={s.key}
+            className={styles.dot}
+            cx={values[i][0].toFixed(1)}
+            cy={values[i][1].toFixed(1)}
+            r={4.5}
+            style={{ fill: `var(--${s.key})` }}
+          />
+        ))}
+        {STATS.map((s, i) => {
+          const [x, y] = point(i, R + 20);
+          const anchor = Math.abs(x - CX) < 2 ? 'middle' : x > CX ? 'start' : 'end';
+          const dy = i === 0 ? -2 : i === 3 ? 12 : 5;
+          return (
+            <text key={s.key} className={styles.label} x={x.toFixed(1)} y={(y + dy).toFixed(1)} textAnchor={anchor}>
+              <tspan style={{ fill: `var(--${s.key})` }}>{s.abbr}</tspan>
+              <tspan className={styles.value} dx={5}>
+                {levels[s.key]}
+              </tspan>
+            </text>
+          );
+        })}
+      </svg>
+      <p className={styles.caption}>The outer ring is level {scale}.</p>
+    </div>
+  );
+}

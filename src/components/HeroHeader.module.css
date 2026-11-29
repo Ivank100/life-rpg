@@ -1,0 +1,148 @@
+/* Name across the top; below it the main quest, with the ledger beside it */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title title'
+    'epigraph ledger';
+  gap: 24px 32px;
+  align-items: start;
+}
+
+.titleRow {
+  grid-area: title;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The illuminated initial: a gold letter on a lapis field, gold dots, a double gold frame. */
+.initial {
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  padding-bottom: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 76px;
+  line-height: 1;
+  color: var(--gold-light);
+  text-shadow: 0 1px 0 #6b4f12, 0 3px 6px rgba(0, 0, 0, 0.45);
+  background:
+    radial-gradient(circle, rgba(236, 212, 142, 0.5) 0.9px, transparent 1.5px) 0 0 / 9px 9px,
+    linear-gradient(155deg, #3d66ad 0%, var(--lapis) 52%, #1b3261 100%);
+  border: 3px double var(--gold);
+  box-shadow:
+    0 0 0 3px var(--vellum),
+    0 0 0 4px var(--gold),
+    0 3px 8px rgba(60, 40, 10, 0.35);
+}
+
+.titles {
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-4);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.class {
+  margin: 6px 0 0;
+  font-style: italic;
+  font-size: var(--step-1);
+  color: var(--ink-soft);
+}
+
+/* A small ledger with dotted leaders, like a book's table of contents */
+.ledger {
+  grid-area: ledger;
+  margin: 2px 0 0;
+  display: grid;
+  gap: 4px;
+  min-width: 12em;
+}
+
+.ledger > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ledger dt {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.ledger > div::after {
+  content: '';
+  order: 1;
+  flex: 1;
+  border-bottom: 1.5px dotted var(--rule-strong);
+  transform: translateY(-4px);
+}
+
+.ledger dd {
+  order: 2;
+  margin: 0;
+  font-weight: 700;
+}
+
+/* The main quest, set like an epigraph */
+.epigraph {
+  grid-area: epigraph;
+  margin: 0;
+  padding: 2px 0 0 22px;
+  border-left: 2px solid var(--rubric);
+}
+
+.epigraph blockquote {
+  margin: 0;
+}
+
+.epigraph p {
+  margin: 0;
+  font-style: italic;
+  font-size: var(--step-1);
+  line-height: 1.4;
+  max-width: 34em;
+}
+
+.epigraph figcaption {
+  margin-top: 4px;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+@media (max-width: 1100px) and (min-width: 901px), (max-width: 560px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'title' 'epigraph' 'ledger';
+  }
+  .ledger {
+    max-width: 22em;
+  }
+}
+
+@media (max-width: 480px) {
+  .initial {
+    width: 70px;
+    height: 70px;
+    font-size: 56px;
+  }
+  .name {
+    font-size: var(--step-3);
+  }
+  .class {
+    font-size: var(--step-0);
+  }
+}
