@@ -9,15 +9,18 @@ A quest feeds **the one pillar whose result it serves**.
 
 | Pillar | Abbr. | What it's about | Example quests |
 |---|---|---|---|
-| Body | STR | Physical challenges | Run 5 km, 20 push-ups |
+| Body | STR | What your body can do: strength, calisthenics skills, flexibility | A pull-up with +20 kg, hold a tuck front lever |
+| Health | CON | How you look after your body: sleep, food, sugar, steps, check-ups | Sleep 7+ hours, no sugary drinks for a week |
 | Mind | INT | Intellectual work that activates the brain: learning, books, study | Read 30 pages, finish a course module |
 | Wealth | GLD | Money and career | Save 10% of this month's pay |
 | Social | CHA | Relationships and connections | Call a family member, meet a friend |
-| Spirit | WIS | Inner life: calm, rest, reflection, handling stress | Meditate for 10 minutes, journal |
+| Spirit | WIS | Inner life: calm, reflection, handling stress | Meditate for 10 minutes, journal |
 | Adventure | ADV | New experiences, and going or doing something outside | Visit a town you've never been to, a day hike |
 | Creative | ART | Making things and practising a creative skill: guitar, drawing… | Practise guitar for 30 minutes |
 
-Changes from the current app (abbreviations are a suggestion, easy to change):
+**Amended 30 Nov 2026: Health is the eighth pillar.** Body keeps training (what the body can do); Health takes the habits that look after it (sleep, food, sugar, steps), so the "Sleep 7+ hours" quest moves from Body to Health. Spirit no longer lists rest. The chart becomes eight-sided, and a migration (with a backup first) moves existing quests. Classes are in `docs/spec-classes.md`.
+
+Changes made on 29 Nov (abbreviations are a suggestion, easy to change):
 - **Bonds is renamed Social.**
 - **Discipline is replaced by Spirit**; discipline shows up as streaks across every pillar instead.
 - **Creative is new**; guitar at home no longer raises Adventure.
@@ -48,6 +51,41 @@ The further you get in a path, the more each step pays. A path's difficulty or l
 
 Example: the six-step marathon path pays 25 + 50 + 75 + 100 + 125 + 150 = 525 XP, plus 100 for finishing.
 
+### 2.4 Designing the real paths (agreed 30 Nov 2026, in progress)
+- **Length varies by path.** Some take weeks, others months or years, but every path has a last step and ends.
+- **Series, where it fits.** Some paths form a series: finishing one unlocks the next (e.g. "First 5 km" → "10 km"). Others stand alone. Decided per path. *Not built yet: paths need a "requires" link.*
+- **Step kinds can mix.** One-off moments ("Run 5 km without stopping") and over-time steps ("Meditate every day for a week") are both a single tick.
+- **Process:** one pillar at a time, starting with Body. Claude drafts 2–3 paths from the owner's answers, the owner edits them, and the agreed paths are written into `docs/path-library.md` before anything is built.
+- **A path is one thing that grows**: more weight, a longer hold, a longer streak, a bigger count, the next section of a book. Not a checklist of different one-off activities ("cook together, then a date somewhere new"): once each is done it's over, and nothing builds.
+- **Steps follow a natural order.** Don't mix effort you control (applications sent) with outcomes you don't (interviews, offers) in one path: they don't happen in a fixed order. Split them into paths that each have their own order and run side by side.
+- **Day one:** every path still starts at step 1. If you can already do some steps, you tick through them on your first day and get their XP; this stands in for a placement test.
+
+### 2.5 Path kinds (agreed 30 Nov 2026)
+Every path is one of four kinds.
+
+| Kind | Examples | How you use it | Milestones |
+|---|---|---|---|
+| **Steps** | calisthenics, Thai, the Bible, Water | Tick each step when you've done it | Ticked by you |
+| **Count** | Bookworm, Good company, Out of your shell | **Log** each one (a book gets its title) | Tick themselves when the total reaches them (1, 5, 10…) |
+| **Do-streak** | Date night (weekly), Wind-down (nightly) | **Log** each time you do it | Tick themselves as the unbroken run reaches them |
+| **Abstain-streak** | Sugar-free drinks, Sugar-free food | Nothing to log; press **"I slipped"** if you break it | Tick themselves as the days since the start or last slip pass |
+
+**Remembering when you last did it.** Count and do-streak paths show the run and how long ago the last one was: *"4 weeks in a row, last date: 2 days ago"*. When you skip, that line keeps growing (*"last date: 3 weeks ago"*) and gets more urgent the longer it goes. Abstain-streaks show the day count (*"day 23"*).
+
+**Periods.** A weekly do-streak needs one log in each calendar week (Monday to Sunday, in the hero's time zone); a nightly or daily one needs one each day.
+
+**Logging late.** You can log something up to **2 days** after the day it happened (you had the date but forgot to tap). A period only counts as missed once that window has closed.
+
+**Slips.** A slip happens **automatically** when a do-streak period is missed, or when you press "I slipped" on an abstain-streak.
+- A slip sends the path **back to step 1**: every milestone resets, and **all the XP this run of the path has given drops to 15%**. So 85% is lost, and the pillar can drop a level. The path stays active, and the run starts again.
+- Each slip only touches XP earned since the last reset. The 15% kept from an earlier slip stays.
+- Reset milestones stay in history, marked as broken, with the 15% they kept.
+- Streaks can run for years. Once the last milestone is reached the path is finished, and nothing after that breaks it.
+
+Steps and count paths have no slip: what you've done stays done. Abandoning any path still removes 100% of its XP.
+
+*Not built yet:* path kinds, the log (with an optional title), the run and "last done" view, automatic milestones and slips, and partial forfeits in the XP sums.
+
 ## 3. Pillar pages
 
 Each pillar gets its own page (`/pillars/body`, …), reached by clicking the pillar anywhere it appears.
@@ -65,6 +103,10 @@ Each pillar gets its own page (`/pillars/body`, …), reached by clicking the pi
 
 The journal gets chapters: **Today** (the current two-page spread), **one chapter per pillar**, and **History**.
 Desktop: ribbon tabs along the book's edge. Phone: a bar at the bottom with Today, Pillars and History.
+
+## 6. Book log (agreed 30 Nov 2026)
+
+The Bookworm path is a count path whose log entries carry a book title, so its log is the book log: the list of books you've finished, each with its date, and the running total. Its milestones (1, 5, 10, 25…) tick themselves.
 
 ## Not in this round
 
