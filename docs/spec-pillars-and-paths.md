@@ -84,6 +84,10 @@ Every path is one of four kinds.
 
 Steps and count paths have no slip: what you've done stays done. Abandoning any path still removes 100% of its XP.
 
+**Steps you've already done (2 Dec 2026):** when you start a path, you can tick the steps you've already passed (e.g. a 1941 chess rating ticks every rung up to 1900), and they **give their full XP**, so a pillar starts at your real level. The app trusts the player: it's built for the owner, and would be refined before any public release.
+
+**Build order (2 Dec 2026):** every do-streak path is parked (see the end of `docs/path-library.md`), so steps, count and abstain-streak come first. Do-streaks and their slip rule come back once the solid paths are in use; the slip rule may be softened then.
+
 *Not built yet:* path kinds, the log (with an optional title), the run and "last done" view, automatic milestones and slips, and partial forfeits in the XP sums.
 
 ## 3. Pillar pages
