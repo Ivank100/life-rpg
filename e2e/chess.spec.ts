@@ -6,7 +6,8 @@ test('entering a rating paints the picture, survives a reload and can be undone'
   await page.goto('/');
   await page.getByRole('link', { name: 'Chess' }).first().click();
   await expect(page).toHaveURL(/\/chess$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Chess' })).toBeVisible();
+  await page.getByRole('link', { name: 'Online, 0 of 10 painted' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Online' })).toBeVisible();
   await expect(page.getByRole('img', { name: painting })).toHaveAccessibleName(/0 of 10/);
   await expect(page.getByRole('heading', { name: 'Play 10 games' })).toBeVisible();
 
@@ -41,9 +42,27 @@ test('entering a rating paints the picture, survives a reload and can be undone'
   await expect(page.getByRole('img', { name: painting })).toHaveAccessibleName(/9 of 10/);
 });
 
+test('over the board has its own screen, ticked step by step', async ({ page }) => {
+  await page.goto('/chess');
+  await page.getByRole('link', { name: 'Over the board, 0 of 8 painted' }).click();
+  await expect(page).toHaveURL(/\/chess\/board$/);
+  await page.getByRole('button', { name: 'I joined a club' }).click();
+  await expect(page.getByText('1 part painted, +25 XP')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Play your first tournament' })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('heading', { name: 'Join a chess club' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'I joined a club' }).click();
+  await expect(page.getByRole('img', { name: painting })).toHaveAccessibleName(/1 of 8/);
+  await page.getByRole('main').getByRole('link', { name: 'Chess' }).click();
+  await expect(page.getByRole('link', { name: 'Over the board, 1 of 8 painted' })).toBeVisible();
+});
+
 test('fits a phone without sideways scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/chess');
-  await expect(page.getByRole('img', { name: painting })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  for (const path of ['/chess', '/chess/online', '/chess/board']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  }
 });

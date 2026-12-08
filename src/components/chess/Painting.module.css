@@ -1,15 +1,14 @@
 .painting {
   position: relative;
   width: 100%;
-  aspect-ratio: 1000 / 1444;
-  background: #ddd5c4 url('/chess/sketch.webp') center / 100% 100% no-repeat;
+  background: #ddd5c4 center / 100% 100% no-repeat;
   box-shadow: 0 1px 5px rgba(60, 30, 10, 0.5);
 }
 
 .layer {
   position: absolute;
   inset: 0;
-  background: url('/chess/painting.webp') center / 100% 100% no-repeat;
+  background: center / 100% 100% no-repeat;
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
 }

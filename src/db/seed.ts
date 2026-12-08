@@ -16,7 +16,7 @@ import { totalXpForLevel } from '@/lib/game/xp';
 import { backupsEnabled, labelledBackup } from './backup';
 import { BACKUP_DIR, DATABASE_PATH, getDb } from './client';
 import { abandonPath, completePathStep, startPath } from './pathStore';
-import { attributeBase, completions, pathRuns, profile, quests, ratingLogs } from './schema';
+import { attributeBase, completions, pathRuns, profile, quests, ratingLogs, skillSteps } from './schema';
 
 const args = new Set(process.argv.slice(2));
 const demo = args.has('--demo');
@@ -55,6 +55,7 @@ function random(): number {
 
 db.transaction((tx) => {
   if (reset) {
+    tx.delete(skillSteps).run();
     tx.delete(ratingLogs).run();
     tx.delete(completions).run();
     tx.delete(pathRuns).run();

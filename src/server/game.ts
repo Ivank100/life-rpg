@@ -2,16 +2,17 @@ import 'server-only';
 import { asc, eq, isNull } from 'drizzle-orm';
 import { io } from 'next/cache';
 import { cache } from 'react';
-import { chessRatings } from '@/db/chessStore';
+import { boardStepsDone, chessRatings } from '@/db/chessStore';
 import { getDb } from '@/db/client';
 import { attributeBase, completions, pathRuns, profile, quests } from '@/db/schema';
-import { chessView, type ChessView } from '@/lib/game/chess';
+import { boardView, chessLevel, chessView, type BoardView, type ChessView } from '@/lib/game/chess';
 import { replayDeeds, type DeedEntry } from '@/lib/game/deeds';
 import { buildHistory, type HistoryFilter, type HistoryView } from '@/lib/game/history';
 import { PATH_BY_ID } from '@/lib/game/paths';
 import { buildPathsView, type PathsView } from '@/lib/game/pathView';
 import { buildSheet, type AttributeView, type CharacterSheet, type SheetInput } from '@/lib/game/sheet';
 import { isStatKey, statRecord, type StatKey } from '@/lib/game/stats';
+import type { LevelInfo } from '@/lib/game/xp';
 
 /**
  * Everything the pages need, read once per request. better-sqlite3 answers
@@ -84,13 +85,18 @@ export async function getPillarsIndex(): Promise<PillarsIndexData | null> {
 
 export interface ChessPageData {
   sheet: CharacterSheet;
-  chess: ChessView;
+  online: ChessView;
+  board: BoardView;
+  level: LevelInfo;
 }
 
-/** The Chess page. Chess keeps its own XP and level, apart from the pillars. */
+/** Everything the Chess pages show. Chess keeps its own XP and level, apart from the pillars. */
 export async function getChessPage(): Promise<ChessPageData | null> {
   const game = await loadGame();
-  return game ? { sheet: buildSheet(game.input), chess: chessView(chessRatings(getDb())) } : null;
+  if (!game) return null;
+  const online = chessView(chessRatings(getDb()));
+  const board = boardView(boardStepsDone(getDb()));
+  return { sheet: buildSheet(game.input), online, board, level: chessLevel(online, board) };
 }
 
 export interface HistoryPageData {

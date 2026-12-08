@@ -16,6 +16,75 @@
   font-size: var(--step-1);
 }
 
+.back {
+  justify-self: start;
+  padding-block: 4px;
+  font-size: var(--step-1);
+  color: var(--rubric);
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+/* The menu: a painting on each page, both starting on the same line */
+.menuTitle,
+.menuLevel {
+  min-height: 76px;
+}
+
+.menuLevel {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.door {
+  display: grid;
+  gap: 18px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.glimpse {
+  display: block;
+  aspect-ratio: 12 / 11;
+  overflow: hidden;
+  box-shadow: 0 1px 5px rgba(60, 30, 10, 0.5);
+  transition: box-shadow 0.15s ease;
+}
+
+.door:hover .glimpse {
+  box-shadow: 0 0 0 3px var(--gold), 0 4px 14px rgba(60, 30, 10, 0.5);
+}
+
+/* How far down each painting the glimpse starts */
+.online > * {
+  margin-top: -30%;
+}
+
+.board > * {
+  margin-top: 0;
+}
+
+.doorText {
+  display: grid;
+  gap: 4px;
+  font-size: var(--step-1);
+}
+
+.doorName {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+}
+
+.door:hover .doorName {
+  color: var(--rubric);
+}
+
 /* The vine (wide screens) and the coins (phones) share their inks */
 .vine,
 .coins {
@@ -171,9 +240,52 @@
 @media (max-width: 900px) {
   .header {
     order: 1;
+    gap: 0;
+  }
+
+  .back {
+    font-size: 18px;
+  }
+
+  .menuTitle,
+  .menuLevel {
+    min-height: 0;
+  }
+
+  .menuLevel {
+    order: -1;
+    justify-content: flex-start;
+  }
+
+  .menuTitle {
+    order: -2;
+  }
+
+  .door {
+    gap: 10px;
+  }
+
+  .glimpse {
+    aspect-ratio: 358 / 258;
+  }
+
+  .online > * {
+    margin-top: -32%;
+  }
+
+  .board > * {
+    margin-top: -28%;
+  }
+
+  .doorText {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
+    font-size: 18px;
+  }
+
+  .doorName {
+    font-size: 30px;
   }
 
   .title {
@@ -184,7 +296,6 @@
     font-size: 18px;
   }
 
-  .toNext,
   .vine {
     display: none;
   }
@@ -192,10 +303,14 @@
   .picture {
     order: 2;
     /* Short enough that the goal and its button fit on the first screen */
-    width: clamp(260px, (100svh - 350px) * 0.6925, 100%);
+    width: clamp(260px, (100svh - 374px) * 0.6925, 100%);
     max-width: 520px;
     margin-inline: auto;
     scroll-margin-top: 8px;
+  }
+
+  .square {
+    width: 100%;
   }
 
   .goal {

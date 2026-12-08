@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { chessRatings, logChessRating, undoChessRating } from './chessStore';
+import { boardStepsDone, chessRatings, completeBoardStep, logChessRating, undoBoardStep, undoChessRating } from './chessStore';
 import { openDb, type DB } from './client';
 
 let db: DB;
@@ -31,5 +31,29 @@ describe('undoChessRating', () => {
     expect(undoChessRating(db, r.value.logId)).toMatchObject({ ok: true, value: { rating: 1500 } });
     expect(undoChessRating(db, r.value.logId).ok).toBe(false);
     expect(chessRatings(db)).toEqual([]);
+  });
+});
+
+describe('over the board', () => {
+  it('ticks steps in order and shares the Chess level', () => {
+    logChessRating(db, 1941, NOW);
+    expect(completeBoardStep(db, 2, NOW).ok).toBe(false);
+    expect(completeBoardStep(db, 1, NOW)).toMatchObject({ ok: true, value: { xp: 25, levelUp: null } });
+    expect(completeBoardStep(db, 1, NOW).ok).toBe(false);
+    completeBoardStep(db, 2, NOW);
+    expect(completeBoardStep(db, 3, NOW)).toMatchObject({ ok: true, value: { xp: 250, levelUp: 8 } });
+  });
+
+  it('takes back only the last step', () => {
+    completeBoardStep(db, 1, NOW);
+    completeBoardStep(db, 2, NOW);
+    expect(undoBoardStep(db, 1).ok).toBe(false);
+    expect(undoBoardStep(db, 2).ok).toBe(true);
+    expect(boardStepsDone(db)).toBe(1);
+  });
+
+  it('stops after the last step', () => {
+    for (let s = 1; s <= 8; s++) expect(completeBoardStep(db, s, NOW).ok).toBe(true);
+    expect(completeBoardStep(db, 9, NOW).ok).toBe(false);
   });
 });

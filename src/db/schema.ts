@@ -6,7 +6,7 @@
  * Timestamps are stored as milliseconds since 1970 (UTC). Days that matter to
  * the game (`local_day`) are stored as 'YYYY-MM-DD' in the hero's time zone.
  */
-import { index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { COMPLETION_SOURCES, PATH_RUN_STATUSES } from '@/lib/game/paths';
 import { QUEST_KINDS } from '@/lib/game/quests';
 import { STAT_KEYS } from '@/lib/game/stats';
@@ -108,6 +108,19 @@ export const ratingLogs = sqliteTable(
     loggedAt: integer('logged_at', { mode: 'timestamp_ms' }).notNull(),
   },
   (t) => [index('rating_logs_skill_idx').on(t.skill, t.loggedAt)],
+);
+
+/** Steps of a skill path the hero has ticked, one row each (Chess over the board for now). */
+export const skillSteps = sqliteTable(
+  'skill_steps',
+  {
+    id: text('id').primaryKey(),
+    path: text('path', { enum: ['chess-board'] }).notNull(),
+    /** 1-based step number. */
+    step: integer('step').notNull(),
+    doneAt: integer('done_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (t) => [uniqueIndex('skill_steps_path_step_idx').on(t.path, t.step)],
 );
 
 export type ProfileRow = typeof profile.$inferSelect;

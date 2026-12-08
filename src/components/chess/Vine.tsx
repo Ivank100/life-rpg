@@ -1,19 +1,20 @@
-import { CHESS_STEPS } from '@/lib/game/chess';
-import styles from './ChessPage.module.css';
+import styles from './chess.module.css';
 
 type Point = readonly [number, number];
 
-/* The ten coins snake right along the top row and back along the bottom one. */
-const COINS: Point[] = [
-  ...[0, 1, 2, 3, 4].map((i): Point => [48 + i * 98, i % 2 ? 57 : 75]),
-  ...[0, 1, 2, 3, 4].map((i): Point => [440 - i * 99, i % 2 ? 185 : 203]),
-];
-const KNOTS: Point[] = [[10, 40], ...COINS.slice(0, 5), [500, 139], ...COINS.slice(5)];
 const PER_KNOT = 16;
 
-/** Points along a smooth curve through the knots (Catmull-Rom), PER_KNOT for each stretch. */
-const STEM: Point[] = (() => {
-  const k = [KNOTS[0], ...KNOTS, KNOTS[KNOTS.length - 1]];
+/** The coins snake right along the top row and back along the bottom one. */
+function layCoins(perRow: number): Point[] {
+  const row = Array.from({ length: perRow }, (_, i) => i);
+  const gap = 392 / (perRow - 1);
+  return [...row.map((i): Point => [48 + i * gap, i % 2 ? 57 : 75]), ...row.map((i): Point => [440 - i * (gap + 1), i % 2 ? 185 : 203])];
+}
+
+/** Points along a smooth curve through the coins (Catmull-Rom), PER_KNOT for each stretch. */
+function layStem(coins: Point[], perRow: number): Point[] {
+  const knots: Point[] = [[10, 40], ...coins.slice(0, perRow), [500, 139], ...coins.slice(perRow)];
+  const k = [knots[0], ...knots, knots[knots.length - 1]];
   const out: Point[] = [];
   for (let i = 1; i < k.length - 2; i++) {
     for (let j = 0; j < PER_KNOT; j++) {
@@ -25,25 +26,22 @@ const STEM: Point[] = (() => {
       out.push([Math.round(at(0) * 10) / 10, Math.round(at(1) * 10) / 10]);
     }
   }
-  out.push(KNOTS[KNOTS.length - 1]);
+  out.push(knots[knots.length - 1]);
   return out;
-})();
+}
 
-/** Where a coin sits on the stem. The curve has an extra knot at each bend. */
-const stemIndex = (coin: number) => (coin < 5 ? coin + 1 : coin + 2) * PER_KNOT;
 const line = (points: readonly Point[]) => 'M' + points.map((p) => p.join(' ')).join('L');
 
-function Coin({ at: [x, y], index, done, r }: { at: Point; index: number; done: number; r: number }) {
+function Coin({ at: [x, y], label, index, done, r }: { at: Point; label: string | null; index: number; done: number; r: number }) {
   const state = index < done ? styles.coinDone : index === done ? styles.coinNext : styles.coin;
-  const { rating } = CHESS_STEPS[index];
   return (
     <g className={state} transform={`translate(${x} ${y})`}>
       <circle r={r} />
-      {rating === null ? (
+      {label === null ? (
         <path d="M0-14a6 6 0 0 1 4 10.5h3v3H3c0 5 2 7.5 5 9.5v4H-8v-4c3-2 5-4.5 5-9.5h-4v-3h3A6 6 0 0 1 0-14z" />
       ) : (
         <text y="6" fontSize={18}>
-          {rating}
+          {label}
         </text>
       )}
     </g>
@@ -68,43 +66,56 @@ function Leaf({ at: [x, y], turn, blue }: { at: Point; turn: number; blue?: bool
   );
 }
 
-/** Wide screens: the ratings as coins on a painted vine, with a tag at today's rating. */
-export function Vine({ done, rating, fraction }: { done: number; rating: number | null; fraction: number }) {
+interface VineProps {
+  /** One label per step, an even number of them; null draws a pawn. */
+  labels: readonly (string | null)[];
+  done: number;
+  /** A tag part of the way to the next coin. */
+  tag?: { text: string; fraction: number } | null;
+}
+
+/** Wide screens: the steps as coins on a painted vine. */
+export function Vine({ labels, done, tag }: VineProps) {
+  const perRow = labels.length / 2;
+  const coins = layCoins(perRow);
+  const whole = layStem(coins, perRow);
+  // Where a coin sits on the stem. The curve has an extra knot at each bend.
+  const stemIndex = (coin: number) => (coin < perRow ? coin + 1 : coin + 2) * PER_KNOT;
   let grown = 0;
   if (done > 0) {
     grown = stemIndex(done - 1);
-    if (done < COINS.length) {
+    if (tag && done < coins.length) {
       const span = stemIndex(done) - grown;
       // Keep the tag in the gap between the two coins.
-      grown = Math.round(grown + span * (0.28 + 0.4 * fraction));
+      grown = Math.round(grown + span * (0.28 + 0.4 * tag.fraction));
     }
   }
-  const tip = STEM[grown];
-  const leaves = COINS.map((c, i) => {
-    if (i + 1 >= done || i === 4 || i === 9) return null;
-    const x = (c[0] + COINS[i + 1][0]) / 2;
-    return <Leaf key={i} at={[x, i < 5 ? 66 : 194]} turn={i < 5 ? 180 : 0} blue={i % 2 === (i < 5 ? 0 : 1)} />;
+  const tip = whole[grown];
+  const leaves = coins.map((c, i) => {
+    if (i + 1 >= done || i === perRow - 1) return null;
+    const x = (c[0] + coins[i + 1][0]) / 2;
+    return <Leaf key={i} at={[x, i < perRow ? 66 : 194]} turn={i < perRow ? 180 : 0} blue={i % 2 === 0} />;
   });
   return (
     <svg className={styles.vine} viewBox="0 0 548 250" aria-hidden="true">
-      <path className={styles.trail} d={line(STEM)} />
+      <path className={styles.trail} d={line(whole)} />
       {done > 0 ? (
         <>
-          <path className={styles.stemEdge} d={line(STEM.slice(0, grown + 1))} />
-          <path className={styles.stem} d={line(STEM.slice(0, grown + 1))} />
+          <path className={styles.stemEdge} d={line(whole.slice(0, grown + 1))} />
+          <path className={styles.stem} d={line(whole.slice(0, grown + 1))} />
         </>
       ) : null}
       {leaves}
-      {done > 5 ? <Leaf at={[500, 139]} turn={-90} /> : null}
-      {COINS.map((c, i) => (
-        <Coin key={i} at={c} index={i} done={done} r={i === 9 ? 33 : 27} />
+      {done > perRow ? <Leaf at={[500, 139]} turn={-90} /> : null}
+      {coins.map((c, i) => (
+        <Coin key={i} at={c} label={labels[i]} index={i} done={done} r={i === coins.length - 1 ? 33 : 27} />
       ))}
-      {done > 0 && done < COINS.length ? (
+      {tag && done > 0 && done < coins.length ? (
         <g className={styles.tag} transform={`translate(${tip[0]} ${tip[1]})`}>
           <path d="M0-5l-7-12h14z" />
           <rect x="-27" y="-43" width="54" height="27" rx="3" />
           <text y="-23" fontSize={19}>
-            {rating}
+            {tag.text}
           </text>
         </g>
       ) : null}
@@ -112,12 +123,14 @@ export function Vine({ done, rating, fraction }: { done: number; rating: number 
   );
 }
 
-/** Phones: the same ten coins, bigger and plainer. */
-export function Coins({ done }: { done: number }) {
-  const at = (i: number): Point => (i < 5 ? [35 + i * 72, 34] : [323 - (i - 5) * 72, 116]);
+/** Phones: the same coins, bigger and plainer. */
+export function Coins({ labels, done }: Omit<VineProps, 'tag'>) {
+  const perRow = labels.length / 2;
+  const gap = 288 / (perRow - 1);
+  const at = (i: number): Point => (i < perRow ? [35 + i * gap, 34] : [323 - (i - perRow) * gap, 116]);
   const bend = 'M35 34H323C366 34 366 116 323 116H';
   const reached = done > 0 ? at(done - 1)[0] : 0;
-  const path = done > 5 ? `${bend}${reached}` : `M35 34H${reached}`;
+  const path = done > perRow ? `${bend}${reached}` : `M35 34H${reached}`;
   return (
     <svg className={styles.coins} viewBox="0 0 358 150" aria-hidden="true">
       <path className={styles.trail} d={`${bend}35`} />
@@ -127,8 +140,8 @@ export function Coins({ done }: { done: number }) {
           <path className={styles.stem} d={path} />
         </>
       ) : null}
-      {CHESS_STEPS.map((_, i) => (
-        <Coin key={i} at={at(i)} index={i} done={done} r={28} />
+      {labels.map((label, i) => (
+        <Coin key={i} at={at(i)} label={label} index={i} done={done} r={28} />
       ))}
     </svg>
   );
