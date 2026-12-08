@@ -1,13 +1,16 @@
 import Link from 'next/link';
 import { isFinished, type SkillPath } from '@/lib/game/skills';
+import type { EarnedView } from '@/server/hero';
 import { EarnedPlaque } from '../achievements/EarnedPlaque';
 import { Back, Book } from '../book/Book';
 import type { SkillPageProps } from '../hero/HeroPages';
+import { Flight, FlyTo } from './Flight';
 import { Goal } from './Goal';
 import { NightSky, type SkyProgress } from './NightSky';
 import { RUNNING, SWIMMING } from './sceneData';
 import styles from './scenes.module.css';
 import { RouteMap } from './SkillMaps';
+import { SunScene } from './SunScene';
 
 /** Skills with a scene of their own, and the order in which it offers their paths. */
 const SCENES: Record<string, readonly string[]> = {
@@ -19,7 +22,7 @@ const SCENES: Record<string, readonly string[]> = {
 export const hasScene = (skillId: string) => skillId in SCENES;
 
 /** A skill drawn as one big scene that fills in as you go. Each path's full list is one tap away. */
-export function ScenePage({ stat, view: { skill, level }, done, earned }: SkillPageProps) {
+export function ScenePage({ stat, view: { skill, level }, done, earned, sunEarned }: SkillPageProps & { /** Navigation's Sun achievement, for its close-up. */ sunEarned?: EarnedView }) {
   const paths = SCENES[skill.id].map((id) => skill.paths.find((p) => p.id === id)!);
   const ticked = (path: SkillPath) => done.get(path.id) ?? [];
   const count = (id: string) => done.get(id)?.length ?? 0;
@@ -40,8 +43,8 @@ export function ScenePage({ stat, view: { skill, level }, done, earned }: SkillP
   if (skill.id === 'navigation') {
     const sky: SkyProgress = { stars: count('navigation-stars'), sun: count('navigation-sun'), map: count('navigation-map') };
     const places: Record<string, string> = { 'navigation-stars': styles.stars, 'navigation-sun': styles.sun, 'navigation-map': styles.map };
-    return (
-      <Book shape="night">
+    const sunPath = paths.find((p) => p.id === 'navigation-sun')!;
+    const whole = (
         <div className={styles.night}>
           <header className={styles.nightHead}>
             {back}
@@ -52,10 +55,19 @@ export function ScenePage({ stat, view: { skill, level }, done, earned }: SkillP
             {/* CSS shows the one that suits the screen */}
             <NightSky {...sky} />
             <NightSky {...sky} tall />
-            {paths.map((p) => pathLink(p, places[p.id]))}
+            {paths.map((p) => (p === sunPath ? null : pathLink(p, places[p.id])))}
+            <FlyTo look="sun" hidden className={styles.sunSpot} />
+            <FlyTo look="sun" className={`${styles.pathLink} ${styles.sun}`}>
+              Sun, {sky.sun} of {sunPath.steps.length}
+              <span aria-hidden="true"> ›</span>
+            </FlyTo>
           </div>
           {goal}
         </div>
+    );
+    return (
+      <Book shape="night">
+        <Flight sky={whole} sun={<SunScene path={sunPath} done={ticked(sunPath)} earned={sunEarned} />} />
       </Book>
     );
   }

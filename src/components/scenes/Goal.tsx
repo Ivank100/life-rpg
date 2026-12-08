@@ -6,8 +6,8 @@ import styles from './scenes.module.css';
 import { wording } from './wording';
 
 /** A path's next feat, with its button. */
-export function Goal({ path, step }: { path: SkillPath; step: number }) {
-  const { pending, tick } = useSteps(path.id);
+export function Goal({ path, step, wait }: { path: SkillPath; step: number; /** See useSteps. */ wait?: number }) {
+  const { pending, tick } = useSteps(path.id, wait);
   const { title, detail, button } = wording(path, step);
   const { difficulty, xp } = path.steps[step - 1];
   return (

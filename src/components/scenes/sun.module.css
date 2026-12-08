@@ -1,0 +1,252 @@
+/* Positions are in cqw/cqh: hundredths of the scene's width and height */
+.scene {
+  --horizon: 73.3;
+  /* The radius of the sun's arc */
+  --r: 50cqh;
+  /* The sun's size, and that of the marks and lines */
+  --sun: 0.85;
+  --mark: 1;
+  /* hills.svg's height; its ridge is 70.6% of the way down */
+  --land: 150;
+  --climb: 2.2s cubic-bezier(0.45, 0, 0.35, 1);
+  container-type: size;
+  position: relative;
+  height: 100%;
+  background: #0f182a;
+}
+
+/* No book fold here: it would cut through the sun at noon */
+.scene.scene::after {
+  display: none;
+}
+
+.picture,
+.sky,
+.nightStars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Each step fades in the next sky over the last. It stays Navigation's blue, even at noon. */
+.sky {
+  --end: calc((var(--horizon) + 3) * 1%);
+  background: linear-gradient(var(--c1), var(--c2) calc(var(--end) * 0.5), var(--c3) calc(var(--end) * 0.8), var(--c4) var(--end));
+  transition: opacity 2s ease-in-out;
+}
+
+.sky0 {
+  --c1: #0d1330;
+  --c2: #1d285c;
+  --c3: #39407c;
+  --c4: #5a5690;
+}
+
+.sky1 {
+  --c1: #11183a;
+  --c2: #27346e;
+  --c3: #7d5372;
+  --c4: #dd9560;
+}
+
+.sky2 {
+  --c1: #162050;
+  --c2: #33458a;
+  --c3: #9a7590;
+  --c4: #f0b878;
+}
+
+.sky3 {
+  --c1: #1b2b66;
+  --c2: #4059a0;
+  --c3: #a594a8;
+  --c4: #f3cf94;
+}
+
+.sky4 {
+  --c1: #213a7d;
+  --c2: #4c6bb0;
+  --c3: #a9aec4;
+  --c4: #f7e2ae;
+}
+
+.nightStars {
+  background: url('/maps/stars.svg') center top / cover;
+  transition: opacity 2s;
+}
+
+.scene[data-height='1'] .nightStars {
+  opacity: 0.8;
+}
+
+.scene[data-height='2'] .nightStars {
+  opacity: 0.5;
+}
+
+.scene[data-height='3'] .nightStars {
+  opacity: 0.35;
+}
+
+.scene[data-height='4'] .nightStars {
+  opacity: 0.22;
+}
+
+/* 800 wide in the drawing, where the arc's radius is 387 */
+.chart {
+  position: absolute;
+  left: 50cqw;
+  top: calc(var(--horizon) * 1cqh);
+  width: calc(var(--r) * 2.067);
+  height: calc(var(--r) * 2.067);
+  overflow: visible;
+}
+
+.way {
+  fill: none;
+  stroke: #c3cbee;
+  stroke-width: calc(1.5px * var(--mark));
+  stroke-dasharray: 1 9;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.climbed {
+  fill: none;
+  stroke: #f0d48a;
+  stroke-width: calc(2.2px * var(--mark));
+  transition: stroke-dasharray var(--climb);
+}
+
+/* A ring for each step to come, a star for each one passed */
+.mark {
+  transform: scale(var(--mark));
+}
+
+.mark circle {
+  fill: #1b2450;
+  stroke: #b9c2ea;
+  stroke-width: 2;
+  transition: opacity 0.6s 0.6s;
+}
+
+.next circle {
+  stroke: #f7e0a0;
+}
+
+.mark path {
+  fill: #f7e0a0;
+  opacity: 0;
+  transition: opacity 0.6s 0.6s;
+}
+
+.passed circle {
+  opacity: 0;
+}
+
+.passed path {
+  opacity: 1;
+}
+
+/* Round the arc, staying upright */
+.sun {
+  transform: rotate(var(--angle)) translateX(-387px) rotate(calc(-1 * var(--angle)));
+  transition: transform var(--climb);
+}
+
+.disc {
+  transform: scale(var(--sun));
+}
+
+/* The same hills as the whole sky, closer by */
+.hills {
+  position: absolute;
+  left: 50%;
+  top: calc((var(--horizon) - var(--land) * 0.706) * 1cqh);
+  width: calc(var(--land) * 1.544cqh);
+  height: calc(var(--land) * 1cqh);
+  background: url('/maps/hills.svg') center / 100% 100%;
+  translate: -43.7%;
+}
+
+.frame,
+.frame::after {
+  position: absolute;
+  border: 2px solid #c9a24a;
+}
+
+.frame {
+  inset: 1.85cqw;
+}
+
+.frame::after {
+  content: '';
+  inset: 4px;
+  border-width: 1px;
+}
+
+.head {
+  color: #fffaea;
+  text-shadow: 0 1px 5px rgba(10, 16, 40, 0.75);
+}
+
+.head .back {
+  font-size: 23px;
+  text-decoration: none;
+}
+
+.head .back:hover {
+  text-decoration: underline;
+}
+
+.head summary {
+  width: max-content;
+  padding: 8px 0;
+  font-family: var(--font-grenze), Georgia, serif;
+  cursor: pointer;
+}
+
+.list {
+  position: absolute;
+  z-index: 2;
+  width: min(540px, 100cqw - 32px);
+  padding: 12px 14px;
+  color: var(--ink);
+  text-shadow: none;
+  background: var(--grain), #dccba3;
+  border: 1.5px solid #2f2214;
+  box-shadow: 0 8px 26px rgba(20, 10, 2, 0.6);
+}
+
+/* Phones: the next step lies across the bottom, so the land starts higher */
+@media (max-width: 900px) {
+  .scene {
+    --horizon: 51;
+    --r: min(39cqw, 32cqh);
+    --sun: 1.2;
+    --mark: 1.9;
+    --land: 180;
+    display: block;
+  }
+
+  /* The ridge dips on the left here: lift it so the arc still starts behind it */
+  .hills {
+    margin-top: -3.5cqh;
+  }
+
+  .frame {
+    display: none;
+  }
+
+  .scene .head {
+    position: absolute;
+    left: 16px;
+    top: 14px;
+  }
+
+  .scene.scene > section {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}

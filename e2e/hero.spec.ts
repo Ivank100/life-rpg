@@ -76,6 +76,61 @@ test('the Navigation and map scenes tick steps and fill in', async ({ page }, in
 
 });
 
+test('Navigation zooms into the sun, which climbs with every step', async ({ page }, info) => {
+  test.slow();
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
+
+  await page.goto('/skills/navigation');
+  await page.getByRole('link', { name: 'Sun, 0 of 4' }).click();
+  await page.waitForTimeout(250);
+  await shot('zoom-a');
+  await page.waitForTimeout(150);
+  await shot('zoom-b');
+  await expect(page).toHaveURL(/look=sun$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Sun' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Navigation' })).toBeHidden();
+  await page.waitForTimeout(1000);
+  await shot('sun-0');
+  for (let done = 1; done <= 4; done++) {
+    await page.getByRole('button', { name: 'I did it' }).click();
+    await expect(page.getByRole('img', { name: `The sun over the hills, ${done} of 4 steps up` })).toBeVisible();
+    await page.waitForTimeout(done === 4 ? 2100 : 2400);
+    await shot(`sun-${done}`);
+  }
+  await expect(page.getByRole('status').getByRole('heading', { name: 'Shadow Reader' })).toBeVisible();
+  await page.waitForTimeout(1500);
+  await shot('sun-won');
+
+  // The browser's Back button flies out again; a reload stays up close.
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: 'Navigation' })).toBeVisible();
+  await page.getByRole('link', { name: 'Sun, 4 of 4' }).click();
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Shadow Reader');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(2300);
+  await shot('sun-4-phone');
+  await page.getByText('4 of 4 done').click();
+  await shot('list-phone');
+  for (let left = 3; left >= 0; left--) {
+    await page.getByRole('list', { name: 'Steps' }).getByRole('button').nth(left).click();
+    await expect(page.getByText(`${left} of 4 done`)).toBeVisible();
+    if (left === 2) {
+      await page.getByText('2 of 4 done').click();
+      await page.waitForTimeout(3700);
+      await shot('sun-2-phone');
+      await page.getByText('2 of 4 done').click();
+    }
+  }
+  await page.getByRole('link', { name: 'Navigation' }).click();
+  await expect(page.getByRole('link', { name: 'Sun, 0 of 4' })).toBeVisible();
+  await expect(page).toHaveURL(/navigation$/);
+  expect(errors).toEqual([]);
+});
+
 test('Geography has a map per branch, and finishing one earns an achievement', async ({ page }, info) => {
   await page.goto('/skills/geography');
   await page.getByRole('link', { name: 'Capitals, 0 of 7' }).click();

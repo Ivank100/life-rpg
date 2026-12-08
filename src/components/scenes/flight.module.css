@@ -1,0 +1,81 @@
+/* The whole sky, with the close-up stacked behind it */
+.stage {
+  grid-column: 1 / -1;
+  min-width: 0;
+  position: relative;
+  overflow: clip;
+}
+
+/* Both grow out of the spot where the sun stands */
+.far,
+.near {
+  outline: none;
+  transform-origin: 43.6% 69%;
+  transition:
+    transform 1.1s cubic-bezier(0.5, 0, 0.25, 1),
+    visibility 0s;
+}
+
+/* The close-up fades in once it's nearly full size, so its edges never show */
+.near {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: scale(0.92);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 1.1s cubic-bezier(0.5, 0, 0.25, 1),
+    opacity 0.45s,
+    visibility 0s 1.1s;
+}
+
+.close .far {
+  transform: scale(4.5);
+  visibility: hidden;
+  transition-delay: 0s, 1.1s;
+}
+
+.close .near {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s, 0.45s, 0s;
+}
+
+/* Only the picture flies: words and buttons step aside first and come back after landing */
+.far :is(header, section, a),
+.near > div > :is(header, section) {
+  transition: opacity 0.3s 0.75s;
+}
+
+.close .far :is(header, section, a),
+.stage:not(.close) .near > div > :is(header, section) {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.close .near > div > :is(header, section) {
+  transition-delay: 0.95s;
+}
+
+@media (max-width: 900px) {
+  .stage {
+    margin: -14px -16px 0;
+    padding: 14px 16px 0;
+  }
+
+  /* A close-up fills the screen */
+  .near {
+    position: fixed;
+    z-index: 5;
+    height: 100svh;
+  }
+}
+
+@media (max-width: 600px) {
+  .far,
+  .near {
+    transform-origin: 53% calc(120px + 88vw);
+  }
+}

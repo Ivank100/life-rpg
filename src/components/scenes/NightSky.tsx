@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { SKY } from './sceneData';
 import styles from './scenes.module.css';
+import { SunArt } from './SunArt';
 
 export interface SkyProgress {
   /** Steps done on each path. */
@@ -112,7 +113,9 @@ export function NightSky({ stars, sun, map, tall = false }: SkyProgress & { tall
 
       <g transform={shift(move.land)}>
         <circle cx="520" cy={560 - 38 * dawn} r={60 + 90 * dawn} className={styles.glow} />
-        <circle cx="520" cy={566 - 46 * dawn} r="30" fill={mix('#8b7fa6', '#e3b64f', dawn)} />
+        <g transform={`translate(520 ${612 - 110 * dawn}) scale(.5)`}>
+          <SunArt id={tall ? 'sun-far-tall' : 'sun-far'} />
+        </g>
         <image href="/maps/hills.svg" width="1192" height="772" />
       </g>
 

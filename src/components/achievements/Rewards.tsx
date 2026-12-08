@@ -12,11 +12,12 @@ interface Notice {
   key: number;
   reward: Reward;
   undo: () => void;
+  wait: number;
 }
 
 interface RewardsContext {
-  /** Shows the XP gained at the top of the screen, with any achievements under it. */
-  announce: (reward: Reward, undo: () => void) => void;
+  /** Shows the XP gained at the top of the screen, with any achievements under it, after `wait` seconds. */
+  announce: (reward: Reward, undo: () => void, wait?: number) => void;
   /** A plain note at the bottom: something was taken back, or went wrong. */
   note: (text: string, action?: ToastAction) => void;
   /** Ids of the achievements dropping in right now. */
@@ -45,12 +46,12 @@ export function Rewards({ children }: { children: ReactNode }) {
   }, []);
 
   const announce = useCallback(
-    (reward: Reward, undo: () => void) => {
+    (reward: Reward, undo: () => void, wait = 0) => {
       dismiss();
       clearTimeout(timer.current);
       nextKey.current += 1;
-      setNotice({ key: nextKey.current, reward, undo });
-      timer.current = setTimeout(() => setNotice(null), reward.earned.length ? 8000 : 5500);
+      setNotice({ key: nextKey.current, reward, undo, wait });
+      timer.current = setTimeout(() => setNotice(null), (reward.earned.length ? 8000 : 5500) + wait * 1000);
     },
     [dismiss],
   );
@@ -73,7 +74,7 @@ export function Rewards({ children }: { children: ReactNode }) {
       <div className={styles.layer}>
         <div className={styles.notices} role="status">
           {notice ? (
-            <div key={notice.key} className={styles.stack}>
+            <div key={notice.key} className={styles.stack} style={{ '--wait': `${notice.wait}s` } as CSSProperties}>
               <XpNotice
                 reward={notice.reward}
                 onUndo={() => {
@@ -82,7 +83,7 @@ export function Rewards({ children }: { children: ReactNode }) {
                 }}
               />
               {notice.reward.earned.map((e, i) => (
-                <div key={e.id} className={styles.drop} style={{ '--delay': `${0.5 + i * 0.9}s` } as CSSProperties}>
+                <div key={e.id} className={styles.drop} style={{ '--delay': `${notice.wait + 0.5 + i * 0.9}s` } as CSSProperties}>
                   <Plaque id={e.id} xp={e.xp} />
                 </div>
               ))}

@@ -298,6 +298,17 @@
   top: 92.4%;
 }
 
+/* The sun itself can be tapped too */
+.sunSpot {
+  position: absolute;
+  left: 43.6%;
+  top: 67%;
+  width: 110px;
+  height: 80px;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
 .night .goal {
   position: absolute;
   right: 4.5%;
@@ -458,6 +469,11 @@
   .canvas .sun {
     left: 60%;
     top: 78%;
+  }
+
+  .canvas .sunSpot {
+    left: 53%;
+    top: 69%;
   }
 
   .canvas .map {
