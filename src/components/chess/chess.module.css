@@ -144,9 +144,20 @@
 }
 
 .coinDone circle {
-  fill: #d9ac45;
+  fill: url('#vine-gold');
   stroke: var(--ink);
   stroke-width: 2;
+}
+
+.coins .coinDone circle {
+  fill: url('#coins-gold');
+}
+
+.coinDone .rim,
+.coins .coinDone .rim {
+  fill: none;
+  stroke: #6d4a12;
+  stroke-width: 1.3;
 }
 
 .coinDone text,
@@ -206,9 +217,16 @@
 }
 
 .update {
-  min-height: 52px;
+  min-height: 54px;
   padding-inline: 26px;
   font-size: 20px;
+  border: 2px solid #4d130b;
+  background: #8f2b1c;
+  box-shadow: inset 0 0 0 2px #c9992f;
+}
+
+.update:hover:not(:disabled) {
+  background: #a5321f;
 }
 
 .form {
@@ -390,7 +408,7 @@
   }
 
   .coins {
-    max-width: 520px;
+    max-width: 420px;
     margin-inline: auto;
   }
 }
