@@ -2,22 +2,36 @@ import Image from 'next/image';
 import { achievement } from '@/lib/game/achievements';
 import styles from './Plaque.module.css';
 
+/** The achievement's badge pressed into sealing wax, or into gold for a whole skill. */
+export function Seal({ id, className = '' }: { id: string; className?: string }) {
+  return (
+    <span className={`${styles.seal} ${achievement(id).grand ? styles.gold : ''} ${className}`}>
+      <Image src={`/achievements/${id}.svg`} alt="" width={512} height={512} loading="eager" unoptimized />
+    </span>
+  );
+}
+
+/**
+ * On big screens an achievement can lose its box: `open` lies straight on a
+ * leather strip, `medal` is a large seal on the page with its title below.
+ */
+export type PlaqueLook = 'open' | 'medal';
+
 interface PlaqueProps {
   /** Path or skill id. */
   id: string;
   /** What its steps were worth. */
   xp: number;
   date?: string;
+  look?: PlaqueLook;
 }
 
-/** World of Warcraft's achievement banner, made of tooled leather, sealing wax (gold for a whole skill) and a painted shield. */
-export function Plaque({ id, xp, date }: PlaqueProps) {
+/** World of Warcraft's achievement banner, made of tooled leather, sealing wax and a painted shield. */
+export function Plaque({ id, xp, date, look }: PlaqueProps) {
   const { title, deed, grand } = achievement(id);
   return (
-    <div className={`${styles.plaque} ${grand ? styles.grand : ''}`}>
-      <span className={styles.seal}>
-        <Image src={`/achievements/${id}.svg`} alt="" width={512} height={512} loading="eager" unoptimized />
-      </span>
+    <div className={`${styles.plaque} ${grand ? styles.grand : ''} ${look ? styles[look] : ''}`}>
+      <Seal id={id} />
       <div className={styles.text}>
         <p>{grand ? 'Skill mastered' : 'Achievement earned'}</p>
         <h2>{title}</h2>

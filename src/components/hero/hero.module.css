@@ -85,7 +85,8 @@
   padding-block: 17px;
 }
 
-.row img {
+.row > img,
+.skillIcon img {
   display: block;
   width: 100%;
   height: auto;
@@ -330,8 +331,118 @@
   color: var(--ink-soft);
 }
 
-@media (max-width: 1100px) {
-  .name {
+.row .skillIcon img {
+  width: 84%;
+  margin-inline: auto;
+  filter: brightness(0.2);
+  opacity: 0.85;
+}
+
+.rowSeal {
+  width: 64px;
+  margin-left: auto;
+}
+
+.plateLink {
+  position: relative;
+}
+
+/* Stamped on the corner of a finished painting */
+.plateLink .plateSeal {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 78px;
+  rotate: 8deg;
+}
+
+/* Big screens: everything fits the book without scrolling, and short lists spread out */
+@media (min-width: 901px) {
+  .crest {
+    width: 288px;
+  }
+
+  .crest p {
+    font-size: 122px;
+  }
+
+  .crest .twoDigits {
+    font-size: 100px;
+  }
+
+  .crest .threeDigits {
+    font-size: 72px;
+  }
+
+  .title h1 {
+    margin-top: 12px;
+  }
+
+  .bigPlate {
+    width: 270px;
+  }
+
+  .plateHead {
+    min-height: 124px;
+  }
+
+  .rows > li:nth-last-child(n + 5),
+  .rows > li:nth-last-child(n + 5) ~ li {
+    --row-pad: 12px;
+  }
+
+  .row {
+    padding-block: var(--row-pad, 24px);
+  }
+
+  /* Three rows or fewer: bigger */
+  .rows > li:first-child:nth-last-child(-n + 3),
+  .rows > li:first-child:nth-last-child(-n + 3) ~ li {
+    --row-pad: 34px;
+    --row-name: 52px;
+  }
+
+  .row .name {
+    font-size: var(--row-name, 42px);
+  }
+
+  .plateName {
+    font-size: 34px;
+  }
+
+  .earned {
+    margin-top: 14px;
+  }
+
+  .xp {
+    font-size: 19px;
+  }
+
+  .tight .row {
+    padding-block: 9px;
+  }
+
+  .tight .row .name {
+    font-size: 34px;
+  }
+
+  .tight .about {
+    margin-bottom: 0;
+  }
+
+  .step {
+    min-height: clamp(35px, calc(540px / var(--steps)), 64px);
+    padding-block: 2px;
+    font-size: 22px;
+  }
+
+  .phoneOnly {
+    display: none;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .row .name {
     font-size: 35px;
   }
 }
@@ -425,6 +536,12 @@
   .plateName {
     margin-top: 8px;
     font-size: 27px;
+  }
+
+  .plateLink .plateSeal {
+    top: -8px;
+    right: -6px;
+    width: 54px;
   }
 
   .bigPlate {

@@ -16,21 +16,21 @@ export function GeographyPath({ path, done, earned }: { path: SkillPath; done: r
   const next = path.steps.findIndex((_, i) => !done.includes(i + 1)) + 1;
 
   return (
-    <Book>
-      <div className={styles.chart}>
-        <Back href="/skills/geography">Geography</Back>
+    <Book shape="map">
+      <div className={`${styles.chart} ${earned ? styles.won : ''}`}>
         <div className={styles.wholeMap}>
           <GeographyMap path={path} done={done} />
         </div>
         <div className={styles.strip}>
           <header>
+            <Back href="/skills/geography">Geography</Back>
             <h1>{path.name}</h1>
             <p>
               {done.length} of {path.steps.length} done
             </p>
           </header>
           {next ? <Goal path={path} step={next} /> : null}
-          {earned ? <EarnedPlaque earned={earned} /> : null}
+          {earned ? <EarnedPlaque earned={earned} look="open" /> : null}
         </div>
         <details className={styles.allSteps}>
           <summary>All {path.steps.length} steps</summary>

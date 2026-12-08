@@ -32,5 +32,5 @@ async function Stat({ params }: { params: Params }) {
   const data = await getHero();
   if (!data) return <EmptySave />;
   const view = data.hero.stats.find((s) => s.stat.key === stat)!;
-  return stat === 'strength' ? <StrengthPage view={view} done={data.done} /> : <StatPage view={view} />;
+  return stat === 'strength' ? <StrengthPage view={view} done={data.done} earned={data.earned} /> : <StatPage view={view} earned={data.earned} />;
 }

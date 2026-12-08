@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { achievement } from '@/lib/game/achievements';
 import { isFinished, type SkillPath } from '@/lib/game/skills';
 import { EarnedPlaque } from '../achievements/EarnedPlaque';
+import { Seal } from '../achievements/Plaque';
 import { Back, Book } from '../book/Book';
 import type { SkillPageProps } from '../hero/HeroPages';
 import styles from './scenes.module.css';
@@ -45,6 +46,7 @@ export function GeographyMenu({ stat, view: { skill, level }, done, earned }: Sk
           return (
             <Link key={path.id} href={`/paths/${path.id}`} className={styles.atlasLink} aria-label={`${path.name}, ${ticked.length} of ${path.steps.length}`}>
               <GeographyMap path={path} done={ticked} />
+              {isFinished(path, ticked) ? <Seal id={path.id} className={styles.mapSeal} /> : null}
               <span className={styles.atlasName}>{path.name}</span>
               <span>{isFinished(path, ticked) ? achievement(path.id).title : `${ticked.length} of ${path.steps.length}`}</span>
             </Link>

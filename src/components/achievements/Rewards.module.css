@@ -11,6 +11,7 @@
 .notices {
   position: fixed;
   z-index: 40;
+  zoom: var(--zoom);
   inset: calc(14px + env(safe-area-inset-top, 0px)) 0 auto;
   padding-inline: 12px;
   pointer-events: none;

@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { canUntick, isFinished, stepsToTick, type SkillPath } from '@/lib/game/skills';
 import styles from './hero.module.css';
 
@@ -21,7 +22,7 @@ export function StepList({ path, done, lockedBy = null, pending, onTick, onUntic
   return (
     <div>
       {isFinished(path, done) ? null : <p className={styles.hint}>{hint}</p>}
-      <ol className={styles.steps} aria-label="Steps">
+      <ol className={styles.steps} aria-label="Steps" style={{ '--steps': path.steps.length } as CSSProperties}>
         {path.steps.map((s, i) => {
           const step = i + 1;
           const ticked = done.includes(step);

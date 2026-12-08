@@ -9,9 +9,9 @@ import styles from './Book.module.css';
  * bar: you go deeper by tapping and come back with the link at the top.
  * On phones it's a single page, and each page's parts become items of one column.
  */
-export function Book({ night = false, children }: { night?: boolean; children: ReactNode }) {
+export function Book({ shape, children }: { /** For a picture that fills the book: the book takes the picture's shape. */ shape?: 'night' | 'map'; children: ReactNode }) {
   return (
-    <main className={`${styles.book} ${night ? styles.night : ''}`}>
+    <main className={`${styles.book} ${shape ? styles[shape] : ''}`}>
       {/* Makes the bars look drawn by hand */}
       <svg width="0" height="0" className={styles.defs} aria-hidden="true">
         <filter id="rough-ink" x="-5%" y="-20%" width="110%" height="140%">

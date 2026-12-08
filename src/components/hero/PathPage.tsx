@@ -31,7 +31,7 @@ export function PathPage({ path, stat, back, done, earned, lockedBy }: PathPageP
       <BookPage layout="headed">
         <Back href={back.href}>{back.name}</Back>
         <header className={styles.title}>
-          <div className={`${styles.emblem} ${styles.small}`}>
+          <div className={`${styles.emblem} ${styles.small} ${earned ? styles.phoneOnly : ''}`}>
             <StatIcon stat={stat} />
           </div>
           <h1>{path.name}</h1>
@@ -51,7 +51,7 @@ export function PathPage({ path, stat, back, done, earned, lockedBy }: PathPageP
               )}
             </section>
           ) : null}
-          {earned ? <EarnedPlaque earned={earned} className={styles.earned} /> : null}
+          {earned ? <EarnedPlaque earned={earned} look="medal" className={styles.earned} /> : null}
         </header>
       </BookPage>
       <BookPage layout="center">

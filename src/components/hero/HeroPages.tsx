@@ -3,13 +3,24 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { findPath, isFinished, skillHref, type DoneSteps, type HeroStat, type HeroStatMeta, type HeroView, type Skill, type SkillView, type StatView } from '@/lib/game/skills';
 import type { LevelInfo } from '@/lib/game/xp';
-import type { EarnedView } from '@/server/hero';
+import { achievement } from '@/lib/game/achievements';
+import type { EarnedView, EarnedViews } from '@/server/hero';
 import { EarnedPlaque } from '../achievements/EarnedPlaque';
+import { Seal } from '../achievements/Plaque';
 import { Back, Book, BookPage, InkBar, levelFraction, NextLevel } from '../book/Book';
 import styles from './hero.module.css';
 
 export function StatIcon({ stat }: { stat: HeroStat }) {
   return <Image src={`/hero/${stat}.png`} alt="" width={480} height={480} loading="eager" unoptimized />;
+}
+
+/** A skill's badge in plain ink, until mastering the skill turns it into a seal. */
+function SkillIcon({ id }: { id: string }) {
+  return (
+    <span className={styles.skillIcon}>
+      <Image src={`/achievements/${id}.svg`} alt="" width={512} height={512} loading="eager" unoptimized />
+    </span>
+  );
 }
 
 /** The first page: the hero's level on a knight's shield, and the four stats. */
@@ -45,14 +56,14 @@ export function HeroPage({ name, hero }: { name: string; hero: HeroView }) {
 }
 
 /** A stat and the skills under it. */
-export function StatPage({ view: { stat, level, skills } }: { view: StatView }) {
+export function StatPage({ view: { stat, level, skills }, earned }: { view: StatView; earned: EarnedViews }) {
   return (
     <Book>
       <Chapter back={{ href: '/', name: 'Hero' }} stat={stat} name={stat.name} level={level} />
       <BookPage layout="center">
         <Rows label="Skills">
           {skills.map(({ skill, level: own }) => (
-            <Row key={skill.id} href={skillHref(skill)} name={skill.name} about={skill.about} bar={levelFraction(own)}>
+            <Row key={skill.id} href={skillHref(skill)} name={skill.name} about={skill.about} bar={levelFraction(own)} icon={earned.has(skill.id) ? <Seal id={skill.id} /> : <SkillIcon id={skill.id} />}>
               <Level level={own} />
             </Row>
           ))}
@@ -63,8 +74,8 @@ export function StatPage({ view: { stat, level, skills } }: { view: StatView }) 
 }
 
 /** Strength opens on four Renaissance paintings, one per muscle group. */
-export function StrengthPage({ view: { stat, level, skills }, done }: { view: StatView; done: DoneSteps }) {
-  const plates = skills.map(({ skill }) => <PlateLink key={skill.id} skill={skill} done={done} />);
+export function StrengthPage({ view: { stat, level, skills }, done, earned }: { view: StatView; done: DoneSteps; earned: EarnedViews }) {
+  const plates = skills.map(({ skill }) => <PlateLink key={skill.id} skill={skill} done={done} mastered={earned.has(skill.id)} />);
   return (
     <Book>
       <BookPage>
@@ -89,11 +100,12 @@ const stepCount = (skill: Skill, done: DoneSteps) => ({
   total: skill.paths.reduce((sum, p) => sum + p.steps.length, 0),
 });
 
-function PlateLink({ skill, done }: { skill: Skill; done: DoneSteps }) {
+function PlateLink({ skill, done, mastered }: { skill: Skill; done: DoneSteps; mastered: boolean }) {
   const { count, total } = stepCount(skill, done);
   return (
     <Link href={skillHref(skill)} className={styles.plateLink}>
       <Plate id={skill.id} value={count / total} />
+      {mastered ? <Seal id={skill.id} className={styles.plateSeal} /> : null}
       <span className={styles.plateName}>{skill.name}</span>{' '}
       <span>
         {count} of {total} painted
@@ -136,9 +148,19 @@ export function SkillPage({ stat, view: { skill, level }, done, earned }: SkillP
       />
       <BookPage layout="center">
         {earned ? <EarnedPlaque earned={earned} className={styles.skillEarned} /> : null}
-        <Rows label="Paths">
+        <Rows label="Paths" tight={Boolean(earned)}>
           {skill.paths.map((path) => {
             const count = done.get(path.id)?.length ?? 0;
+            if (count === path.steps.length) {
+              return (
+                <Row key={path.id} href={`/paths/${path.id}`} name={path.name} about={achievement(path.id).title}>
+                  <span className={styles.count}>
+                    <span className="sr-only">Finished</span>
+                    <Seal id={path.id} className={styles.rowSeal} />
+                  </span>
+                </Row>
+              );
+            }
             const first = findPath(path.requires)?.path;
             const locked = first && !isFinished(first, done.get(first.id) ?? []);
             return (
@@ -185,9 +207,9 @@ function Chapter({ back, stat, name, level, picture }: ChapterProps) {
   );
 }
 
-function Rows({ label, children }: { label: string; children: ReactNode }) {
+function Rows({ label, tight = false, children }: { label: string; tight?: boolean; children: ReactNode }) {
   return (
-    <ul className={styles.rows} aria-label={label}>
+    <ul className={`${styles.rows} ${tight ? styles.tight : ''}`} aria-label={label}>
       {children}
     </ul>
   );
@@ -206,7 +228,7 @@ interface RowProps {
   href: string;
   name: string;
   about?: string;
-  bar: number;
+  bar?: number;
   icon?: ReactNode;
   faded?: boolean;
   /** What stands at the end of the row. */
@@ -221,7 +243,7 @@ function Row({ href, name, about, bar, icon, faded, children }: RowProps) {
         <span>
           <span className={styles.name}>{name}</span>
           {about ? <span className={styles.about}>{about}</span> : null}
-          <InkBar value={bar} />
+          {bar === undefined ? null : <InkBar value={bar} />}
         </span>
         {children}
       </Link>

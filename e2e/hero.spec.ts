@@ -196,6 +196,27 @@ test('training paints the Strength paintings', async ({ page }, info) => {
   await expect(page.getByText('15 of 16 done')).toBeVisible();
 });
 
+test('every page fits a laptop window without scrolling', async ({ page }, info) => {
+  test.slow();
+  for (const [width, height] of [
+    [1366, 650],
+    [1536, 740],
+    [1920, 950],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const path of ['/', '/stats/strength', '/stats/intellect', '/skills/pull', '/skills/running', '/skills/navigation', '/skills/geography', '/paths/geography-countries', '/paths/body-weighted-dips', '/paths/first-aid', '/chess', '/chess/online', '/chess/board']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
+      expect.soft(size, `${path} at ${width}`).toEqual([width, height]);
+    }
+  }
+  await page.goto('/paths/geography-countries');
+  await page.getByText('All 10 steps').click();
+  await expect(page.getByRole('button', { name: /^Southeast Asia/ })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('steps.png') });
+});
+
 test('fits a phone without sideways scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of ['/', '/stats/strength', '/skills/legs', '/skills/navigation', '/skills/running', '/skills/swimming', '/skills/geography','/paths/body-weighted-dips', '/paths/navigation-sun']) {

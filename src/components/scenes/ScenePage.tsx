@@ -28,7 +28,7 @@ export function ScenePage({ stat, view: { skill, level }, done, earned }: SkillP
   const path = paths.find((p) => !isFinished(p, ticked(p)));
   const step = path ? path.steps.findIndex((_, i) => !ticked(path).includes(i + 1)) + 1 : 0;
   // The next feat, or the skill's achievement once they're all done
-  const goal = path ? <Goal path={path} step={step} /> : earned ? <EarnedPlaque earned={earned} className={styles.sceneEarned} /> : null;
+  const goal = path ? <Goal path={path} step={step} /> : earned ? <EarnedPlaque earned={earned} look={skill.id === 'navigation' ? undefined : 'open'} className={styles.sceneEarned} /> : null;
   const back = <Back href={`/stats/${stat.key}`}>{stat.name}</Back>;
   const levelLine = `Level ${level.level}, ${(level.xpForNext - level.xpIntoLevel).toLocaleString('en-US')} XP to level ${level.level + 1}`;
   const pathLink = (p: SkillPath, className = '') => (
@@ -44,7 +44,7 @@ export function ScenePage({ stat, view: { skill, level }, done, earned }: SkillP
     // Where to look first on a phone: the next thing to find.
     const focus = path?.id === 'navigation-stars' ? [0.27, 0.22, 0.87, 0.22][step - 1] : 0.27;
     return (
-      <Book night>
+      <Book shape="night">
         <div className={styles.night}>
           <header className={styles.nightHead}>
             {back}
@@ -62,14 +62,14 @@ export function ScenePage({ stat, view: { skill, level }, done, earned }: SkillP
   }
 
   return (
-    <Book>
-      <div className={styles.chart}>
-        {back}
+    <Book shape="map">
+      <div className={`${styles.chart} ${earned ? `${styles.won} ${styles.mastered}` : ''}`}>
         <div className={styles.wholeMap}>
           <RouteMap picture={skill.id} stops={skill.id === 'running' ? RUNNING : SWIMMING} done={count(`${skill.id}-distance`)} />
         </div>
         <div className={styles.strip}>
           <header>
+            {back}
             <h1>{skill.name}</h1>
             <p>{levelLine}</p>
             <nav aria-label="Paths">{paths.map((p) => pathLink(p))}</nav>
