@@ -131,13 +131,13 @@ The 14 Body paths below, steps unchanged. Rated 7 Dec; the owner says they look 
 | Bend, don't break | E MMMM HH | 825 |
 
 ### Not decided yet
-**Stats (open, 7 Dec).** The owner wants skills to sit under stats, replacing the pillars, and is still thinking about which stats. Latest proposal, four that come from the skills themselves:
+**Stats (chosen for now, 8 Dec).** Skills sit under four stats, replacing the pillars. The owner is sticking with these for now, so they may still change:
 - **Strength:** the Strength paths
 - **Vitality:** Running, Swimming
 - **Intellect:** Chess, Thai, Geography
 - **Wits:** Navigation, First aid, Cooking (on hold)
 
-Six stats borrowed from games (Strength, Agility, Vitality, Intellect, Speech, Craft) didn't convince the owner. Next: agree the stats, then mock up the character screen. The hero's name is to be decided later. Things that aren't skills (the Bible, books, sugar-free, saving, seeing friends) could go in a Quests tab later.
+Six stats borrowed from games (Strength, Agility, Vitality, Intellect, Speech, Craft) didn't convince the owner. Next: the character screen (mockup started 8 Dec). The hero's name is to be decided later. Things that aren't skills (the Bible, books, sugar-free, saving, seeing friends) could go in a Quests tab later.
 
 Proposed from research on game skill trees (7 Dec), not agreed: two shapes, a **ladder** (each step makes the next possible) and a **board** (separate tasks grouped by difficulty, any order, like RuneScape's diaries); as many steps as a skill really has, about 15 to 35; at most about three active skills.
 

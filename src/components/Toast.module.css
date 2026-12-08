@@ -57,3 +57,10 @@
     opacity: 0;
   }
 }
+
+/* Phones: sit above the chapter bar, not behind it */
+@media (max-width: 900px) {
+  .region {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}

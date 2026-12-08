@@ -157,4 +157,19 @@
   .backupNote {
     margin-top: 28px;
   }
+  .wide {
+    padding-top: 0;
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+  .wide .book {
+    padding: 5px;
+    border-radius: 0;
+  }
+  .wide .book::before {
+    display: none;
+  }
+  .wide .pages {
+    gap: 14px;
+    padding: 18px 11px 32px;
+  }
 }

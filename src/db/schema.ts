@@ -95,6 +95,21 @@ export const pathRuns = sqliteTable(
   (t) => [index('path_runs_path_idx').on(t.pathId)],
 );
 
+/**
+ * Skill ratings as the hero enters them (online chess for now), one row per
+ * update. Steps, XP and levels are derived from these (src/lib/game/chess.ts).
+ */
+export const ratingLogs = sqliteTable(
+  'rating_logs',
+  {
+    id: text('id').primaryKey(),
+    skill: text('skill', { enum: ['chess-online'] }).notNull(),
+    rating: integer('rating').notNull(),
+    loggedAt: integer('logged_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (t) => [index('rating_logs_skill_idx').on(t.skill, t.loggedAt)],
+);
+
 export type ProfileRow = typeof profile.$inferSelect;
 export type QuestRow = typeof quests.$inferSelect;
 export type CompletionRow = typeof completions.$inferSelect;

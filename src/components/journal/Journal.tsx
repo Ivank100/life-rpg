@@ -10,6 +10,8 @@ interface JournalProps {
   backup?: BackupStatus;
   timeZone: string;
   today: string;
+  /** On phones, let the page run almost to the screen's edges (for pages with a big picture). */
+  wide?: boolean;
   children: React.ReactNode;
 }
 
@@ -19,9 +21,9 @@ interface JournalProps {
  * <JournalPage side="left|right">. On phones the book closes to one page
  * and the chapters move to a bar at the bottom of the screen.
  */
-export function Journal({ chapter, backup, timeZone, today, children }: JournalProps) {
+export function Journal({ chapter, backup, timeZone, today, wide, children }: JournalProps) {
   return (
-    <div className={styles.desk}>
+    <div className={`${styles.desk} ${wide ? styles.wide : ''}`}>
       <div className={styles.bookWrap}>
         <ChapterNav chapter={chapter} />
         <main className={styles.book}>

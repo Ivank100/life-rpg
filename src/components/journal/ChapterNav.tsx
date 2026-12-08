@@ -3,17 +3,17 @@ import { STATS, type StatKey } from '@/lib/game/stats';
 import { statStyle } from '../statStyle';
 import styles from './ChapterNav.module.css';
 
-export type Chapter = 'today' | 'pillars' | 'history' | StatKey;
+export type Chapter = 'today' | 'pillars' | 'chess' | 'history' | StatKey;
 
 /**
  * The journal's chapters. On wide screens: a running header printed across the
- * top of the open book, like a real book's. The left page carries Today, Pillars
- * and History; the right page a thumb index of the seven pillars by their
+ * top of the open book, like a real book's. The left page carries Today, Pillars,
+ * Chess and History; the right page a thumb index of the seven pillars by their
  * abbreviation (STR, INT, ...), each in its pigment. On phones: a bar at the
- * bottom with Today, Pillars and History.
+ * bottom with Today, Pillars, Chess and History.
  */
 export function ChapterNav({ chapter }: { chapter: Chapter }) {
-  const isPillar = chapter !== 'today' && chapter !== 'history';
+  const isPillar = chapter !== 'today' && chapter !== 'chess' && chapter !== 'history';
   const current = (match: boolean) => (match ? ('page' as const) : undefined);
 
   return (
@@ -32,6 +32,11 @@ export function ChapterNav({ chapter }: { chapter: Chapter }) {
               aria-current={current(chapter === 'pillars')}
             >
               Pillars
+            </Link>
+          </li>
+          <li>
+            <Link href="/chess" className={styles.chapter} aria-current={current(chapter === 'chess')}>
+              Chess
             </Link>
           </li>
           <li>
@@ -72,6 +77,12 @@ export function ChapterNav({ chapter }: { chapter: Chapter }) {
           </Link>
         </li>
         <li>
+          <Link href="/chess" className={styles.barLink} aria-current={current(chapter === 'chess')}>
+            <ChessIcon />
+            Chess
+          </Link>
+        </li>
+        <li>
           <Link href="/history" className={styles.barLink} aria-current={current(chapter === 'history')}>
             <HistoryIcon />
             History
@@ -106,6 +117,15 @@ function PillarsIcon() {
     <svg {...iconProps}>
       <path d="M3 20h18M4 6h16M12 3l8 3H4z" />
       <path d="M6.5 8v10M10.5 8v10M14.5 8v10M18.5 8v10" />
+    </svg>
+  );
+}
+
+function ChessIcon() {
+  return (
+    <svg {...iconProps}>
+      <circle cx="12" cy="7" r="3.2" />
+      <path d="M9 10.5h6M10.5 10.5c0 4-1 5.5-3 7.5h9c-2-2-3-3.5-3-7.5M6 21h12v-3H6z" />
     </svg>
   );
 }

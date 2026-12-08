@@ -2,8 +2,10 @@ import 'server-only';
 import { asc, eq, isNull } from 'drizzle-orm';
 import { io } from 'next/cache';
 import { cache } from 'react';
+import { chessRatings } from '@/db/chessStore';
 import { getDb } from '@/db/client';
 import { attributeBase, completions, pathRuns, profile, quests } from '@/db/schema';
+import { chessView, type ChessView } from '@/lib/game/chess';
 import { replayDeeds, type DeedEntry } from '@/lib/game/deeds';
 import { buildHistory, type HistoryFilter, type HistoryView } from '@/lib/game/history';
 import { PATH_BY_ID } from '@/lib/game/paths';
@@ -78,6 +80,17 @@ export async function getPillarsIndex(): Promise<PillarsIndexData | null> {
     if (r.status === 'active' && pillar) activePaths[pillar] = (activePaths[pillar] ?? 0) + 1;
   }
   return { sheet: buildSheet(game.input), activePaths };
+}
+
+export interface ChessPageData {
+  sheet: CharacterSheet;
+  chess: ChessView;
+}
+
+/** The Chess page. Chess keeps its own XP and level, apart from the pillars. */
+export async function getChessPage(): Promise<ChessPageData | null> {
+  const game = await loadGame();
+  return game ? { sheet: buildSheet(game.input), chess: chessView(chessRatings(getDb())) } : null;
 }
 
 export interface HistoryPageData {

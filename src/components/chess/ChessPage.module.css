@@ -1,0 +1,281 @@
+.header {
+  display: grid;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 76px;
+  line-height: 1;
+}
+
+.level {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+/* The vine (wide screens) and the coins (phones) share their inks */
+.vine,
+.coins {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.vine text,
+.coins text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.trail {
+  fill: none;
+  stroke: #a58b5c;
+  stroke-width: 3;
+  stroke-dasharray: 3 6;
+}
+
+.stemEdge,
+.stem {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.stem {
+  stroke: #8a3a30;
+  stroke-width: 5;
+}
+
+.coin circle {
+  fill: var(--vellum-light);
+  stroke: #a58b5c;
+  stroke-width: 2;
+}
+
+.coin text,
+.coin path {
+  fill: #6b5430;
+}
+
+.coinNext circle {
+  fill: var(--vellum-light);
+  stroke: var(--rubric);
+  stroke-width: 3.5;
+}
+
+.coinNext text,
+.coinNext path {
+  fill: var(--rubric);
+}
+
+.coinDone circle {
+  fill: #d9ac45;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.coinDone text,
+.coinDone path {
+  fill: var(--ink);
+}
+
+.heart,
+.trefoil {
+  fill: #c8401f;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.trefoil {
+  fill: #3f6f9e;
+}
+
+.stalk,
+.vein {
+  fill: none;
+}
+
+.vein {
+  stroke: #f6e8cf;
+}
+
+.tag {
+  fill: var(--ink);
+}
+
+.tag text {
+  fill: var(--gold-light);
+}
+
+.goalTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-5);
+  line-height: 1;
+  color: var(--rubric);
+}
+
+.detail {
+  margin: 8px 0 18px;
+  font-size: var(--step-1);
+  line-height: 1.35;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.update {
+  min-height: 52px;
+  padding-inline: 26px;
+  font-size: 20px;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 8px 12px;
+  max-width: 420px;
+}
+
+.form :global(.btn) {
+  min-height: 44px;
+}
+
+.form input {
+  font-size: var(--step-2);
+}
+
+.error {
+  grid-column: 1 / -1;
+}
+
+.stretch,
+.ladder {
+  display: none;
+}
+
+/* Phones: name, painting, goal, then the coins */
+@media (max-width: 900px) {
+  .header {
+    order: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .title {
+    font-size: 46px;
+  }
+
+  .level {
+    font-size: 18px;
+  }
+
+  .toNext,
+  .vine {
+    display: none;
+  }
+
+  .picture {
+    order: 2;
+    /* Short enough that the goal and its button fit on the first screen */
+    width: clamp(260px, (100svh - 350px) * 0.6925, 100%);
+    max-width: 520px;
+    margin-inline: auto;
+    scroll-margin-top: 8px;
+  }
+
+  .goal {
+    order: 3;
+  }
+
+  .goalTitle {
+    font-size: 34px;
+  }
+
+  .detail {
+    margin: 4px 0 12px;
+    font-size: 18px;
+  }
+
+  .stretch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .track {
+    position: relative;
+    flex: 1;
+    height: 14px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--vellum-light);
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    border-radius: 5px 0 0 5px;
+    background: #8a3a30;
+  }
+
+  .marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: var(--ink);
+    color: var(--gold-light);
+    line-height: 22px;
+  }
+
+  .target {
+    color: var(--rubric);
+  }
+
+  .update {
+    width: 100%;
+  }
+
+  .form {
+    max-width: none;
+  }
+
+  .ladder {
+    order: 4;
+    display: block;
+    margin-top: 12px;
+  }
+
+  .ladderTitle {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .coins {
+    max-width: 520px;
+    margin-inline: auto;
+  }
+}
