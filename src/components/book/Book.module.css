@@ -11,14 +11,14 @@
 
   /* The book fills the window: up to twice as wide as tall. Window units grow with zoom too, hence the divisions. */
   --room: calc((100vw - 60px) / var(--zoom));
-  --tall: max(640px, min(calc((100vh - 52px) / var(--zoom)), calc(var(--room) / 1.3)));
+  --tall: max(640px, min(calc((100vh - 2 * var(--edge)) / var(--zoom)), calc(var(--room) / 1.3)));
   zoom: var(--zoom);
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   width: min(var(--room), calc(var(--tall) * 2));
   min-height: var(--tall);
-  margin: max(26px / var(--zoom), calc((100vh / var(--zoom) - var(--tall)) / 2)) auto;
+  margin: max(var(--edge) / var(--zoom), calc((100vh / var(--zoom) - var(--tall)) / 2)) auto;
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 20px;
@@ -129,10 +129,6 @@
     box-shadow: none;
   }
 
-  .night {
-    background: #11183a;
-  }
-
   .page {
     display: contents;
   }
@@ -148,5 +144,20 @@
   .next p {
     margin-top: 2px;
     font-size: 17px;
+  }
+}
+
+/* Navigation also fills upright windows, edge to edge. flight.module.css sets its height. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .night {
+    zoom: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: #11183a;
+    box-shadow: none;
   }
 }

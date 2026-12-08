@@ -59,7 +59,7 @@ const shift = (by: Point) => `translate(${by[0]} ${by[1]})`;
 
 /** How far each part moves in the tall drawing for phones. The Dipper and the North Star move together, as one points to the other. */
 const TALL = { dipper: [-60, -130], cassiopeia: [-20, -40], orion: [-281, -62], cross: [-548, -10], land: [-200, 0], trail: [7, 0] } as const;
-const WIDE = { dipper: [0, 0], cassiopeia: [0, 0], orion: [0, 0], cross: [0, 0], land: [0, 0], trail: [0, 0] } as const;
+const WIDE = { dipper: [0, 0], cassiopeia: [0, 0], orion: [0, 0], cross: [0, 0], land: [0, 0], trail: [0, -66] } as const;
 
 /** Facing east: north on the left, south on the right. Stars light up, the sun rises and the trail turns gold. */
 export function NightSky({ stars, sun, map, tall = false }: SkyProgress & { tall?: boolean }) {
@@ -89,8 +89,9 @@ export function NightSky({ stars, sun, map, tall = false }: SkyProgress & { tall
           <stop offset="1" stopColor={mix('#55548c', '#e8a25e', dawn)} />
         </linearGradient>
       </defs>
-      <rect width="1192" height="600" fill={`url(#${sky})`} />
-      <image href="/maps/stars.svg" width="1192" height="772" />
+      {/* The tall sky starts further left, for phones where it runs on past its sides */}
+      <rect x={tall ? -400 : 0} width={tall ? 1400 : 1192} height="600" fill={`url(#${sky})`} />
+      <image href="/maps/stars.svg" x={tall ? -200 : 0} width="1192" height="772" />
 
       <g transform={shift(move.dipper)}>
         {/* The Dipper's edge points to the North Star */}
@@ -128,7 +129,7 @@ export function NightSky({ stars, sun, map, tall = false }: SkyProgress & { tall
         ))}
       </g>
       {tall ? null : (
-        <g fill="none" stroke="#c9a24a">
+        <g className={styles.skyFrame} fill="none" stroke="#c9a24a">
           <rect x="22" y="22" width="1148" height="728" strokeWidth="2" />
           <rect x="29" y="29" width="1134" height="714" strokeWidth=".8" />
         </g>

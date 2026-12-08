@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './flight.module.css';
 
 const HOME = '/skills/navigation';
@@ -49,28 +49,33 @@ export function FlyBack({ className, children }: { className?: string; children:
   );
 }
 
-/** The whole sky with a close-up behind it: `?look=sun` zooms into the sun. */
-export function Flight({ sky, sun }: { sky: ReactNode; sun: ReactNode }) {
-  const close = useSearchParams().get('look') === 'sun';
-  const far = useRef<HTMLDivElement>(null);
-  const near = useRef<HTMLDivElement>(null);
-  const was = useRef(close);
+/** The whole sky with its close-ups behind it: `?look=sun` zooms into the one called sun. */
+export function Flight({ sky, closeUps }: { sky: ReactNode; closeUps: Record<string, ReactNode> }) {
+  const param = useSearchParams().get('look');
+  const look = param && Object.hasOwn(closeUps, param) ? param : null;
+  // On the way back out, the sky still shrinks towards the spot it flew to.
+  const [spot, setSpot] = useState(look);
+  if (look && look !== spot) setSpot(look);
+  const stage = useRef<HTMLDivElement>(null);
+  const was = useRef(look);
 
   // Keyboard and screen reader users travel along.
   useEffect(() => {
-    if (was.current === close) return;
-    was.current = close;
-    (close ? near : far).current?.focus({ preventScroll: true });
-  }, [close]);
+    if (was.current === look) return;
+    was.current = look;
+    stage.current?.querySelector<HTMLElement>(':scope > :not([inert])')?.focus({ preventScroll: true });
+  }, [look]);
 
   return (
-    <div className={`${styles.stage} ${close ? styles.close : ''}`}>
-      <div ref={far} className={styles.far} inert={close} tabIndex={-1}>
+    <div ref={stage} className={`${styles.stage} ${look ? styles.close : ''}`} data-spot={spot}>
+      <div className={styles.far} inert={look !== null} tabIndex={-1}>
         {sky}
       </div>
-      <div ref={near} className={styles.near} inert={!close} tabIndex={-1}>
-        {sun}
-      </div>
+      {Object.entries(closeUps).map(([name, scene]) => (
+        <div key={name} className={`${styles.near} ${name === look ? styles.open : ''}`} inert={name !== look} tabIndex={-1}>
+          {scene}
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,0 +1,92 @@
+/* Positions inside are in cqw/cqh: hundredths of the scene's width and height */
+.scene {
+  container-type: size;
+  position: relative;
+  height: 100%;
+  background: #0f182a;
+}
+
+/* No book fold here: it would cut through the picture */
+.scene.scene::after {
+  display: none;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.frame,
+.frame::after {
+  position: absolute;
+  border: 2px solid #c9a24a;
+}
+
+.frame {
+  inset: 1.85cqw;
+}
+
+.frame::after {
+  content: '';
+  inset: 4px;
+  border-width: 1px;
+}
+
+.head {
+  color: #fffaea;
+  text-shadow: 0 1px 5px rgba(10, 16, 40, 0.75);
+}
+
+.head .back {
+  font-size: 23px;
+  text-decoration: none;
+}
+
+.head .back:hover {
+  text-decoration: underline;
+}
+
+.head summary {
+  width: max-content;
+  padding: 8px 0;
+  font-family: var(--font-grenze), Georgia, serif;
+  cursor: pointer;
+}
+
+.list {
+  position: absolute;
+  z-index: 2;
+  width: min(540px, 100cqw - 32px);
+  padding: 12px 14px;
+  color: var(--ink);
+  text-shadow: none;
+  background: var(--grain), #dccba3;
+  border: 1.5px solid #2f2214;
+  box-shadow: 0 8px 26px rgba(20, 10, 2, 0.6);
+}
+
+/* Phones, narrow windows and upright ones: the next step lies across the bottom */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .frame {
+    display: none;
+  }
+
+  .scene .head {
+    position: absolute;
+    left: 16px;
+    top: 14px;
+  }
+
+  .scene.scene > section {
+    position: absolute;
+    inset: auto 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+  }
+}
+
+@media (max-width: 900px) and (min-aspect-ratio: 1001/1000) {
+  .scene.scene > section {
+    bottom: 12px;
+  }
+}

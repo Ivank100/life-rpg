@@ -9,23 +9,12 @@
   /* hills.svg's height; its ridge is 70.6% of the way down */
   --land: 150;
   --climb: 2.2s cubic-bezier(0.45, 0, 0.35, 1);
-  container-type: size;
-  position: relative;
-  height: 100%;
-  background: #0f182a;
 }
 
-/* No book fold here: it would cut through the sun at noon */
-.scene.scene::after {
-  display: none;
-}
-
-.picture,
 .sky,
 .nightStars {
   position: absolute;
   inset: 0;
-  overflow: hidden;
 }
 
 /* Each step fades in the next sky over the last. It stays Navigation's blue, even at noon. */
@@ -168,85 +157,39 @@
   translate: -43.7%;
 }
 
-.frame,
-.frame::after {
-  position: absolute;
-  border: 2px solid #c9a24a;
+/* About square, like half a laptop screen */
+@media (max-width: 900px) and (min-aspect-ratio: 1001/1000) {
+  .scene {
+    --horizon: 64;
+    --r: min(44cqh, 42cqw);
+    --mark: 1.4;
+    --land: 160;
+  }
 }
 
-.frame {
-  inset: 1.85cqw;
-}
-
-.frame::after {
-  content: '';
-  inset: 4px;
-  border-width: 1px;
-}
-
-.head {
-  color: #fffaea;
-  text-shadow: 0 1px 5px rgba(10, 16, 40, 0.75);
-}
-
-.head .back {
-  font-size: 23px;
-  text-decoration: none;
-}
-
-.head .back:hover {
-  text-decoration: underline;
-}
-
-.head summary {
-  width: max-content;
-  padding: 8px 0;
-  font-family: var(--font-grenze), Georgia, serif;
-  cursor: pointer;
-}
-
-.list {
-  position: absolute;
-  z-index: 2;
-  width: min(540px, 100cqw - 32px);
-  padding: 12px 14px;
-  color: var(--ink);
-  text-shadow: none;
-  background: var(--grain), #dccba3;
-  border: 1.5px solid #2f2214;
-  box-shadow: 0 8px 26px rgba(20, 10, 2, 0.6);
+/* Upright windows: smaller beside the sky than on a phone */
+@media (max-aspect-ratio: 1/1) {
+  .scene {
+    --horizon: 60;
+    --r: min(39cqw, 40cqh);
+    --sun: 1;
+    --mark: 1.4;
+    --land: 160;
+  }
 }
 
 /* Phones: the next step lies across the bottom, so the land starts higher */
-@media (max-width: 900px) {
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) {
   .scene {
     --horizon: 51;
     --r: min(39cqw, 32cqh);
     --sun: 1.2;
     --mark: 1.9;
     --land: 180;
-    display: block;
   }
 
   /* The ridge dips on the left here: lift it so the arc still starts behind it */
   .hills {
     margin-top: -3.5cqh;
-  }
-
-  .frame {
-    display: none;
-  }
-
-  .scene .head {
-    position: absolute;
-    left: 16px;
-    top: 14px;
-  }
-
-  .scene.scene > section {
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 }

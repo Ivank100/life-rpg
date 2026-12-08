@@ -76,8 +76,53 @@ test('the Navigation and map scenes tick steps and fill in', async ({ page }, in
 
 });
 
+test('Navigation zooms into the stars, which light up with every step', async ({ page }, info) => {
+  test.slow();
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
+  const sky = (lit: number) => page.getByRole('img', { name: `Map of the night sky, ${lit} of 4 steps lit` });
+
+  // Tapping the sky itself works as well as the words
+  await page.goto('/skills/navigation');
+  await page.getByRole('img', { name: /Stars 0 of 4/ }).click({ position: { x: 600, y: 60 }, force: true });
+  await expect(page).toHaveURL(/look=stars$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Stars' })).toBeVisible();
+  await expect(sky(0)).toBeVisible();
+  await page.waitForTimeout(1400);
+  await shot('stars-0');
+  for (const [i, button] of ['I found them', 'I found it', 'I found it', 'I did it'].entries()) {
+    await page.getByRole('button', { name: button }).click();
+    await expect(sky(i + 1)).toBeVisible();
+    await page.waitForTimeout(2700);
+    await shot(`stars-${i + 1}`);
+  }
+  await expect(page.getByRole('status').getByRole('heading').first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Achievement' })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(2500);
+  await shot('stars-4-phone');
+  await page.setViewportSize({ width: 360, height: 640 });
+  await shot('stars-4-small');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByText('4 of 4 done').filter({ visible: true }).click();
+  for (let left = 3; left >= 0; left--) {
+    await page.getByRole('list', { name: 'Steps' }).getByRole('button').nth(left).click();
+    await expect(sky(left)).toBeVisible();
+  }
+  await page.getByText('0 of 4 done').filter({ visible: true }).click();
+  await page.waitForTimeout(3700);
+  await shot('stars-0-phone');
+  await page.getByRole('link', { name: 'Navigation' }).click();
+  await expect(page.getByRole('link', { name: 'Stars, 0 of 4' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('Navigation zooms into the sun, which climbs with every step', async ({ page }, info) => {
   test.slow();
+  const summary = (done: number) => page.getByText(`${done} of 4 done`).filter({ visible: true });
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -113,16 +158,16 @@ test('Navigation zooms into the sun, which climbs with every step', async ({ pag
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(2300);
   await shot('sun-4-phone');
-  await page.getByText('4 of 4 done').click();
+  await summary(4).click();
   await shot('list-phone');
   for (let left = 3; left >= 0; left--) {
     await page.getByRole('list', { name: 'Steps' }).getByRole('button').nth(left).click();
-    await expect(page.getByText(`${left} of 4 done`)).toBeVisible();
+    await expect(summary(left)).toBeVisible();
     if (left === 2) {
-      await page.getByText('2 of 4 done').click();
+      await summary(2).click();
       await page.waitForTimeout(3700);
       await shot('sun-2-phone');
-      await page.getByText('2 of 4 done').click();
+      await summary(2).click();
     }
   }
   await page.getByRole('link', { name: 'Navigation' }).click();
@@ -254,6 +299,7 @@ test('training paints the Strength paintings', async ({ page }, info) => {
 test('every page fits a laptop window without scrolling', async ({ page }, info) => {
   test.slow();
   for (const [width, height] of [
+    [1236, 560], // the owner's, at 1.5x scale
     [1366, 650],
     [1536, 740],
     [1920, 950],
@@ -286,6 +332,17 @@ test('fits a phone without sideways scrolling', async ({ page }, info) => {
     await expect(map).toBeVisible();
     expect((await map.boundingBox())!.width).toBeLessThanOrEqual(360);
   }
+  // Navigation and its close-ups are exactly one screen: phones with or without the browser's bars, half a laptop screen, and an upright window.
+  for (const [width, height] of [[390, 844], [390, 664], [360, 600], [611, 560], [950, 1000]]) {
+    await page.setViewportSize({ width, height });
+    for (const look of ['', '?look=stars', '?look=sun']) {
+      await page.goto(`/skills/navigation${look}`);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollHeight), `${look} at ${width}x${height}`).toBeLessThanOrEqual(height);
+      await expect(page.getByRole('button', { name: /^I (found|did)/ })).toBeInViewport({ ratio: 1 });
+    }
+  }
+  await page.goto('/skills/navigation');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: info.outputPath('sky-new.png') });
   await page.setViewportSize({ width: 768, height: 1024 });

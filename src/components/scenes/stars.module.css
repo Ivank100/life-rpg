@@ -1,0 +1,237 @@
+.scene.scene {
+  background: linear-gradient(#0b1030, #141c48 55%, #2c3670);
+}
+
+.wide,
+.tall {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  overflow: visible;
+}
+
+.wide {
+  left: 0;
+  width: 100%;
+}
+
+.tall {
+  display: none;
+}
+
+/* The other constellations stay in the background */
+.other {
+  font-family: var(--font-almendra), Georgia, serif;
+  font-size: 14px;
+  text-anchor: middle;
+  fill: #9aa6d8;
+  opacity: 0.75;
+}
+
+.faint,
+.gold,
+.pointer,
+.gauge,
+.window {
+  fill: none;
+}
+
+.faint {
+  stroke: #8f9bd0;
+  stroke-width: 1.3;
+}
+
+.next .faint {
+  stroke: #e7c873;
+  stroke-width: 1.8;
+  stroke-dasharray: 3 6;
+}
+
+/* Drawn from the first star to the last */
+.gold {
+  stroke: #f0d48a;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.lit .gold {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 1s var(--delay) ease-in-out;
+}
+
+.star {
+  transform: scale(var(--size, 0.85));
+}
+
+.small {
+  --size: 0.5;
+}
+
+.big {
+  --size: 2;
+}
+
+.halo {
+  fill: var(--halo);
+  opacity: 0;
+}
+
+.dot {
+  fill: #dfe4fa;
+}
+
+.next .halo {
+  opacity: 0.8;
+}
+
+.next .dot {
+  fill: #1b2450;
+  stroke: #f7e0a0;
+  stroke-width: 1.8;
+}
+
+.spark {
+  fill: #f9e6ae;
+  transform: scale(0);
+}
+
+.lit .halo,
+.lit .spark {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.4s cubic-bezier(0.3, 1.6, 0.6, 1),
+    opacity 0.4s;
+  transition-delay: calc(var(--delay, 0s) + var(--i, 0) * 0.14s);
+}
+
+.lit .dot {
+  opacity: 0;
+}
+
+.name,
+.latitude {
+  transition: fill 0.6s;
+}
+
+.dim .name {
+  fill: #c3cbee;
+}
+
+.pointer {
+  stroke: #c3cbee;
+  stroke-width: 1.4;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+}
+
+.lit .pointer {
+  stroke: #f7e0a0;
+  stroke-width: 2.2;
+}
+
+.gauge {
+  stroke: #e7c873;
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.latitude {
+  text-anchor: end;
+}
+
+.gauge,
+.latitude {
+  opacity: 0;
+  transition: opacity 1s 0.3s;
+}
+
+.lit > :is(.gauge, .latitude) {
+  opacity: 1;
+}
+
+.window {
+  stroke: #c9a24a;
+  stroke-width: 2;
+}
+
+/* Only a strip of land: this is about the sky */
+.hills {
+  --land: 150;
+  position: absolute;
+  left: 50%;
+  top: calc((86 - var(--land) * 0.706) * 1cqh);
+  width: calc(var(--land) * 1.544cqh);
+  height: calc(var(--land) * 1cqh);
+  background: url('/maps/hills.svg') center / 100% 100%;
+  translate: -50%;
+}
+
+/* About square, like half a laptop screen: the map stands on the strip, and the sky runs on above it */
+@media (max-width: 900px) and (min-aspect-ratio: 1001/1000) {
+  .wide {
+    top: auto;
+    bottom: 60px;
+    height: auto;
+    max-height: calc(100% - 60px);
+  }
+
+  .other {
+    display: none;
+  }
+
+  .wide .star {
+    --size: 1.15;
+  }
+
+  .wide .small {
+    --size: 0.7;
+  }
+
+  .wide .big {
+    --size: 2.4;
+  }
+
+  .hills {
+    top: calc(100cqh - 112px - var(--land) * 0.706cqh);
+  }
+}
+
+/* Upright windows and phones: the drawing always fits the height, and the sky runs on past its sides */
+@media (max-aspect-ratio: 1/1) {
+  .wide {
+    display: none;
+  }
+
+  .tall {
+    display: block;
+    left: 50%;
+    width: 46.21cqh;
+    translate: -50%;
+  }
+
+  .tall .name,
+  .tall .latitude {
+    font-size: 16px;
+  }
+
+  .tall .star {
+    --size: 0.5;
+  }
+
+  .tall .small {
+    --size: 0.32;
+  }
+
+  .tall .big {
+    --size: 1.3;
+  }
+
+  .hills {
+    top: calc((72 - var(--land) * 0.706) * 1cqh);
+  }
+}
