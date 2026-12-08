@@ -3,17 +3,17 @@ import { STATS, type StatKey } from '@/lib/game/stats';
 import { statStyle } from '../statStyle';
 import styles from './ChapterNav.module.css';
 
-export type Chapter = 'today' | 'pillars' | 'chess' | 'history' | StatKey;
+export type Chapter = 'today' | 'pillars' | 'history' | StatKey;
 
 /**
- * The journal's chapters. On wide screens: a running header printed across the
- * top of the open book, like a real book's. The left page carries Today, Pillars,
- * Chess and History; the right page a thumb index of the seven pillars by their
- * abbreviation (STR, INT, ...), each in its pigment. On phones: a bar at the
- * bottom with Today, Pillars, Chess and History.
+ * The old pillar pages' chapters (the new pages have no menu). On wide screens: a
+ * running header across the top of the open book. The left page carries Today,
+ * Pillars, the way back to the new Hero page, and History; the right page the
+ * seven pillars by their abbreviation (STR, INT, ...), each in its pigment.
+ * On phones: the left page's links as a bar at the bottom.
  */
 export function ChapterNav({ chapter }: { chapter: Chapter }) {
-  const isPillar = chapter !== 'today' && chapter !== 'chess' && chapter !== 'history';
+  const isPillar = chapter !== 'today' && chapter !== 'history';
   const current = (match: boolean) => (match ? ('page' as const) : undefined);
 
   return (
@@ -21,7 +21,7 @@ export function ChapterNav({ chapter }: { chapter: Chapter }) {
       <div className={styles.head}>
         <ul className={styles.verso}>
           <li>
-            <Link href="/" className={styles.chapter} aria-current={current(chapter === 'today')}>
+            <Link href="/old" className={styles.chapter} aria-current={current(chapter === 'today')}>
               Today
             </Link>
           </li>
@@ -35,8 +35,8 @@ export function ChapterNav({ chapter }: { chapter: Chapter }) {
             </Link>
           </li>
           <li>
-            <Link href="/chess" className={styles.chapter} aria-current={current(chapter === 'chess')}>
-              Chess
+            <Link href="/" className={styles.chapter}>
+              Hero
             </Link>
           </li>
           <li>
@@ -65,7 +65,7 @@ export function ChapterNav({ chapter }: { chapter: Chapter }) {
 
       <ul className={styles.bar}>
         <li>
-          <Link href="/" className={styles.barLink} aria-current={current(chapter === 'today')}>
+          <Link href="/old" className={styles.barLink} aria-current={current(chapter === 'today')}>
             <TodayIcon />
             Today
           </Link>
@@ -77,9 +77,9 @@ export function ChapterNav({ chapter }: { chapter: Chapter }) {
           </Link>
         </li>
         <li>
-          <Link href="/chess" className={styles.barLink} aria-current={current(chapter === 'chess')}>
-            <ChessIcon />
-            Chess
+          <Link href="/" className={styles.barLink}>
+            <HeroIcon />
+            Hero
           </Link>
         </li>
         <li>
@@ -121,11 +121,10 @@ function PillarsIcon() {
   );
 }
 
-function ChessIcon() {
+function HeroIcon() {
   return (
     <svg {...iconProps}>
-      <circle cx="12" cy="7" r="3.2" />
-      <path d="M9 10.5h6M10.5 10.5c0 4-1 5.5-3 7.5h9c-2-2-3-3.5-3-7.5M6 21h12v-3H6z" />
+      <path d="M5 4h14v7c0 5-3 8-7 10-4-2-7-5-7-10z" />
     </svg>
   );
 }

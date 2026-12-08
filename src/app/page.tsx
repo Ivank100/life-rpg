@@ -1,21 +1,20 @@
 import { Suspense } from 'react';
-import { CharacterSheetView } from '@/components/CharacterSheetView';
 import { EmptySave } from '@/components/EmptySave';
+import { HeroPage } from '@/components/hero/HeroPages';
 import { SheetLoading } from '@/components/SheetLoading';
-import { getBackupStatus } from '@/server/backups';
-import { getCharacterSheet } from '@/server/game';
+import { getHero } from '@/server/hero';
 
 export default function Home() {
   return (
-    // The fallback is part of the instant static shell; the sheet itself is
-    // read from the database on every request and streams in.
+    // The fallback is part of the instant static shell; the hero is read
+    // from the database on every request and streams in.
     <Suspense fallback={<SheetLoading />}>
-      <Sheet />
+      <Hero />
     </Suspense>
   );
 }
 
-async function Sheet() {
-  const [sheet, backup] = await Promise.all([getCharacterSheet(), getBackupStatus()]);
-  return sheet ? <CharacterSheetView sheet={sheet} backup={backup} /> : <EmptySave />;
+async function Hero() {
+  const data = await getHero();
+  return data ? <HeroPage name={data.name} hero={data.hero} /> : <EmptySave />;
 }

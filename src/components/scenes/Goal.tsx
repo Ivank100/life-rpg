@@ -1,0 +1,27 @@
+'use client';
+
+import { useSteps } from '../hero/useSteps';
+import type { SkillPath } from '@/lib/game/skills';
+import styles from './scenes.module.css';
+import { wording } from './wording';
+
+/** A path's next feat, with its button. */
+export function Goal({ path, step }: { path: SkillPath; step: number }) {
+  const { pending, tick } = useSteps(path.id);
+  const { title, detail, button } = wording(path, step);
+  const { difficulty, xp } = path.steps[step - 1];
+  return (
+    <section className={styles.goal} aria-label="Next step">
+      <h2>{title}</h2>
+      <p>{detail}</p>
+      <div className={styles.claim}>
+        <button type="button" disabled={pending} onClick={() => tick(step)}>
+          {button}
+        </button>
+        <span>
+          {difficulty}, {xp.toLocaleString('en-US')} XP
+        </span>
+      </div>
+    </section>
+  );
+}

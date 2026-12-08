@@ -2,12 +2,15 @@
 
 # Life RPG
 
-A personal "life as a fantasy RPG" tracker: seven fixed pillars (Body, Mind, Wealth,
-Social, Spirit, Adventure, Creative), daily and one-time quests, paths (ordered
-step-by-step programs inside a pillar), XP and levels, streaks, catch-up bonuses and
-rust. Game design is decided with the owner first; the source of truth for pillars
-and paths is `docs/spec-pillars-and-paths.md`. Single user, runs locally, data in SQLite. A phone app
-comes later, so game rules stay framework-free.
+A personal "life as a fantasy RPG" tracker: four stats (Strength, Vitality, Intellect,
+Wits), the skills under them, and each skill's paths: ladders of feats to tick for XP.
+Game design is decided with the owner first; the source of truth is "Skills first" in
+`docs/path-library.md`. Single user, runs locally, data in SQLite. A phone app comes
+later, so game rules stay framework-free.
+
+The earlier version (seven pillars, quests, streaks, history) still works at `/old`,
+`/pillars` and `/history`, but nothing links there since 8 Dec. It stays until the owner
+decides what happens to quests; don't build on it.
 
 The owner builds this with Claude to ship fast and to learn: when introducing a
 pattern they may not know (Server Actions, migrations, Suspense, etc.), explain
@@ -30,10 +33,17 @@ it in a sentence or two.
 
 - `src/lib/game/`: pure game rules (XP curve, levels, classes, streaks, days, `buildSheet`). No React, no DB, no Next imports. Every rule has a test beside it.
 - `src/db/`: Drizzle schema, connection (`getDb()`, `openDb(':memory:')` for tests), migrate and seed scripts, and `*Store.ts` modules with the write operations (each takes the db as a parameter and returns `{ ok, value } | { ok: false, error }`). DB file: `data/life-rpg.db` (gitignored), override with `DATABASE_PATH`.
-- `src/server/`: server-only data loaders (`game.ts`: one cached `loadGame()` per request feeding every page) and Server Actions (`actions/*.ts`, `'use server'`).
-- Chess (first page of the new skills design, 8 Dec): `/chess` is a menu of paintings, one per path; each path has its own screen (`/chess/online`, `/chess/board`), never a switch on one screen. Online ratings are logged in `rating_logs` (progress follows the highest), over-the-board steps in `skill_steps`; XP and the one shared Chess level are derived in `src/lib/game/chess.ts`, apart from the pillars. The paintings (`public/chess/<path>`, public domain) are the progress bars: `mask-n.webp` shows parts 1 to n together.
-- Routes: `/` Today, `/pillars` overview, `/chess`, `/pillars/[pillar]` (pillar chapter with its paths), `/history` (filters via `?pillar=&path=&page=`). Every page renders inside `components/journal/Journal` with a `chapter` prop that drives the running header across the top of the book (desktop: Today / Pillars / History on the left page, the pillars as STR, INT, ... on the right) / bottom bar (phone).
-- Paths: library in `src/lib/game/paths.ts` (code, mock content; path ids are stored in saves, never rename them), runs in the `path_runs` table, step/finish completions in `completions` (`source`, `path_run_id`, `path_step`, `forfeited_at`). Rules in `src/db/pathStore.ts`; views in `src/lib/game/pathView.ts`. XP numbers are placeholders (`pathStepXp`, `PATH_FINISH_XP`).
+- `src/server/`: server-only data loaders (`hero.ts`: one cached `getHero()` per request feeding every new page; `game.ts` does the same for the old pages) and Server Actions (`actions/*.ts`, `'use server'`).
+- Routes: `/` hero (level on the shield, class, four stats) → `/stats/[stat]` → `/skills/[skill]` → `/paths/[path]` (the ladder). Strength's groups (Pull, Push, Core, Legs) count as skills. A skill with one path skips its skill page.
+- Skills: library and rules in `src/lib/game/skills.ts` (path ids are stored in saves, never rename them); ticked steps in `skill_steps` via `src/db/skillStore.ts`. Ticking a step on an ordered path ticks everything before it too. Skill, stat and hero levels each come from summed XP on the same curve.
+- Strength pictures: `/stats/strength` shows one Renaissance painting per group (`public/strength`, ink sketch `-s`, painting `-p`); paint rises with the group's ticked steps.
+- Geography: `/skills/geography` is a menu of three maps, one per branch (owner's pick over tabs); each branch's `/paths/geography-*` page has its big map, next step and full list (`GeographyPath`). Map layers: `public/maps/geography/<map>-<step>.svg`, drawn by `geo_tabs.py` beside `export_scenes.py` (it runs that one too).
+- Achievements (`src/lib/game/achievements.ts`, `components/achievements`): one per path (red wax) and a grand one per whole skill (gold seal), Chess included. World of Warcraft style banners in Kingdom Come materials that drop in, then stay on the path's or skill's page with their date. Derived, not stored; no bonus XP. Badges (`public/achievements/<id>.svg`) come from `badges.py` beside `export_scenes.py`.
+- XP notice: `Rewards` in the root layout shows the XP gained, level bar and Undo at the top after every finished step (`useRewards().announce`). Store functions return its `Reward`; `note` is the plain toast.
+- Scenes: Running, Swimming (old maps) and Navigation (night sky) replace the plain skill page with one big drawing that fills in (`src/components/scenes`). The button ticks the next step; links open each path's full list. `sceneData.ts` and `public/maps` are written by `export_scenes.py` in the mockups folder (`../reports/life-rpg-mockups/source/gen`). On phones the maps shrink to fit (the owner didn't want to scroll them); the night sky swipes sideways (`Pan`).
+- Chess: `/chess` is a menu of paintings, one per path; each path has its own screen (`/chess/online`, `/chess/board`), never a switch on one screen. Online ratings are logged in `rating_logs` (progress follows the highest), over-the-board steps in `skill_steps`; XP and the one shared Chess level are derived in `src/lib/game/chess.ts`, apart from the pillars. The paintings (`public/chess/<path>`, public domain) are the progress bars: `mask-n.webp` shows parts 1 to n together.
+- Old routes: `/old` Today, `/pillars` overview, `/pillars/[pillar]` (pillar chapter with its paths), `/history` (filters via `?pillar=&path=&page=`). Each renders inside `components/journal/Journal` with a `chapter` prop that drives the running header across the top of the book (desktop: Today / Pillars / History on the left page, the pillars as STR, INT, ... on the right) / bottom bar (phone).
+- Old paths: library in `src/lib/game/paths.ts` (code, mock content; path ids are stored in saves, never rename them), runs in the `path_runs` table, step/finish completions in `completions` (`source`, `path_run_id`, `path_step`, `forfeited_at`). Rules in `src/db/pathStore.ts`; views in `src/lib/game/pathView.ts`. XP numbers are placeholders (`pathStepXp`, `PATH_FINISH_XP`).
 - `src/components/`: Server Components by default, each with a `*.module.css`. Interactive parts are Client Components (`'use client'`), currently `components/quests/*` and `Toast`.
 - `src/app/`: routes, root layout (fonts), `globals.css` (design tokens + shared primitives like `.tag`).
 
@@ -51,7 +61,8 @@ it in a sentence or two.
 - Quests are never deleted: "remove" sets `archived_at` (Undo restores it), so completions keep pointing at them. A quest's type (daily/once) is fixed once it has completions.
 - Every new user-facing feature gets an e2e test in `e2e/`. Find elements by role and accessible name; use `exact: true` when one name contains another ("Move" vs "Remove").
 - Read `node_modules/next/dist/docs/` before using a Next.js API; this version differs from older training data.
-- Design: "the Hero's Journal", an open oxblood-leather book on a walnut desk (redesigned with the project's `frontend-design` skill in `.claude/skills/`). Left page = the hero (`HeroHeader`, `Attributes`, `Effects`, `RecentDeeds`); right page = today (`QuestLog`). Under 900px the book closes to one page ordered name → today → attributes → effects → deeds. Fonts: Grenze (display: names, headings) and Alegreya (everything else); Grenze Gotisch was rejected because its N reads as "ll". Headings are rubric red (`--rubric`); each attribute has a pigment (`var(--body)` etc., passed to components as `--c` via `statStyle()`); the illuminated initial is the one bold element. Avoid the generic tells the skill lists: no ALL-CAPS labels, no "A · B · C" meta strings, no eyebrow labels, no identical framed cards. Use the tokens and type scale (`--step-*`) in `globals.css`.
+- Design: Kingdom Come: Deliverance style. Every new page is a `components/book/Book`: faded parchment on near-black, brown ink, dried-blood red, rough ink bars, stat icons in worn ink (`public/hero`, see its CREDITS.md). No menu bar, only a link back at the top. Calm pages, one thing each. Grenze Gotisch for names and headings, IM Fell English for text, and Grenze where numbers or a capital I must be clear (steps, buttons, Chess coins). The owner rejected: glossy or cartoony looks, 3D renders, paintings on every page (they belong to Chess and Strength), several paths on one screen.
+- Old pages' design: "the Hero's Journal", an open oxblood-leather book on a walnut desk (redesigned with the project's `frontend-design` skill in `.claude/skills/`). Left page = the hero (`HeroHeader`, `Attributes`, `Effects`, `RecentDeeds`); right page = today (`QuestLog`). Under 900px the book closes to one page ordered name → today → attributes → effects → deeds. Fonts: Grenze (display: names, headings) and Alegreya (everything else). Headings are rubric red (`--rubric`); each attribute has a pigment (`var(--body)` etc., passed to components as `--c` via `statStyle()`); the illuminated initial is the one bold element. Avoid the generic tells the skill lists: no ALL-CAPS labels, no "A · B · C" meta strings, no eyebrow labels, no identical framed cards. Use the tokens and type scale (`--step-*`) in `globals.css`.
 - Schema change = edit `schema.ts`, then `npm run db:generate`, and commit the generated migration.
 
 ## Milestones
@@ -61,5 +72,6 @@ it in a sentence or two.
 3. ✅ Completing quests: tick to complete (dailies once per local day, one-time quests once), tick a seal again to unmark today, Undo, level-up toast. Store in `src/db/completionStore.ts`, actions in `src/server/actions/completions.ts`.
 4. ✅ Backups (daily, before migrations/reset/restore, CLI).
 5. ✅ Pillars v2 (seven pillars), pillar chapters, paths (mock library), history page, chapter navigation.
-6. In progress: designing the real paths with the owner, pillar by pillar (design only, nothing built yet). State and open questions: `docs/path-library.md` (Body, Health, Mind, Social, Spirit approved; Adventure in progress; Creative next; Wealth parked). Approved alongside: an eighth pillar Health (CON) and four path kinds with logging, "last done" and automatic slips (`docs/spec-pillars-and-paths.md` 2.4–2.5, 6), and build-based classes with titles and ranks (`docs/spec-classes.md`). When design is done, build it all; then XP tuning, the character-creation questionnaire, name + main quest editing.
+6. ✅ Skills (8 Dec): Chess with its paintings, then the hero page, four stats and all eight skills in the Kingdom Come look. Then the Strength paintings and the Navigation, Running, Swimming and Geography scenes. Open: the hero's name, quests, pictures for single exercises, Thai and First aid pages.
+   Before that, pillar by pillar (on hold): State and open questions: `docs/path-library.md` (Body, Health, Mind, Social, Spirit approved; Adventure in progress; Creative next; Wealth parked). Approved alongside: an eighth pillar Health (CON) and four path kinds with logging, "last done" and automatic slips (`docs/spec-pillars-and-paths.md` 2.4–2.5, 6), and build-based classes with titles and ranks (`docs/spec-classes.md`). When design is done, build it all; then XP tuning, the character-creation questionnaire, name + main quest editing.
 7. Later: flexible schedules, coin shop, per-attribute history chart and weekly review, quest giver (Claude API), installable app (PWA) with reminders, phone app (reuse `lib/game` + Drizzle schema with expo-sqlite).

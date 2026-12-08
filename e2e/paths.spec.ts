@@ -9,7 +9,7 @@ const toBegin = (page: Page) => page.getByRole('region', { name: 'Paths to begin
 const pathCard = (page: Page, name: string) => underWay(page).getByRole('article', { name });
 
 test('each pillar has its own chapter, reached from the attribute list or the running header', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/old');
   await page.getByRole('region', { name: 'Attributes' }).getByRole('link', { name: 'Body' }).click();
   await expect(page).toHaveURL(/\/pillars\/body$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Body' })).toBeVisible();
@@ -111,7 +111,7 @@ test('history lists every deed with where it came from, and filters by path', as
 
 test('on a phone, chapters are in a bar at the bottom', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/old');
   const nav = page.getByRole('navigation', { name: 'Chapters' });
   await nav.getByRole('link', { name: 'Pillars' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'The seven pillars' })).toBeVisible();

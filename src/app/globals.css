@@ -2,11 +2,9 @@
  * Design tokens and shared primitives. Component styles live next to each
  * component in *.module.css files.
  *
- * Concept: the Hero's Journal. An open leather-bound book on a walnut desk.
- * Left page: who the hero is (name, attributes, blessings, recent deeds).
- * Right page: today (the date, the quests). Headings are written in red ink
- * the way manuscript scribes wrote rubrics; each attribute has its own pigment.
- * On phones the book closes to a single page, today's quests first after the name.
+ * The current look (Kingdom Come: faded parchment, brown ink, blackletter) is
+ * set in components/book/Book.module.css, which overrides the inks and fonts
+ * below. The values here dress the old pillar pages (/old, /pillars, /history).
  * One deliberate look in both light and dark system themes.
  */
 :root {
@@ -75,15 +73,11 @@ body {
   margin: 0;
 }
 
-/* The walnut desk */
+/* A dark table by candlelight */
 body {
   min-height: 100vh;
-  background-color: var(--walnut);
-  background-image:
-    var(--grain),
-    radial-gradient(ellipse 80% 60% at 50% 30%, rgba(120, 75, 35, 0.35), rgba(0, 0, 0, 0) 70%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0 2px, transparent 2px 11px, rgba(255, 210, 150, 0.025) 11px 13px, transparent 13px 29px);
-  background-size: 220px 220px, 100% 100%, 100% 100%;
+  display: flow-root; /* keep the book's margin inside */
+  background: var(--grain), radial-gradient(ellipse at 50% 40%, #2c231a, #100c08 75%) #100c08;
   color: var(--ink);
   font-family: var(--font-text);
   font-size: var(--step-0);

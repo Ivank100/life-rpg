@@ -1,0 +1,213 @@
+import { expect, test } from '@playwright/test';
+
+test('the hero page leads to a stat, a skill and a path, with no old menu on the way', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+
+  await page.goto('/');
+  await expect(page.getByRole('list', { name: 'Stats' }).getByRole('link')).toHaveCount(4);
+  await page.getByRole('link', { name: /^Strength/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Strength' })).toBeVisible();
+  await page.getByRole('link', { name: /^Pull 0 of 37 painted/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Pull' })).toBeVisible();
+  await page.getByRole('link', { name: /^Front lever/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Front lever' })).toBeVisible();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Pull' }).click();
+  await page.getByRole('link', { name: 'Strength' }).click();
+  await page.getByRole('link', { name: 'Hero' }).click();
+  await expect(page.getByRole('list', { name: 'Stats' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('ticking the furthest step fills in the ones before it; Undo and unticking take them back', async ({ page }) => {
+  await page.goto('/paths/running-distance');
+  const steps = page.getByRole('list', { name: 'Steps' });
+  await steps.getByRole('button', { name: /^5 km/ }).click();
+  await expect(page.getByText('+175 XP')).toBeVisible();
+  await expect(page.getByText('Running level 3!')).toBeVisible();
+  await expect(page.getByText('3 of 8 done')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('0 of 8 done')).toBeVisible();
+
+  await page.getByRole('button', { name: 'I did it' }).click();
+  await expect(page.getByText('1 of 8 done')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 2, name: '3 km' })).toBeVisible();
+  await steps.getByRole('button', { name: /^1 km/ }).click();
+  await expect(page.getByText('0 of 8 done')).toBeVisible();
+});
+
+test('a path that needs another one stays closed', async ({ page }) => {
+  await page.goto('/skills/core');
+  await page.getByRole('link', { name: /Opens after L-sit/ }).click();
+  await expect(page.getByText('Finish L-sit first.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'I did it' })).toHaveCount(0);
+});
+
+test('the Navigation and map scenes tick steps and fill in', async ({ page }, info) => {
+  const undo = async () => {
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByText('Took back 1 step')).toBeVisible();
+  };
+
+  await page.goto('/skills/navigation');
+  await page.getByRole('button', { name: 'I found them' }).click();
+  await expect(page.getByRole('heading', { name: 'Find the North Star' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Stars 1 of 4/ })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('navigation.png') });
+  await undo();
+  await page.getByRole('link', { name: /^Map, 0 of 5/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Map' })).toBeVisible();
+
+  await page.goto('/skills/running');
+  await page.getByRole('button', { name: 'I ran 1 km' }).click();
+  await expect(page.getByRole('heading', { name: 'Run 3 km' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /1 of 8 places reached/ })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('running.png') });
+  await undo();
+
+  await page.goto('/skills/swimming');
+  await page.getByRole('button', { name: 'I swam 25 m' }).click();
+  await expect(page.getByRole('heading', { name: 'Swim 100 m' })).toBeVisible();
+  await undo();
+
+});
+
+test('Geography has a map per branch, and finishing one earns an achievement', async ({ page }, info) => {
+  await page.goto('/skills/geography');
+  await page.getByRole('link', { name: 'Capitals, 0 of 7' }).click();
+  await page.getByRole('button', { name: 'I named them all' }).click();
+  await expect(page.getByRole('img', { name: /Capitals, 1 of 7 done/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Geography' }).click();
+  await expect(page.getByRole('link', { name: 'Countries, 0 of 10' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'The land, 0 of 7' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'The land' })).toBeVisible();
+  for (let done = 1; done <= 7; done++) {
+    await page.getByRole('button', { name: 'I did it' }).click();
+    // Next keeps the page you came from in the document, hidden: look only in the visible one.
+    await expect(page.getByRole('main').getByText(`${done} of 7 done`, { exact: true })).toBeVisible();
+  }
+  const popup = page.getByRole('status').filter({ hasText: 'Achievement earned' });
+  await expect(popup.getByRole('heading', { name: 'Terra Cognita' })).toBeVisible();
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: info.outputPath('popup.png') });
+  // It goes away, and the plaque stays on the page.
+  await expect(popup).toHaveCount(0, { timeout: 9000 });
+  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Terra Cognita');
+  await page.screenshot({ path: info.outputPath('plaque.png') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: info.outputPath('plaque-phone.png') });
+  await page.goto('/skills/geography');
+  await expect(page.getByText('Terra Cognita')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: info.outputPath('menu-phone.png') });
+
+  // Undoing the last step takes the achievement back.
+  await page.goto('/paths/geography-land');
+  await page.getByText('All 7 steps').click();
+  await page.getByRole('button', { name: /^Draw the world map/ }).click();
+  await expect(page.getByText('6 of 7 done', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Achievement' })).toHaveCount(0);
+});
+
+test('finishing a whole skill earns a second, grand achievement that stays on its page', async ({ page }, info) => {
+  test.slow();
+  const finish = async (path: string, last: RegExp) => {
+    await page.goto(`/paths/${path}`);
+    await page.getByRole('list', { name: 'Steps' }).getByRole('button', { name: last }).click();
+    await expect(page.getByRole('status').getByText('Achievement earned')).toBeVisible();
+  };
+  const photo = async (name: string) => {
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: info.outputPath(`${name}.png`) });
+  };
+
+  await page.goto('/skills/swimming');
+  await page.getByRole('button', { name: 'I swam 25 m' }).click();
+  await expect(page.getByText('+75 XP')).toBeVisible();
+  await page.waitForTimeout(1500);
+  await photo('xp');
+  await finish('swimming-distance', /^3.8 km/);
+  await expect(page.getByText('Skill mastered')).toHaveCount(0);
+  await finish('swimming-strokes', /^100 m medley/);
+  await expect(page.getByRole('status').getByRole('heading', { name: 'Lord of the Tides' })).toBeVisible();
+  await page.waitForTimeout(2500);
+  await photo('both');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await photo('both-phone');
+  await page.goto('/skills/swimming');
+  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Lord of the Tides');
+  await photo('scene-phone');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await photo('scene');
+
+  // The other kinds of page that hold one
+  await finish('body-pistol-squat', /^5 each leg holding/);
+  await finish('body-flexibility', /^Front splits on both/);
+  await page.goto('/skills/legs');
+  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Against the Current');
+  await photo('skill');
+  await page.goto('/paths/body-flexibility');
+  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Supple as a Bow');
+  await photo('path');
+  await finish('navigation-stars', /^Work out your latitude/);
+  await finish('navigation-sun', /^Point to all four/);
+  await finish('navigation-map', /^From coordinates/);
+  await page.goto('/skills/navigation');
+  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Never Lost');
+  await photo('night');
+
+  // Later tests start from an empty save.
+  for (const [path, first] of [
+    ['swimming-distance', 6],
+    ['swimming-strokes', 4],
+    ['body-pistol-squat', 5],
+    ['body-flexibility', 7],
+    ['navigation-stars', 4],
+    ['navigation-sun', 4],
+    ['navigation-map', 5],
+  ] as const) {
+    await page.goto(`/paths/${path}`);
+    for (let left = first - 1; left >= 0; left--) {
+      await page.getByRole('list', { name: 'Steps' }).getByRole('button').nth(left).click();
+      await expect(page.getByRole('main').getByText(`${left} of ${first} done`)).toBeVisible();
+    }
+  }
+});
+
+test('training paints the Strength paintings', async ({ page }, info) => {
+  await page.goto('/paths/body-weighted-dips');
+  await page.getByRole('list', { name: 'Steps' }).getByRole('button', { name: /^\+80 kg/ }).click();
+  await expect(page.getByText('16 of 16 done')).toBeVisible();
+  await page.goto('/stats/strength');
+  await expect(page.getByRole('link', { name: /^Push 16 of 32 painted/ })).toBeVisible();
+  // Four sketches, and the paint over Push
+  await expect(page.locator('main img')).toHaveCount(5);
+  await expect
+    .poll(() => page.locator('main img').evaluateAll((all) => all.every((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0)))
+    .toBe(true);
+  await page.screenshot({ path: info.outputPath('strength.png') });
+  await page.goto('/paths/body-weighted-dips');
+  await page.getByRole('list', { name: 'Steps' }).getByRole('button', { name: /^\+80 kg/ }).click();
+  await expect(page.getByText('15 of 16 done')).toBeVisible();
+});
+
+test('fits a phone without sideways scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const path of ['/', '/stats/strength', '/skills/legs', '/skills/navigation', '/skills/running', '/skills/swimming', '/skills/geography','/paths/body-weighted-dips', '/paths/navigation-sun']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  }
+  // Maps fit the screen whole, without swiping.
+  for (const path of ['/skills/running', '/skills/swimming', '/paths/geography-countries']) {
+    await page.goto(path);
+    const map = page.getByRole('img', { name: /^(An old|Old world) map/ });
+    await expect(map).toBeVisible();
+    expect((await map.boundingBox())!.width).toBeLessThanOrEqual(360);
+  }
+});

@@ -1,0 +1,458 @@
+/* The hero, a stat or a skill: picture, name, level */
+.title {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.title h1 {
+  margin: 20px 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 60px;
+  line-height: 1;
+}
+
+.rank {
+  margin: 4px 0 0;
+  font-family: var(--font-grenze), Georgia, serif;
+  font-size: 27px;
+  color: var(--rubric);
+}
+
+.crest {
+  position: relative;
+  width: min(350px, 100%);
+}
+
+.crest img,
+.emblem img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The level, painted on the shield */
+.crest p {
+  position: absolute;
+  left: 51.5%;
+  top: 76%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 148px;
+  line-height: 1;
+  color: #dcc48a;
+  text-shadow: 0 0 2px #2b1208, 0 2px 3px rgba(20, 8, 2, 0.7);
+}
+
+.crest .twoDigits {
+  font-size: 122px;
+}
+
+.crest .threeDigits {
+  font-size: 88px;
+}
+
+.emblem {
+  width: min(250px, 70%);
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rows > li + li {
+  border-top: 1px solid rgba(43, 33, 24, 0.4);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 26px;
+  align-items: center;
+  padding: 20px 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.withIcon {
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  padding-block: 17px;
+}
+
+.row img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.row:hover {
+  background: rgba(70, 42, 12, 0.13);
+}
+
+.row:hover .name {
+  color: var(--rubric);
+}
+
+.name,
+.about {
+  display: block;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 42px;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.about {
+  margin: -6px 0 10px;
+}
+
+.faded {
+  color: var(--ink-soft);
+}
+
+.level,
+.count {
+  min-width: 66px;
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.level {
+  font-size: 66px;
+}
+
+.count {
+  min-width: 92px;
+  font-size: 30px;
+}
+
+/* Strength: four paintings, two on each page */
+.plateHead {
+  min-height: 146px;
+  margin: 0;
+}
+
+.plateHead h1 {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 72px;
+  line-height: 1;
+}
+
+.plateLevel {
+  display: grid;
+  align-content: end;
+  justify-content: end;
+  padding-bottom: 8px;
+  font-family: var(--font-grenze), Georgia, serif;
+  font-size: 22px;
+}
+
+.plates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.plateLink {
+  font-family: var(--font-grenze), Georgia, serif;
+  color: inherit;
+  text-decoration: none;
+}
+
+.plateName {
+  display: block;
+  margin: 14px 0 4px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 29px;
+  line-height: 1;
+}
+
+.plateLink:hover .plateName {
+  color: var(--rubric);
+}
+
+.plate {
+  position: relative;
+  display: block;
+  box-shadow: 0 1px 6px rgba(45, 24, 6, 0.6);
+}
+
+.plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The sketch is drawn on the page itself; the paint goes over it */
+.plate img:first-child {
+  filter: brightness(1.12);
+  mix-blend-mode: multiply;
+}
+
+.plate img + img {
+  position: absolute;
+  inset: 0;
+}
+
+.bigPlate {
+  width: min(310px, 80%);
+}
+
+/* One path: the next step on the left, the whole ladder on the right */
+.goal {
+  width: min(420px, 100%);
+  margin-top: 30px;
+}
+
+.earned {
+  width: 100%;
+  margin-top: 24px;
+}
+
+.skillEarned {
+  margin-bottom: 24px;
+}
+
+.goal h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1.05;
+  color: var(--rubric);
+  text-wrap: balance;
+}
+
+.goal p {
+  margin: 8px 0 18px;
+}
+
+.claim {
+  min-height: 54px;
+  padding-inline: 34px;
+  font-family: var(--font-grenze), Georgia, serif; /* the blackletter I reads as a D */
+  font-weight: 600;
+  font-size: 25px;
+  border: 2px solid #3d120a;
+  background: #7c2d1d;
+  box-shadow: inset 0 0 0 2px #b08d48;
+}
+
+.claim:hover:not(:disabled) {
+  background: #8f3522;
+}
+
+.small {
+  width: min(150px, 45%);
+}
+
+.hint {
+  margin: 0 10px 10px;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps > li + li {
+  border-top: 1px solid rgba(43, 33, 24, 0.25);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--font-grenze), Georgia, serif; /* clear numbers: steps are full of them */
+  font-size: 21px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.step:disabled {
+  cursor: default;
+}
+
+.step:hover:not(:disabled) {
+  background: rgba(70, 42, 12, 0.13);
+}
+
+.step svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  filter: url('#rough-ink');
+}
+
+.step .tick {
+  stroke: var(--rubric);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+.nextStep {
+  color: var(--rubric);
+}
+
+.xp {
+  font-size: 17px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 1100px) {
+  .name {
+    font-size: 35px;
+  }
+}
+
+@media (max-width: 900px) {
+  .title h1 {
+    margin-top: 6px;
+    font-size: 42px;
+  }
+
+  .rank {
+    margin-top: 0;
+    font-size: 22px;
+  }
+
+  .crest {
+    width: 186px;
+  }
+
+  .crest p {
+    font-size: 80px;
+  }
+
+  .crest .twoDigits {
+    font-size: 66px;
+  }
+
+  .crest .threeDigits {
+    font-size: 47px;
+  }
+
+  .emblem {
+    width: 140px;
+  }
+
+  .small {
+    width: 76px;
+  }
+
+  .row {
+    gap: 16px;
+    padding: 13px 2px;
+  }
+
+  .withIcon {
+    grid-template-columns: 62px minmax(0, 1fr) auto;
+    padding-block: 9px;
+  }
+
+  .name {
+    font-size: 32px;
+    margin-bottom: 6px;
+  }
+
+  .about {
+    margin: -3px 0 7px;
+    font-size: 18px;
+  }
+
+  .level {
+    min-width: 44px;
+    font-size: 46px;
+  }
+
+  .count {
+    min-width: 70px;
+    font-size: 24px;
+  }
+
+  .plateHead {
+    order: -2;
+    min-height: 0;
+  }
+
+  .plateHead h1 {
+    font-size: 48px;
+  }
+
+  .plateLevel {
+    order: -1;
+    justify-content: start;
+    padding: 0;
+    margin-top: -10px;
+    font-size: 19px;
+  }
+
+  .plates {
+    gap: 14px;
+  }
+
+  .plateName {
+    margin-top: 8px;
+    font-size: 27px;
+  }
+
+  .bigPlate {
+    width: 170px;
+  }
+
+  .goal {
+    margin-top: 14px;
+  }
+
+  .goal h2 {
+    font-size: 32px;
+  }
+
+  .goal p {
+    margin: 4px 0 12px;
+  }
+
+  .claim {
+    width: 100%;
+  }
+
+  .hint {
+    margin-inline: 2px;
+    font-size: 18px;
+  }
+
+  .step {
+    padding-inline: 2px;
+  }
+}

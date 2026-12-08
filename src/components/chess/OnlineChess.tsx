@@ -4,14 +4,15 @@ import { useRef, useState, useTransition } from 'react';
 import { preload } from 'react-dom';
 import { CHESS_STEPS, isRating, MAX_RATING, MIN_RATING, type ChessView } from '@/lib/game/chess';
 import { logChessRatingAction, undoChessRatingAction } from '@/server/actions/chess';
-import { Toast, useToast } from '../Toast';
+import type { EarnedView } from '@/server/hero';
+import { useRewards } from '../achievements/Rewards';
 import styles from './chess.module.css';
-import { OFFLINE, paintedText, PathScreen, showPainting } from './PathScreen';
+import { OFFLINE, PathScreen, showPainting } from './PathScreen';
 
 const LABELS = CHESS_STEPS.map((s) => (s.rating === null ? null : String(s.rating)));
 
 /** Online chess: the painting is the progress bar, the vine shows the way to the next rating. */
-export function OnlineChess({ chess }: { chess: ChessView }) {
+export function OnlineChess({ chess, earned }: { chess: ChessView; earned?: EarnedView }) {
   preload('/chess/online/painting.webp', { as: 'image' }); // ready before the first part fades in
   const { rating, done, next, stretch } = chess;
   // Parts up to here were painted before the last update, so they don't animate.
@@ -20,7 +21,7 @@ export function OnlineChess({ chess }: { chess: ChessView }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const opener = useRef<HTMLButtonElement>(null);
-  const { toast, show, dismiss } = useToast();
+  const { announce, note } = useRewards();
 
   function close() {
     setOpen(false);
@@ -32,9 +33,9 @@ export function OnlineChess({ chess }: { chess: ChessView }) {
     startTransition(async () => {
       try {
         const r = await undoChessRatingAction(logId);
-        show(r.ok ? `Took back ${r.data.rating}` : r.error);
+        note(r.ok ? `Took back ${r.data.rating}` : r.error);
       } catch {
-        show(OFFLINE);
+        note(OFFLINE);
       }
     });
   }
@@ -54,9 +55,9 @@ export function OnlineChess({ chess }: { chess: ChessView }) {
           setError(r.error);
           return;
         }
-        const { painted, xp, levelUp, logId } = r.data;
-        const text = painted ? paintedText(painted, xp, levelUp) : `Rating set to ${value}`;
-        show(text, { label: 'Undo', run: () => undo(logId) }, painted ? 'triumph' : 'plain');
+        const { painted, reward, logId } = r.data;
+        if (painted) announce(reward, () => undo(logId));
+        else note(`Rating set to ${value}`, { label: 'Undo', run: () => undo(logId) });
         close();
         if (painted) showPainting();
       } catch {
@@ -65,8 +66,8 @@ export function OnlineChess({ chess }: { chess: ChessView }) {
     });
   }
 
-  const goal = !next ? 'Finished!' : next.rating === null ? 'Play 10 games' : `Reach ${next.rating}`;
-  let detail = 'You reached 2000 and painted the whole page.';
+  const goal = next?.rating ? `Reach ${next.rating}` : 'Play 10 games';
+  let detail: string | undefined;
   if (next && rating === null) detail = `Play 10 rated rapid games on Lichess, then enter your rating. It paints ${next.paints}.`;
   else if (next?.rating && rating !== null) detail = `${next.rating - rating} to go. It paints ${next.paints}.`;
 
@@ -80,6 +81,7 @@ export function OnlineChess({ chess }: { chess: ChessView }) {
       tag={stretch ? { text: String(rating), fraction: stretch.fraction } : null}
       goal={goal}
       detail={detail}
+      earned={earned}
     >
       {stretch ? (
         <div className={styles.stretch} aria-hidden="true">
@@ -137,12 +139,13 @@ export function OnlineChess({ chess }: { chess: ChessView }) {
           <button ref={opener} type="button" className={`btn ${styles.update}`} onClick={() => setOpen(true)}>
             {rating === null ? 'Enter my rating' : 'Update my rating'}
           </button>
-          <span>
-            {next ? `${next.difficulty}, ${next.xp} XP` : `${chess.xp.toLocaleString('en-US')} XP earned`}
-          </span>
+          {next ? (
+            <span>
+              {next.difficulty}, {next.xp} XP
+            </span>
+          ) : null}
         </div>
       )}
-      <Toast toast={toast} onDismiss={dismiss} />
     </PathScreen>
   );
 }

@@ -110,12 +110,12 @@ export const ratingLogs = sqliteTable(
   (t) => [index('rating_logs_skill_idx').on(t.skill, t.loggedAt)],
 );
 
-/** Steps of a skill path the hero has ticked, one row each (Chess over the board for now). */
+/** Steps of a skill path the hero has ticked, one row each. Path ids are in lib/game/skills.ts, plus 'chess-board'. */
 export const skillSteps = sqliteTable(
   'skill_steps',
   {
     id: text('id').primaryKey(),
-    path: text('path', { enum: ['chess-board'] }).notNull(),
+    path: text('path').notNull(),
     /** 1-based step number. */
     step: integer('step').notNull(),
     doneAt: integer('done_at', { mode: 'timestamp_ms' }).notNull(),

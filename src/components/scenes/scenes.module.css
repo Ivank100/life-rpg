@@ -1,0 +1,470 @@
+/* Shared: the scene itself, the next feat and the links to the full lists */
+.canvas {
+  position: relative;
+}
+
+.canvas svg,
+.wholeMap svg,
+.atlasLink svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pan:focus-visible {
+  outline: 3px solid #c9a24a;
+}
+
+.goal h2,
+.goal p {
+  margin: 0;
+}
+
+.goal h2 {
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.claim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 12px;
+  font-family: var(--font-grenze), Georgia, serif;
+}
+
+.claim button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 2px solid #3d120a;
+  border-radius: 2px;
+  background: #7c2d1d;
+  box-shadow: inset 0 0 0 2px #b08d48;
+  color: #f6ead0;
+  font: inherit;
+  font-weight: 600;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.claim button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.claim button:disabled {
+  opacity: 0.65;
+}
+
+.goal p,
+.strip header p,
+.nightHead p {
+  font-family: var(--font-grenze), Georgia, serif; /* clear numbers */
+}
+
+.pathLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.3em;
+  color: inherit;
+  font-family: var(--font-grenze), Georgia, serif;
+  font-size: 20px;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.pathLink:hover {
+  text-decoration: underline;
+}
+
+/* Geography's menu: the title and three maps, two by two */
+.atlas {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-content: center;
+  gap: 34px 84px;
+  padding: 36px 44px;
+  font-family: var(--font-grenze), Georgia, serif;
+}
+
+.atlas header {
+  align-self: center;
+}
+
+.atlas h1 {
+  margin: 10px 0 8px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 76px;
+  line-height: 1;
+}
+
+.atlas header > p {
+  margin: 0;
+}
+
+.atlasEarned {
+  margin-top: 16px;
+}
+
+.atlasLink {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 8px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.atlasLink svg {
+  grid-column: 1 / -1;
+}
+
+.atlasName {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1;
+}
+
+.atlasLink:hover .atlasName {
+  color: var(--rubric);
+}
+
+.allSteps {
+  min-width: 0;
+}
+
+.allSteps summary {
+  width: max-content;
+  padding: 10px 0;
+  color: var(--rubric);
+  font-family: var(--font-grenze), Georgia, serif;
+  cursor: pointer;
+}
+
+/* Old maps: Running, Swimming, Geography */
+.chart {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: max(780px, calc((100vh - 290px) * 2.03));
+  margin: 0 auto;
+  padding: 14px 28px 24px;
+}
+
+.place {
+  font-family: var(--font-grenze), Georgia, serif;
+  font-weight: 700;
+  font-size: 23px;
+  text-anchor: middle;
+  fill: #2f2214;
+  stroke: #efe2bf;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.bright {
+  font-size: 28px;
+  fill: #8f2b1c;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  padding: 14px 24px 16px;
+  border: 1.5px solid #2f2214;
+  background: rgba(240, 226, 190, 0.6);
+}
+
+.strip h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 54px;
+  line-height: 1;
+}
+
+.strip header p {
+  margin: 4px 0 0;
+}
+
+.strip nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  color: var(--rubric);
+}
+
+.strip .goal h2 {
+  font-family: var(--font-display);
+  color: var(--rubric);
+}
+
+/* Navigation: the night sky fills the book */
+.night {
+  grid-column: 1 / -1;
+  min-width: 0;
+  position: relative;
+  color: #e9e4d2;
+}
+
+.night h1,
+.night h2,
+.starName {
+  font-family: var(--font-almendra), Georgia, serif;
+  font-weight: 700;
+}
+
+.night h1,
+.night h2 {
+  color: #f0d48a;
+}
+
+.nightHead {
+  position: absolute;
+  z-index: 1;
+  left: 5%;
+  top: 5.5%;
+}
+
+.nightHead a {
+  color: #e7c873;
+}
+
+.nightHead h1 {
+  margin: 8px 0 0;
+  font-size: clamp(44px, 4.8vw, 60px);
+  line-height: 1;
+}
+
+.nightHead p {
+  margin: 8px 0 0;
+}
+
+.starName {
+  font-size: 20px;
+  text-anchor: middle;
+  fill: #f7e0a0;
+}
+
+.dim {
+  fill: #c3cbee;
+}
+
+.stars,
+.sun,
+.map {
+  position: absolute;
+  translate: 0 -50%;
+}
+
+.stars {
+  left: 53%;
+  top: 56%;
+}
+
+.sun {
+  left: 38.5%;
+  top: 76%;
+}
+
+.map {
+  left: 10%;
+  top: 92.4%;
+}
+
+.night .goal {
+  position: absolute;
+  right: 4.5%;
+  bottom: 5.5%;
+  width: 38.5%;
+  padding: 18px 24px 20px;
+  background: #141b3c;
+  border: 1.5px solid #c9a24a;
+}
+
+.night .sceneEarned {
+  position: absolute;
+  right: 4.5%;
+  bottom: 5.5%;
+  width: 42%;
+}
+
+/* The plaque letters its own title */
+.night .sceneEarned h2 {
+  font-family: var(--font-display);
+}
+
+.night .goal h2 {
+  margin-bottom: 8px;
+  font-size: clamp(25px, 2.7vw, 34px);
+}
+
+.night .claim button {
+  border-color: #e7c873;
+  background: #e7c873;
+  box-shadow: none;
+  color: #141b3c;
+}
+
+/* The book's fold, over the scene */
+@media (min-width: 901px) {
+  .night::after,
+  .wholeMap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 45%, rgba(20, 12, 4, 0.2) 49%, rgba(15, 8, 2, 0.5) 50%, rgba(20, 12, 4, 0.2) 51%, transparent 55%);
+  }
+
+  .wholeMap {
+    position: relative;
+  }
+}
+
+/* Phones: swipe sideways to look around the night sky */
+@media (max-width: 900px) {
+  .pan {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    margin-inline: -16px;
+    scrollbar-width: none;
+  }
+
+  .canvas {
+    width: max-content;
+  }
+
+  .canvas svg {
+    width: auto;
+  }
+
+  .chart {
+    max-width: none;
+    padding: 0;
+    gap: 10px;
+  }
+
+  /* Maps shrink to fit the screen. Only the next and last places are named, in bigger letters. */
+  .wholeMap {
+    margin-inline: -16px;
+  }
+
+  .atlas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 0;
+  }
+
+  .atlas h1 {
+    margin: 0;
+    font-size: 42px;
+  }
+
+  .atlasName {
+    font-size: 28px;
+  }
+
+  .place {
+    display: none;
+  }
+
+  .bright {
+    display: inline;
+    font-size: 38px;
+  }
+
+  .last {
+    transform: translateX(-20px); /* keeps "Full marathon" inside the frame */
+  }
+
+  .strip {
+    display: contents;
+  }
+
+  .strip h1 {
+    font-size: 42px;
+  }
+
+  .strip nav {
+    gap: 0 14px;
+  }
+
+  .strip .pathLink {
+    font-size: 17px;
+  }
+
+  /* Way back, title, map, next feat */
+  .chart > a {
+    order: -2;
+  }
+
+  .strip header {
+    order: -1;
+    margin-top: -10px;
+  }
+
+  .goal h2 {
+    font-size: 31px;
+  }
+
+  .claim button {
+    width: 100%;
+    min-height: 52px;
+  }
+
+  .night {
+    display: grid;
+    gap: 12px;
+  }
+
+  .nightHead,
+  .night .sceneEarned,
+  .night .goal {
+    position: static;
+    width: auto;
+  }
+
+  .nightHead h1 {
+    margin-top: 0;
+    font-size: 44px;
+  }
+
+  .nightHead p {
+    margin-top: 4px;
+  }
+
+  .night .canvas svg {
+    height: min(520px, 60vh);
+    min-height: 420px;
+  }
+
+  .night .goal {
+    padding: 16px;
+  }
+
+  .night .goal h2 {
+    font-size: 28px;
+  }
+
+  .goldFrame {
+    display: none;
+  }
+
+  .starName {
+    font-size: 25px;
+  }
+}

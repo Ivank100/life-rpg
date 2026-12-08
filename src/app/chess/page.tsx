@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { Book } from '@/components/book/Book';
 import { ChessMenu } from '@/components/chess/ChessMenu';
 import { EmptySave } from '@/components/EmptySave';
-import { Journal } from '@/components/journal/Journal';
 import { SheetLoading } from '@/components/SheetLoading';
-import { getBackupStatus } from '@/server/backups';
-import { getChessPage } from '@/server/game';
+import { getHero } from '@/server/hero';
 
 export const metadata: Metadata = { title: 'Chess – Life RPG' };
 
@@ -18,11 +17,11 @@ export default function Page() {
 }
 
 async function Chess() {
-  const [data, backup] = await Promise.all([getChessPage(), getBackupStatus()]);
+  const data = await getHero();
   if (!data) return <EmptySave />;
   return (
-    <Journal chapter="chess" backup={backup} timeZone={data.sheet.timeZone} today={data.sheet.today} wide>
-      <ChessMenu data={data} />
-    </Journal>
+    <Book>
+      <ChessMenu data={data.chess} earned={data.earned.get('chess')} />
+    </Book>
   );
 }

@@ -35,7 +35,7 @@ async function addQuest(
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/old');
   await expect(questLog(page)).toBeVisible();
 });
 

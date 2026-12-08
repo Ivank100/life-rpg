@@ -1,7 +1,8 @@
 /** Chess progress: ratings logged online, steps ticked over the board. All derived from rows, so undoing is deleting one. */
 import { randomUUID } from 'node:crypto';
-import { and, asc, count, eq, sql } from 'drizzle-orm';
-import { BOARD_STEPS, boardView, chessLevel, chessView, isRating, MAX_RATING, MIN_RATING } from '@/lib/game/chess';
+import { and, asc, count, eq, gte, sql } from 'drizzle-orm';
+import { chessProgress, rewardFor, type Reward } from '@/lib/game/achievements';
+import { BOARD_STEPS, boardView, CHESS_STEPS, chessView, isRating, MAX_RATING, MIN_RATING } from '@/lib/game/chess';
 import type { DB } from './client';
 import { fail, ok, type StoreResult } from './result';
 import { ratingLogs, skillSteps } from './schema';
@@ -30,9 +31,20 @@ export interface RatingReceipt {
   rating: number;
   /** Parts of the painting this rating coloured in. */
   painted: number;
-  xp: number;
-  /** The new chess level, if this crossed one. */
-  levelUp: number | null;
+  reward: Reward;
+}
+
+/** When the rating first reached the last online step. */
+export function onlineFinishedAt(conn: Pick<DB, 'select'>): Date | null {
+  const goal = CHESS_STEPS.at(-1)!.rating!;
+  const row = conn
+    .select({ at: ratingLogs.loggedAt })
+    .from(ratingLogs)
+    .where(and(eq(ratingLogs.skill, SKILL), gte(ratingLogs.rating, goal)))
+    .orderBy(asc(ratingLogs.loggedAt))
+    .limit(1)
+    .get();
+  return row?.at ?? null;
 }
 
 export function logChessRating(db: DB, rating: number, now = new Date()): StoreResult<RatingReceipt> {
@@ -42,15 +54,13 @@ export function logChessRating(db: DB, rating: number, now = new Date()): StoreR
     const before = chessView(ratings);
     const after = chessView([...ratings, rating]);
     const board = boardView(boardStepsDone(tx));
-    const level = chessLevel(after, board).level;
     const logId = randomUUID();
     tx.insert(ratingLogs).values({ id: logId, skill: SKILL, rating, loggedAt: now }).run();
     return ok({
       logId,
       rating,
       painted: after.done - before.done,
-      xp: after.xp - before.xp,
-      levelUp: level > chessLevel(before, board).level ? level : null,
+      reward: rewardFor('chess', chessProgress(before, board), chessProgress(after, board)),
     });
   });
 }
@@ -66,8 +76,7 @@ export function undoChessRating(db: DB, logId: string): StoreResult<{ rating: nu
 
 export interface BoardReceipt {
   step: number;
-  xp: number;
-  levelUp: number | null;
+  reward: Reward;
 }
 
 /** Tick the next step over the board. */
@@ -77,8 +86,7 @@ export function completeBoardStep(db: DB, step: number, now = new Date()): Store
     if (step !== done + 1 || !BOARD_STEPS[done]) return fail('That isn’t the next step. Reload the page to see where you are.');
     tx.insert(skillSteps).values({ id: randomUUID(), path: BOARD, step, doneAt: now }).run();
     const online = chessView(chessRatings(tx));
-    const level = chessLevel(online, boardView(step)).level;
-    return ok({ step, xp: BOARD_STEPS[done].xp, levelUp: level > chessLevel(online, boardView(done)).level ? level : null });
+    return ok({ step, reward: rewardFor('chess', chessProgress(online, boardView(done)), chessProgress(online, boardView(step))) });
   });
 }
 

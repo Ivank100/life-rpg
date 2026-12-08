@@ -1,6 +1,7 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { JournalPage } from '../journal/Journal';
+import type { EarnedView } from '@/server/hero';
+import { EarnedPlaque } from '../achievements/EarnedPlaque';
+import { Back, BookPage } from '../book/Book';
 import styles from './chess.module.css';
 import { Painting, type Picture } from './Painting';
 import { Coins, Vine } from './Vine';
@@ -12,10 +13,6 @@ export function showPainting() {
   document.getElementById('chess-painting')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
-export function paintedText(parts: number, xp: number, levelUp: number | null) {
-  return `${parts === 1 ? '1 part' : `${parts} parts`} painted, +${xp.toLocaleString('en-US')} XP${levelUp ? `. Chess level ${levelUp}!` : ''}`;
-}
-
 interface PathScreenProps {
   name: string;
   picture: Picture;
@@ -24,34 +21,38 @@ interface PathScreenProps {
   /** Parts painted before the last change, which don't animate. */
   settled: number;
   tag?: { text: string; fraction: number } | null;
-  goal: string;
-  detail: string;
-  /** The bar, button or form under the goal, and the toast. */
+  goal?: string;
+  detail?: string;
+  /** The path's achievement, shown instead of a goal once it's finished. */
+  earned?: EarnedView;
+  /** The bar, button or form under the goal. */
   children: ReactNode;
 }
 
 /** One Chess path on its own screen: its painting, its goal and its coins. */
-export function PathScreen({ name, picture, labels, done, settled, tag, goal, detail, children }: PathScreenProps) {
+export function PathScreen({ name, picture, labels, done, settled, tag, goal, detail, earned, children }: PathScreenProps) {
   return (
     <>
-      <JournalPage side="left">
+      <BookPage>
         <div id="chess-painting" className={`${styles.picture} ${picture === 'board' ? styles.square : ''}`}>
           <Painting picture={picture} done={done} settled={settled} />
         </div>
-      </JournalPage>
-      <JournalPage side="right">
+      </BookPage>
+      <BookPage>
         <header className={styles.header}>
-          <Link href="/chess" className={styles.back}>
-            <span aria-hidden="true">‹ </span>Chess
-          </Link>
+          <Back href="/chess">Chess</Back>
           <h1 className={styles.title}>{name}</h1>
         </header>
         <Vine labels={labels} done={done} tag={tag} />
-        <section className={styles.goal} aria-labelledby="chess-goal">
-          <h2 id="chess-goal" className={styles.goalTitle}>
-            {goal}
-          </h2>
-          <p className={styles.detail}>{detail}</p>
+        <section className={styles.goal} aria-label="Next step">
+          {earned ? (
+            <EarnedPlaque earned={earned} className={styles.goalEarned} />
+          ) : (
+            <>
+              <h2 className={styles.goalTitle}>{goal}</h2>
+              <p className={styles.detail}>{detail}</p>
+            </>
+          )}
           {children}
         </section>
         <section className={styles.ladder} aria-labelledby="chess-ladder">
@@ -60,7 +61,7 @@ export function PathScreen({ name, picture, labels, done, settled, tag, goal, de
           </h2>
           <Coins labels={labels} done={done} />
         </section>
-      </JournalPage>
+      </BookPage>
     </>
   );
 }

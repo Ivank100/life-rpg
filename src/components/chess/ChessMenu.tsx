@@ -1,26 +1,32 @@
 import Link from 'next/link';
-import type { ChessPageData } from '@/server/game';
+import type { ChessPageData, EarnedView } from '@/server/hero';
 import { BOARD_STEPS, CHESS_STEPS } from '@/lib/game/chess';
-import { JournalPage } from '../journal/Journal';
+import { EarnedPlaque } from '../achievements/EarnedPlaque';
+import { Back, BookPage } from '../book/Book';
 import styles from './chess.module.css';
 import { Painting, type Picture } from './Painting';
 
 /** The way into Chess: one painting per path, as far along as you are. */
-export function ChessMenu({ data: { online, board, level } }: { data: ChessPageData }) {
+export function ChessMenu({ data: { online, board, level }, earned }: { data: ChessPageData; earned?: EarnedView }) {
+  const tall = earned ? styles.menuEarned : '';
   return (
     <>
-      <JournalPage side="left">
-        <h1 className={`${styles.title} ${styles.menuTitle}`}>Chess</h1>
+      <BookPage>
+        <header className={`${styles.header} ${styles.menuTitle} ${tall}`}>
+          <Back href="/stats/intellect">Intellect</Back>
+          <h1 className={styles.title}>Chess</h1>
+        </header>
         <Door href="/chess/online" name="Online" picture="online" done={online.done} total={CHESS_STEPS.length} />
-      </JournalPage>
-      <JournalPage side="right">
-        <p className={`${styles.level} ${styles.menuLevel}`}>
+      </BookPage>
+      <BookPage>
+        <div className={`${styles.level} ${styles.menuLevel} ${tall}`}>
+          {earned ? <EarnedPlaque earned={earned} /> : null}
           <span>
             Level <strong>{level.level}</strong>, {level.xpForNext - level.xpIntoLevel} XP to level {level.level + 1}
           </span>
-        </p>
+        </div>
         <Door href="/chess/board" name="Over the board" picture="board" done={board.done} total={BOARD_STEPS.length} />
-      </JournalPage>
+      </BookPage>
     </>
   );
 }

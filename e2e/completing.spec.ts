@@ -22,7 +22,7 @@ async function addQuest(page: Page, title: string, opts: { attribute?: string; d
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/old');
   await expect(dailyList(page)).toBeVisible();
 });
 

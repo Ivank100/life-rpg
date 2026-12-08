@@ -2,20 +2,17 @@ import 'server-only';
 import { asc, eq, isNull } from 'drizzle-orm';
 import { io } from 'next/cache';
 import { cache } from 'react';
-import { boardStepsDone, chessRatings } from '@/db/chessStore';
 import { getDb } from '@/db/client';
 import { attributeBase, completions, pathRuns, profile, quests } from '@/db/schema';
-import { boardView, chessLevel, chessView, type BoardView, type ChessView } from '@/lib/game/chess';
 import { replayDeeds, type DeedEntry } from '@/lib/game/deeds';
 import { buildHistory, type HistoryFilter, type HistoryView } from '@/lib/game/history';
 import { PATH_BY_ID } from '@/lib/game/paths';
 import { buildPathsView, type PathsView } from '@/lib/game/pathView';
 import { buildSheet, type AttributeView, type CharacterSheet, type SheetInput } from '@/lib/game/sheet';
 import { isStatKey, statRecord, type StatKey } from '@/lib/game/stats';
-import type { LevelInfo } from '@/lib/game/xp';
 
 /**
- * Everything the pages need, read once per request. better-sqlite3 answers
+ * Data for the old pillar pages (the new ones use hero.ts), read once per request. better-sqlite3 answers
  * synchronously, so without `io()` Next.js would run these queries at build
  * time and serve the frozen result forever; `await io()` makes them per-request.
  */
@@ -81,22 +78,6 @@ export async function getPillarsIndex(): Promise<PillarsIndexData | null> {
     if (r.status === 'active' && pillar) activePaths[pillar] = (activePaths[pillar] ?? 0) + 1;
   }
   return { sheet: buildSheet(game.input), activePaths };
-}
-
-export interface ChessPageData {
-  sheet: CharacterSheet;
-  online: ChessView;
-  board: BoardView;
-  level: LevelInfo;
-}
-
-/** Everything the Chess pages show. Chess keeps its own XP and level, apart from the pillars. */
-export async function getChessPage(): Promise<ChessPageData | null> {
-  const game = await loadGame();
-  if (!game) return null;
-  const online = chessView(chessRatings(getDb()));
-  const board = boardView(boardStepsDone(getDb()));
-  return { sheet: buildSheet(game.input), online, board, level: chessLevel(online, board) };
 }
 
 export interface HistoryPageData {

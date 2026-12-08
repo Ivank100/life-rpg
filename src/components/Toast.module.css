@@ -58,9 +58,9 @@
   }
 }
 
-/* Phones: sit above the chapter bar, not behind it */
+/* Phones: on the old pages, sit above the chapter bar (the new book has none and sets --toast-bottom) */
 @media (max-width: 900px) {
   .region {
-    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--toast-bottom, 84px) + env(safe-area-inset-bottom, 0px));
   }
 }

@@ -8,7 +8,7 @@ export default function NotFound() {
       </h1>
       <p style={{ fontStyle: 'italic', margin: 0 }}>
         <Link href="/" style={{ color: '#ecd48e' }}>
-          Back to today
+          Back to your hero
         </Link>
       </p>
     </main>

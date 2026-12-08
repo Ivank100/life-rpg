@@ -16,28 +16,35 @@
   font-size: var(--step-1);
 }
 
-.back {
-  justify-self: start;
-  padding-block: 4px;
-  font-size: var(--step-1);
-  color: var(--rubric);
-  text-decoration: none;
-}
-
-.back:hover {
-  text-decoration: underline;
-}
-
 /* The menu: a painting on each page, both starting on the same line */
 .menuTitle,
 .menuLevel {
-  min-height: 76px;
+  min-height: 128px;
 }
 
 .menuLevel {
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
+}
+
+/* With the Chess achievement above the level, both pages start lower */
+.menuEarned {
+  align-content: start;
+  min-height: 224px;
+}
+
+.menuLevel.menuEarned {
+  flex-direction: column;
+  gap: 14px;
+}
+
+.menuLevel section {
+  width: 100%;
+}
+
+.goalEarned {
+  margin-bottom: 18px;
 }
 
 .door {
@@ -92,11 +99,14 @@
   width: 100%;
   height: auto;
   overflow: visible;
+  /* Brighter than the rest of the book, to match the paintings */
+  --rubric: #a5321f;
+  --vellum-light: #f7eedb;
 }
 
 .vine text,
 .coins text {
-  font-family: var(--font-display);
+  font-family: var(--font-grenze), Georgia, serif;
   font-weight: 700;
   text-anchor: middle;
 }
@@ -261,10 +271,6 @@
     gap: 0;
   }
 
-  .back {
-    font-size: 18px;
-  }
-
   .menuTitle,
   .menuLevel {
     min-height: 0;
@@ -273,6 +279,11 @@
   .menuLevel {
     order: -1;
     justify-content: flex-start;
+  }
+
+  .menuLevel.menuEarned {
+    flex-direction: column-reverse;
+    align-items: flex-start;
   }
 
   .menuTitle {

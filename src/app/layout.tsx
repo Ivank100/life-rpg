@@ -1,14 +1,19 @@
 import type { Metadata } from 'next';
-import { Alegreya, Grenze } from 'next/font/google';
+import { Alegreya, Almendra, Grenze, Grenze_Gotisch, IM_Fell_English } from 'next/font/google';
+import { Rewards } from '@/components/achievements/Rewards';
 import './globals.css';
 
 // next/font downloads these at build time and serves them from this app,
 // so pages never call out to Google Fonts.
-// Grenze: roman capitals cut with blackletter, for names and headings. (Its
-// sister Grenze Gotisch was tried first, but its N reads as "ll".)
-// Alegreya: a calligraphic book face for everything else.
+// Grenze Gotisch: blackletter for names and headings. IM Fell English: a
+// worn printed-book face for everything else (both set in Book.module.css).
+// Grenze letters the Chess coins; it and Alegreya also serve the old pillar pages.
+const gotisch = Grenze_Gotisch({ subsets: ['latin'], variable: '--font-gotisch', display: 'swap' });
+const fell = IM_Fell_English({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-fell', display: 'swap' });
 const display = Grenze({ subsets: ['latin'], variable: '--font-grenze', display: 'swap' });
-const text = Alegreya({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-alegreya', display: 'swap' });
+const text = Alegreya({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-alegreya', display: 'swap', preload: false });
+// Almendra letters Navigation's night sky.
+const almendra = Almendra({ subsets: ['latin'], weight: '700', variable: '--font-almendra', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   title: 'Life RPG',
@@ -17,8 +22,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${gotisch.variable} ${fell.variable} ${display.variable} ${text.variable} ${almendra.variable}`}>
+      <body>
+        <Rewards>{children}</Rewards>
+      </body>
     </html>
   );
 }
