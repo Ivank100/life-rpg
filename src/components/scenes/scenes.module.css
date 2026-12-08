@@ -11,8 +11,13 @@
   height: auto;
 }
 
-.pan:focus-visible {
-  outline: 3px solid #c9a24a;
+.canvas .tallSky {
+  display: none;
+}
+
+/* Each sky has its own gradient: a hidden drawing can't lend one */
+.glow {
+  fill: var(--glow);
 }
 
 .goal h2,
@@ -435,21 +440,36 @@
   }
 }
 
-/* Phones: swipe sideways to look around the night sky */
+/* Phones get the tall drawing of the night sky */
+@media (max-width: 600px) {
+  .canvas .wideSky {
+    display: none;
+  }
+
+  .canvas .tallSky {
+    display: block;
+  }
+
+  .canvas .stars {
+    left: 37%;
+    top: 54%;
+  }
+
+  .canvas .sun {
+    left: 60%;
+    top: 78%;
+  }
+
+  .canvas .map {
+    left: 23%;
+    top: 96.5%;
+  }
+}
+
+/* Phones and narrow windows */
 @media (max-width: 900px) {
-  .pan {
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    margin-inline: -16px;
-    scrollbar-width: none;
-  }
-
   .canvas {
-    width: max-content;
-  }
-
-  .canvas svg {
-    width: auto;
+    margin-inline: -16px;
   }
 
   .chart {
@@ -551,21 +571,12 @@
     margin-top: 4px;
   }
 
-  .night .canvas svg {
-    height: min(520px, 60vh);
-    min-height: 420px;
-  }
-
   .night .goal {
     padding: 16px;
   }
 
   .night .goal h2 {
     font-size: 28px;
-  }
-
-  .goldFrame {
-    display: none;
   }
 
   .starName {

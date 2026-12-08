@@ -2,10 +2,13 @@ import Image from 'next/image';
 import { achievement } from '@/lib/game/achievements';
 import styles from './Plaque.module.css';
 
+/** Navigation's achievements take the blues of its night sky. */
+const theme = (id: string) => (id.startsWith('navigation') ? styles.night : '');
+
 /** The achievement's badge pressed into sealing wax, or into gold for a whole skill. */
 export function Seal({ id, className = '' }: { id: string; className?: string }) {
   return (
-    <span className={`${styles.seal} ${achievement(id).grand ? styles.gold : ''} ${className}`}>
+    <span className={`${styles.seal} ${achievement(id).grand ? styles.gold : theme(id)} ${className}`}>
       <Image src={`/achievements/${id}.svg`} alt="" width={512} height={512} loading="eager" unoptimized />
     </span>
   );
@@ -30,7 +33,7 @@ interface PlaqueProps {
 export function Plaque({ id, xp, date, look }: PlaqueProps) {
   const { title, deed, grand } = achievement(id);
   return (
-    <div className={`${styles.plaque} ${grand ? styles.grand : ''} ${look ? styles[look] : ''}`}>
+    <div className={`${styles.plaque} ${grand ? styles.grand : ''} ${theme(id)} ${look ? styles[look] : ''}`}>
       <Seal id={id} />
       <div className={styles.text}>
         <p>{grand ? 'Skill mastered' : 'Achievement earned'}</p>
@@ -40,7 +43,7 @@ export function Plaque({ id, xp, date, look }: PlaqueProps) {
       </div>
       <p className={styles.shield}>
         <svg viewBox="0 0 80 92" aria-hidden="true">
-          <path d="M4 4H76V44Q74 74 40 89Q6 74 4 44Z" fill="#6f2216" stroke="#c9a24a" strokeWidth="4" strokeLinejoin="round" />
+          <path d="M4 4H76V44Q74 74 40 89Q6 74 4 44Z" className={styles.field} stroke="#c9a24a" strokeWidth="4" strokeLinejoin="round" />
           <path d="M40 4H76V44Q74 74 40 89Z" fill="#000" opacity=".18" />
         </svg>
         <span>

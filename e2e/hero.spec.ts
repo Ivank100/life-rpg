@@ -217,7 +217,7 @@ test('every page fits a laptop window without scrolling', async ({ page }, info)
   await page.screenshot({ path: info.outputPath('steps.png') });
 });
 
-test('fits a phone without sideways scrolling', async ({ page }) => {
+test('fits a phone without sideways scrolling', async ({ page }, info) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of ['/', '/stats/strength', '/skills/legs', '/skills/navigation', '/skills/running', '/skills/swimming', '/skills/geography','/paths/body-weighted-dips', '/paths/navigation-sun']) {
     await page.goto(path);
@@ -225,10 +225,14 @@ test('fits a phone without sideways scrolling', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   }
   // Maps fit the screen whole, without swiping.
-  for (const path of ['/skills/running', '/skills/swimming', '/paths/geography-countries']) {
+  for (const path of ['/skills/running', '/skills/swimming', '/paths/geography-countries', '/skills/navigation']) {
     await page.goto(path);
-    const map = page.getByRole('img', { name: /^(An old|Old world) map/ });
+    const map = page.getByRole('img', { name: /^(An old map|Old world map|Night sky)/ });
     await expect(map).toBeVisible();
     expect((await map.boundingBox())!.width).toBeLessThanOrEqual(360);
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: info.outputPath('sky-new.png') });
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.screenshot({ path: info.outputPath('sky-tablet.png') });
 });

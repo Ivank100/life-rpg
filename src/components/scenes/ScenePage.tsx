@@ -5,7 +5,6 @@ import { Back, Book } from '../book/Book';
 import type { SkillPageProps } from '../hero/HeroPages';
 import { Goal } from './Goal';
 import { NightSky, type SkyProgress } from './NightSky';
-import { Pan } from './Pan';
 import { RUNNING, SWIMMING } from './sceneData';
 import styles from './scenes.module.css';
 import { RouteMap } from './SkillMaps';
@@ -41,8 +40,6 @@ export function ScenePage({ stat, view: { skill, level }, done, earned }: SkillP
   if (skill.id === 'navigation') {
     const sky: SkyProgress = { stars: count('navigation-stars'), sun: count('navigation-sun'), map: count('navigation-map') };
     const places: Record<string, string> = { 'navigation-stars': styles.stars, 'navigation-sun': styles.sun, 'navigation-map': styles.map };
-    // Where to look first on a phone: the next thing to find.
-    const focus = path?.id === 'navigation-stars' ? [0.27, 0.22, 0.87, 0.22][step - 1] : 0.27;
     return (
       <Book shape="night">
         <div className={styles.night}>
@@ -51,10 +48,12 @@ export function ScenePage({ stat, view: { skill, level }, done, earned }: SkillP
             <h1>{skill.name}</h1>
             <p>{levelLine}</p>
           </header>
-          <Pan focus={focus} label="Night sky">
+          <div className={styles.canvas}>
+            {/* CSS shows the one that suits the screen */}
             <NightSky {...sky} />
+            <NightSky {...sky} tall />
             {paths.map((p) => pathLink(p, places[p.id]))}
-          </Pan>
+          </div>
           {goal}
         </div>
       </Book>

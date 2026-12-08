@@ -83,6 +83,39 @@
   filter: brightness(0.24) drop-shadow(0 1px 0 #f6dd95);
 }
 
+.field {
+  fill: #6f2216;
+}
+
+/* Navigation: midnight leather, blue wax and a blue shield */
+.night {
+  color: #dfe3f5;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(4, 7, 26, 0.6)),
+    var(--grain),
+    #27346e;
+}
+
+.night .field {
+  fill: #141b3c;
+}
+
+.night .text .date {
+  color: #aeb8e2;
+}
+
+.seal.night {
+  background: radial-gradient(circle at 36% 28%, #5568b8, #2c3a80 48%, #141b45);
+  box-shadow:
+    inset 0 0 0 7px rgba(10, 14, 48, 0.35),
+    inset 2px 3px 5px rgba(190, 205, 255, 0.4),
+    0 3px 7px #000;
+}
+
+.seal.night img {
+  filter: drop-shadow(0 2px 1px #0a0e30);
+}
+
 .shield {
   position: relative;
   text-align: center;
