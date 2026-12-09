@@ -316,6 +316,12 @@
   translate: -50% -50%;
 }
 
+/* And the map's trail */
+.mapSpot {
+  position: absolute;
+  inset: 72% 58% 15% 6%;
+}
+
 .night .goal {
   position: absolute;
   inset: auto 3.4% 5.2%;
@@ -677,6 +683,10 @@
   .canvas .sunSpot {
     left: 53%;
     top: 69%;
+  }
+
+  .canvas .mapSpot {
+    inset: 83% 14% 3% 14%;
   }
 
   .canvas .map {

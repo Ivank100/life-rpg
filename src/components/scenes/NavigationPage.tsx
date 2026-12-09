@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { SkillPath } from '@/lib/game/skills';
 import type { EarnedView } from '@/server/hero';
 import { Book } from '../book/Book';
 import { Flight, FlyTo } from './Flight';
+import { MapScene } from './MapScene';
 import { NightSky } from './NightSky';
 import styles from './scenes.module.css';
 import { StarsScene } from './StarsScene';
@@ -18,7 +18,7 @@ interface NavigationPageProps {
   goal: ReactNode;
 }
 
-/** Navigation's night sky. Tapping the stars or the sun flies up to it; the map still opens its plain list. */
+/** Navigation's night sky. Tapping the stars, the sun or the map's trail flies up to it. */
 export function NavigationPage({ paths, done, pathsEarned, head, goal }: NavigationPageProps) {
   const ticked = (id: string) => done.get(id) ?? [];
   const sky = { stars: ticked('navigation-stars').length, sun: ticked('navigation-sun').length, map: ticked('navigation-map').length };
@@ -33,22 +33,13 @@ export function NavigationPage({ paths, done, pathsEarned, head, goal }: Navigat
           <NightSky {...sky} tall />
           <FlyTo look="stars" hidden className={styles.starSpot} />
           <FlyTo look="sun" hidden className={styles.sunSpot} />
+          <FlyTo look="map" hidden className={styles.mapSpot} />
           {paths.map((p) => {
             const look = p.id.replace('navigation-', '');
-            const className = `${styles.pathLink} ${styles[look]}`;
-            const text = (
-              <>
+            return (
+              <FlyTo key={p.id} look={look} className={`${styles.pathLink} ${styles[look]}`}>
                 {p.name}, {ticked(p.id).length} of {p.steps.length}
                 <span aria-hidden="true"> ›</span>
-              </>
-            );
-            return look === 'map' ? (
-              <Link key={p.id} href={`/paths/${p.id}`} className={className}>
-                {text}
-              </Link>
-            ) : (
-              <FlyTo key={p.id} look={look} className={className}>
-                {text}
               </FlyTo>
             );
           })}
@@ -59,7 +50,7 @@ export function NavigationPage({ paths, done, pathsEarned, head, goal }: Navigat
   );
   return (
     <Book shape="night">
-      <Flight sky={whole} closeUps={{ stars: <StarsScene {...closeUp('navigation-stars')} />, sun: <SunScene {...closeUp('navigation-sun')} /> }} />
+      <Flight sky={whole} closeUps={{ stars: <StarsScene {...closeUp('navigation-stars')} />, sun: <SunScene {...closeUp('navigation-sun')} />, map: <MapScene {...closeUp('navigation-map')} /> }} />
     </Book>
   );
 }

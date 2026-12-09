@@ -1,0 +1,280 @@
+.scene.scene {
+  --paper: #17204a;
+  background: #1b2854;
+}
+
+.wide,
+.tall {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  overflow: visible;
+}
+
+.wide {
+  left: 0;
+  width: 100%;
+}
+
+.tall {
+  display: none;
+}
+
+/* The gold ink drawn over the land takes its step's colour */
+.dim {
+  --ink: #8f9bd0;
+}
+
+.lit {
+  --ink: #f0d48a;
+}
+
+.turned {
+  transform-origin: 620px 350px;
+  transition: transform 1.8s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.tall .turned {
+  transform-origin: 195px 380px;
+}
+
+.turned.rose {
+  transform-origin: 0 0;
+}
+
+.crooked {
+  transform: rotate(-9deg);
+}
+
+/* Each step's paint, laid over the sketch */
+.paint {
+  opacity: 0;
+  transition: opacity 1.4s;
+}
+
+.paint.painted {
+  opacity: 1;
+}
+
+.drawn {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.9px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: scale(var(--big, 1));
+}
+
+.drawn * {
+  vector-effect: non-scaling-stroke;
+}
+
+.drawn,
+.solid {
+  transition:
+    fill 0.8s,
+    stroke 0.8s;
+}
+
+.ring {
+  fill: none;
+}
+
+.solid {
+  fill: var(--ink);
+}
+
+.figure {
+  font-size: 19px;
+  fill: var(--ink);
+}
+
+/* Shown once the step is done */
+.later,
+.name {
+  opacity: 0;
+  transition: opacity 1s;
+}
+
+.lit > .later,
+.lit > .name {
+  opacity: 1;
+}
+
+.grid {
+  fill: none;
+  stroke: var(--ink);
+  opacity: 0;
+  transition: opacity 1s;
+}
+
+.lit > .grid {
+  opacity: 0.3;
+}
+
+.lit > .later.rings {
+  opacity: 0.75;
+}
+
+.rings {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.3px;
+}
+
+.dashed {
+  stroke-dasharray: 7 4;
+}
+
+.arrow path {
+  stroke: #f7dd92;
+  stroke-width: 3px;
+}
+
+.measure path {
+  fill: none;
+  stroke: #f7dd92;
+  stroke-width: 2.6px;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+
+.measure .tick {
+  stroke-width: 3px;
+  stroke-dasharray: none;
+}
+
+/* A name on a ribbon */
+.grow {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: var(--big, 1);
+}
+
+.name {
+  stroke: #2a2038;
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
+}
+
+.band {
+  fill: #e6d7ae;
+}
+
+.fold {
+  fill: #b39a62;
+}
+
+.name text {
+  font-size: 21px;
+  fill: #23306a;
+  stroke: none;
+}
+
+/* From home to the spot, and then X marks it */
+.bearing {
+  fill: none;
+  stroke: #f7dd92;
+  stroke-width: 3.6px;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.lit > .bearing {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 1.3s ease-in-out;
+}
+
+.mark {
+  opacity: 0;
+}
+
+.pop {
+  transform: scale(0.2);
+}
+
+.lit > .mark {
+  opacity: 1;
+  transition: opacity 0.4s 1.2s;
+}
+
+.lit .pop {
+  transform: none;
+  transition: transform 0.5s 1.2s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+.inkRing {
+  fill: none;
+  stroke: #9a3a33;
+  stroke-width: 3px;
+  stroke-dasharray: 60 6 30 5;
+}
+
+.x,
+.xShade {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.x {
+  stroke: #b8413a;
+  stroke-width: 9px;
+}
+
+.xShade {
+  stroke: #0a1029;
+  stroke-width: 13px;
+  opacity: 0.5;
+}
+
+/* About square, like half a laptop screen: the map stands on the strip, and the land runs on above it */
+@media (max-width: 900px) and (min-aspect-ratio: 1001/1000) {
+  .wide {
+    --big: 1.25;
+    top: auto;
+    bottom: 60px;
+    height: auto;
+    max-height: calc(100% - 60px);
+  }
+
+  .wide .figure {
+    font-size: 26px;
+  }
+}
+
+/* Upright windows and phones: the drawing always fits the height, and the land runs on past its sides */
+@media (max-aspect-ratio: 1/1) {
+  .wide {
+    display: none;
+  }
+
+  .tall {
+    display: block;
+    left: 50%;
+    width: 46.21cqh;
+    translate: -50%;
+  }
+
+  .tall .drawn {
+    stroke-width: 1.5px;
+  }
+
+  .tall .figure {
+    font-size: 14px;
+  }
+
+  .tall .bearing {
+    stroke-width: 2.4px;
+  }
+
+  .tall .measure path {
+    stroke-width: 2px;
+    stroke-dasharray: 1.5 4;
+  }
+
+  .tall .measure .tick {
+    stroke-width: 2.4px;
+  }
+}

@@ -11,6 +11,10 @@
   --spot: 48% 26%;
 }
 
+.stage[data-spot='map'] {
+  --spot: 24.6% 78%;
+}
+
 /* Both grow out of the spot that was tapped */
 .far,
 .near {
@@ -84,6 +88,10 @@
 
   .stage[data-spot='stars'] {
     --spot: 45% 32%;
+  }
+
+  .stage[data-spot='map'] {
+    --spot: 50% 68%;
   }
 }
 

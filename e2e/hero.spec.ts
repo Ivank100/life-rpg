@@ -176,6 +176,54 @@ test('Navigation zooms into the sun, which climbs with every step', async ({ pag
   expect(errors).toEqual([]);
 });
 
+test('Navigation zooms into the map, which fills in with every step', async ({ page }, info) => {
+  test.slow();
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
+  const map = (drawn: number) => page.getByRole('img', { name: `Map of hills and a river, ${drawn} of 5 steps drawn in` });
+  const sizes = { full: [1236, 560], half: [611, 560], square: [890, 880], upright: [950, 1000], phone: [390, 844], small: [360, 600] };
+  const everySize = async (name: string) => {
+    for (const [size, [width, height]] of Object.entries(sizes)) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(300);
+      await shot(`map-${name}-${size}`);
+    }
+    await page.setViewportSize({ width: 1236, height: 560 });
+  };
+
+  // Tapping the trail itself works as well as the words
+  await page.setViewportSize({ width: 1236, height: 560 });
+  await page.goto('/skills/navigation');
+  const trail = (await page.getByRole('img', { name: /map 0 of 5/ }).boundingBox())!;
+  await page.mouse.click(trail.x + trail.width * 0.2, trail.y + trail.height * 0.79);
+  await expect(page).toHaveURL(/look=map$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Map' })).toBeVisible();
+  await expect(map(0)).toBeVisible();
+  await page.waitForTimeout(1600);
+  await everySize('0');
+  for (let drawn = 1; drawn <= 5; drawn++) {
+    await page.getByRole('button', { name: 'I did it' }).click();
+    await expect(map(drawn)).toBeVisible();
+    await page.waitForTimeout(2300);
+    await shot(`map-${drawn}`);
+  }
+  await expect(page.getByRole('status').getByRole('heading', { name: 'Pathfinder' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Pathfinder');
+  await page.waitForTimeout(2300);
+  await everySize('5');
+  await page.getByText('5 of 5 done').filter({ visible: true }).click();
+  for (let left = 4; left >= 0; left--) {
+    await page.getByRole('list', { name: 'Steps' }).getByRole('button').nth(left).click();
+    await expect(map(left)).toBeVisible();
+  }
+  await page.getByRole('link', { name: 'Navigation' }).click();
+  await expect(page.getByRole('link', { name: 'Map, 0 of 5' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('Geography has a map per branch, and finishing one earns an achievement', async ({ page }, info) => {
   await page.goto('/skills/geography');
   await page.getByRole('link', { name: 'Capitals, 0 of 7' }).click();
@@ -335,7 +383,7 @@ test('fits a phone without sideways scrolling', async ({ page }, info) => {
   // Navigation and its close-ups are exactly one screen: phones with or without the browser's bars, half a laptop screen, and an upright window.
   for (const [width, height] of [[390, 844], [390, 664], [360, 600], [611, 560], [950, 1000]]) {
     await page.setViewportSize({ width, height });
-    for (const look of ['', '?look=stars', '?look=sun']) {
+    for (const look of ['', '?look=stars', '?look=sun', '?look=map']) {
       await page.goto(`/skills/navigation${look}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollHeight), `${look} at ${width}x${height}`).toBeLessThanOrEqual(height);
