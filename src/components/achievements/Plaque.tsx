@@ -1,19 +1,17 @@
 import Image from 'next/image';
 import { achievement } from '@/lib/game/achievements';
-import { findPath, findSkill } from '@/lib/game/skills';
 import styles from './Plaque.module.css';
 
 /** Navigation's achievements take the blues of its night sky. */
 const theme = (id: string) => (id.startsWith('navigation') ? styles.night : '');
 
-/** Strength's badges are painted figures doing the feat (a laurel round them for a whole group), not wax seals. */
-const painted = (id: string) => (findPath(id) ?? findSkill(id))?.stat.key === 'strength';
-
-/** The achievement's badge pressed into sealing wax, or into gold for a whole skill; Strength's are painted. */
+/**
+ * The achievement's badge: a picture painted on parchment and pressed into red sealing wax, with a laurel round it
+ * for a whole skill. The wax is drawn in the badge itself (Strength's figures, the others' motifs).
+ */
 export function Seal({ id, className = '' }: { id: string; className?: string }) {
-  const look = painted(id) ? styles.painted : achievement(id).grand ? styles.gold : theme(id);
   return (
-    <span className={`${styles.seal} ${look} ${className}`}>
+    <span className={`${styles.seal} ${className}`}>
       <Image src={`/achievements/${id}.svg`} alt="" width={512} height={512} loading="eager" unoptimized />
     </span>
   );
@@ -34,12 +32,22 @@ interface PlaqueProps {
   look?: PlaqueLook;
 }
 
-/** World of Warcraft's achievement banner, made of tooled leather, sealing wax and a painted shield. */
+/**
+ * An achievement written on a parchment scroll between two rolls, ruled in red ink like a page of a chronicle, its
+ * seal pressed on with red ribbon tails (owner's pick, 9 Dec: look C1 of Scroll-Cards.png, after a leather banner).
+ */
 export function Plaque({ id, xp, date, look }: PlaqueProps) {
   const { title, deed, grand } = achievement(id);
   return (
-    <div className={`${styles.plaque} ${grand ? styles.grand : ''} ${theme(id)} ${look ? styles[look] : ''}`}>
-      <Seal id={id} />
+    <div className={`${styles.plaque} ${theme(id)} ${look ? styles[look] : ''}`}>
+      <span className={styles.roll} aria-hidden="true" />
+      <span className={styles.roll} aria-hidden="true" />
+      <span className={styles.badge}>
+        <svg className={styles.tails} viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M14 0L6 34L12 30L16 38L22 4ZM26 0L34 34L28 30L24 38L18 4Z" />
+        </svg>
+        <Seal id={id} />
+      </span>
       <div className={styles.text}>
         <p>{grand ? 'Skill mastered' : 'Achievement earned'}</p>
         <h2>{title}</h2>
@@ -47,7 +55,10 @@ export function Plaque({ id, xp, date, look }: PlaqueProps) {
         {date ? <p className={styles.date}>{date}</p> : null}
       </div>
       <p className={styles.shield}>
-        <svg viewBox="0 0 80 92" aria-hidden="true">
+        <svg className={styles.flourish} viewBox="0 0 30 10" aria-hidden="true">
+          <path d="M1 5Q8 0 15 5T29 5" />
+        </svg>
+        <svg className={styles.crest} viewBox="0 0 80 92" aria-hidden="true">
           <path d="M4 4H76V44Q74 74 40 89Q6 74 4 44Z" className={styles.field} stroke="#c9a24a" strokeWidth="4" strokeLinejoin="round" />
           <path d="M40 4H76V44Q74 74 40 89Z" fill="#000" opacity=".18" />
         </svg>

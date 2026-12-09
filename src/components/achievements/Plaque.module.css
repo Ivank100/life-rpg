@@ -1,26 +1,89 @@
 .plaque {
+  --ink: #8e2f25;
+  position: relative;
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) 72px;
-  gap: 18px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  /* The words and the seal size themselves by the scroll's own width (see the @container rule at the end) */
+  container-type: inline-size;
   align-items: center;
   width: 100%;
   max-width: 580px;
-  padding: 16px 20px 16px 16px;
-  color: #e6d5ab;
+  padding: 17px 46px 15px 40px;
+  color: #2b2118;
   text-align: left;
-  font-family: var(--font-grenze), Georgia, serif;
-  font-size: 18px;
+  font-family: var(--font-fell), Georgia, serif;
+  font-size: 16px;
   line-height: 1.25;
+  isolation: isolate;
+}
+
+/* The parchment between the rolls: grain, a few stains, and a double red rule at the top and the bottom */
+.plaque::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 6px 17px;
   background:
-    radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(0, 0, 0, 0.55)),
+    linear-gradient(var(--ink), var(--ink)) 14px 4px / calc(100% - 28px) 0.8px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 14px 7px / calc(100% - 28px) 0.8px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 14px calc(100% - 7px) / calc(100% - 28px) 0.8px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 14px calc(100% - 4px) / calc(100% - 28px) 0.8px no-repeat,
+    radial-gradient(ellipse 30% 45% at 78% 30%, rgba(150, 105, 40, 0.16), transparent),
+    radial-gradient(ellipse 25% 40% at 30% 80%, rgba(150, 105, 40, 0.12), transparent),
     var(--grain),
-    #3d2616;
-  border: 2px solid #120a05;
-  box-shadow:
-    inset 0 0 0 3px #a98442,
-    inset 0 0 0 5px #1d1109,
-    inset 0 0 0 6px #7d6030,
-    0 5px 14px rgba(20, 10, 2, 0.6);
+    linear-gradient(#efdfb6, #ead7aa 50%, #d9c08c);
+  border-block: 1px solid rgba(107, 74, 43, 0.7);
+  filter: drop-shadow(0 4px 5px rgba(40, 20, 5, 0.45));
+}
+
+/* A rolled end of the scroll, shaded like a cylinder, its spiral showing on top */
+.roll {
+  position: absolute;
+  z-index: -1;
+  inset: 2px auto 2px 6px;
+  width: 22px;
+  border: 1.4px solid #4a2c14;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #9c7c4c, #e9d6a8 30%, #f6e8c4 45%, #c7a874 75%, #7d5f36);
+  box-shadow: 0 4px 5px rgba(40, 20, 5, 0.45);
+}
+
+.roll + .roll {
+  inset: 2px 6px 2px auto;
+}
+
+.roll::before {
+  content: '';
+  position: absolute;
+  inset: -4px -1.4px auto;
+  height: 7px;
+  border: 1.2px solid #4a2c14;
+  border-radius: 50%;
+  background: radial-gradient(circle, #4a2c14 1px, transparent 1.5px, transparent 2.4px, #4a2c14 2.6px, #d8bf8c 3.2px);
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  width: 96px;
+  margin-block: -12px;
+}
+
+/* Red ribbon tails hanging under the seal */
+.tails {
+  position: absolute;
+  top: 64%;
+  left: 50%;
+  width: 42%;
+  translate: -50%;
+  fill: var(--ink);
+  stroke: #4a2c14;
+  stroke-width: 1;
+}
+
+.text {
+  min-width: 0;
 }
 
 .text p,
@@ -29,67 +92,48 @@
   margin: 0;
 }
 
+/* "Skill mastered" in red, like a rubric */
+.text p:first-child {
+  font-family: var(--font-grenze), Georgia, serif;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink);
+}
+
 .text h2 {
-  font-family: var(--font-display);
+  font-family: var(--font-gotisch), var(--font-display);
   font-weight: 600;
-  font-size: 30px;
-  line-height: 1.05;
-  color: #f0cf7d;
-  text-shadow: 0 2px 2px #000;
+  font-size: 38px;
+  line-height: 1;
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6);
   text-wrap: balance;
 }
 
 .text .date {
-  color: #bfa97a;
+  color: #6e5a3e;
+  font-style: italic;
 }
 
-/* Sealing wax with the badge pressed into it */
+/* The deed and its date share a line, wrapping only when they must */
+.text h2 ~ p {
+  display: inline;
+}
+
+.text h2 ~ .date {
+  margin-left: 0.5em;
+  white-space: nowrap;
+}
+
+/* The badge is the whole wax seal, drawn in its picture, so only a shadow is added */
 .seal {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%;
-  background: radial-gradient(circle at 36% 28%, #b5422e, #842315 48%, #521109);
-  box-shadow:
-    inset 0 0 0 7px rgba(60, 10, 4, 0.35),
-    inset 2px 3px 5px rgba(255, 180, 150, 0.35),
-    0 3px 7px #000;
 }
 
 .seal img {
   display: block;
-  width: 58%;
-  height: auto;
-  filter: drop-shadow(0 2px 1px #330a04);
-}
-
-/* A whole skill: a gold seal on red leather */
-.grand {
-  background:
-    radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(0, 0, 0, 0.55)),
-    var(--grain),
-    #5a1a10;
-}
-
-.gold {
-  background: radial-gradient(circle at 36% 28%, #f6dd95, #c9992f 50%, #7d5716);
-  box-shadow:
-    inset 0 0 0 7px rgba(90, 55, 8, 0.3),
-    inset 2px 3px 5px rgba(255, 250, 220, 0.6),
-    0 3px 7px #000;
-}
-
-.gold img {
-  filter: brightness(0.24) drop-shadow(0 1px 0 #f6dd95);
-}
-
-/* Strength: the badge is the whole wax seal, a painted figure pressed into it, so only a shadow is added */
-.seal.painted {
-  background: none;
-  box-shadow: none;
-}
-
-.seal.painted img {
   width: 100%;
   height: auto;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
@@ -99,58 +143,44 @@
   fill: #6f2216;
 }
 
-/* Navigation: midnight leather, blue wax and a blue shield */
+/* Navigation: written in blue ink, with a blue shield */
 .night {
-  color: #dfe3f5;
-  background:
-    radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(4, 7, 26, 0.6)),
-    var(--grain),
-    #27346e;
+  --ink: #2c3a80;
 }
 
 .night .field {
   fill: #141b3c;
 }
 
-.night .text .date {
-  color: #aeb8e2;
-}
-
-.seal.night {
-  background: radial-gradient(circle at 36% 28%, #5568b8, #2c3a80 48%, #141b45);
-  box-shadow:
-    inset 0 0 0 7px rgba(10, 14, 48, 0.35),
-    inset 2px 3px 5px rgba(190, 205, 255, 0.4),
-    0 3px 7px #000;
-}
-
-.seal.night img {
-  filter: drop-shadow(0 2px 1px #0a0e30);
-}
-
 .shield {
   position: relative;
+  font-family: var(--font-grenze), Georgia, serif;
+  color: var(--ink);
   text-align: center;
+  line-height: 1;
 }
 
-.shield svg {
+.flourish {
   display: block;
-  width: 100%;
-  filter: drop-shadow(0 3px 4px #000);
+  width: 34px;
+  margin: 0 auto 4px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
 }
 
-.shield span {
-  position: absolute;
-  inset: 16% 0 auto;
-  font-size: 15px;
-  line-height: 1.1;
+.crest {
+  display: none;
 }
 
 .shield b {
   display: block;
-  font-size: 24px;
+  font-size: 30px;
   font-weight: 600;
-  color: #f7dfa0;
+}
+
+.shield span {
+  font-size: 14px;
 }
 
 @media (min-width: 901px) {
@@ -158,9 +188,69 @@
   .medal {
     max-width: none;
     padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
+  }
+
+  /* No scroll: the achievement lies straight on a leather strip or on the page, with the painted shield for its XP */
+  .open::before,
+  .medal::before,
+  .open .roll,
+  .medal .roll,
+  .open .tails,
+  .medal .tails,
+  .open .flourish,
+  .medal .flourish {
+    display: none;
+  }
+
+  .open .badge,
+  .medal .badge {
+    width: auto;
+    margin: 0;
+  }
+
+  .open .crest,
+  .medal .crest {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 3px 4px #000);
+  }
+
+  .open .shield span,
+  .medal .shield span {
+    position: absolute;
+    inset: 16% 0 auto;
+    font-size: 15px;
+    line-height: 1.1;
+    color: #e6d5ab;
+  }
+
+  .open .shield b,
+  .medal .shield b {
+    font-size: 24px;
+    color: #f7dfa0;
+  }
+
+  .open {
+    color: #e6d5ab;
+    font-family: var(--font-display);
+    font-size: 18px;
+  }
+
+  .open .text h2 {
+    font-family: var(--font-display);
+    color: #f0cf7d;
+    text-shadow: 0 2px 2px #000;
+  }
+
+  .open .text p:first-child {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .open .text .date {
+    color: #bfa97a;
+    font-style: normal;
   }
 
   .open {
@@ -199,7 +289,20 @@
     font-size: 21px;
   }
 
+  .medal .text p:first-child {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .medal .text .date {
+    display: block;
+    margin: 0;
+    font-style: normal;
+  }
+
   .medal .text h2 {
+    font-family: var(--font-display);
     margin-block: 2px 6px;
     font-size: 46px;
     color: #7c2d1d;
@@ -216,23 +319,48 @@
   }
 }
 
+/* Phones and upright tablets: the scroll spans the column like the list under it */
 @media (max-width: 900px) {
   .plaque {
-    grid-template-columns: 62px minmax(0, 1fr) 54px;
-    gap: 11px;
-    padding: 14px 13px;
-    font-size: 16px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .plaque {
+    gap: 9px;
+    padding: 17px 34px 15px 30px;
+  }
+}
+
+/* A narrow scroll (phones, a laptop's or a tablet's page) gets a smaller seal and smaller words */
+@container (max-width: 440px) {
+  .text {
+    font-size: 14px;
+  }
+
+  .text p:first-child {
+    font-size: 13px;
   }
 
   .text h2 {
-    font-size: 27px;
+    font-size: 26px;
+  }
+
+  .badge {
+    width: 64px;
+    margin-block: -8px;
+  }
+
+  .shield b {
+    font-size: 21px;
   }
 
   .shield span {
     font-size: 12px;
   }
 
-  .shield b {
-    font-size: 18px;
+  .flourish {
+    width: 24px;
   }
 }
