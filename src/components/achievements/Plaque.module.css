@@ -83,6 +83,18 @@
   filter: brightness(0.24) drop-shadow(0 1px 0 #f6dd95);
 }
 
+/* Strength: the badge is the whole wax seal, a painted figure pressed into it, so only a shadow is added */
+.seal.painted {
+  background: none;
+  box-shadow: none;
+}
+
+.seal.painted img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+
 .field {
   fill: #6f2216;
 }

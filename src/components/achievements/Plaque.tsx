@@ -1,14 +1,19 @@
 import Image from 'next/image';
 import { achievement } from '@/lib/game/achievements';
+import { findPath, findSkill } from '@/lib/game/skills';
 import styles from './Plaque.module.css';
 
 /** Navigation's achievements take the blues of its night sky. */
 const theme = (id: string) => (id.startsWith('navigation') ? styles.night : '');
 
-/** The achievement's badge pressed into sealing wax, or into gold for a whole skill. */
+/** Strength's badges are painted figures doing the feat (a laurel round them for a whole group), not wax seals. */
+const painted = (id: string) => (findPath(id) ?? findSkill(id))?.stat.key === 'strength';
+
+/** The achievement's badge pressed into sealing wax, or into gold for a whole skill; Strength's are painted. */
 export function Seal({ id, className = '' }: { id: string; className?: string }) {
+  const look = painted(id) ? styles.painted : achievement(id).grand ? styles.gold : theme(id);
   return (
-    <span className={`${styles.seal} ${achievement(id).grand ? styles.gold : theme(id)} ${className}`}>
+    <span className={`${styles.seal} ${look} ${className}`}>
       <Image src={`/achievements/${id}.svg`} alt="" width={512} height={512} loading="eager" unoptimized />
     </span>
   );

@@ -138,7 +138,7 @@ function LandMap({ land, done }: { land: Land; done: readonly number[] }) {
         <g className={step(4)}>
           <path className={styles.grid} d={grid} />
           <g className={styles.later}>
-            {columns.map((c, i) => (
+            {columns.map((c) => (
               <text key={c} className={`${scenes.starName} ${styles.figure}`} x={c} y={22 * k + 6}>
                 {String.fromCharCode(65 + Math.round((c - gx) / size - 0.5))}
               </text>
