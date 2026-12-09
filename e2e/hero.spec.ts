@@ -40,6 +40,31 @@ test('ticking the furthest step fills in the ones before it; Undo and unticking 
   await expect(page.getByText('0 of 8 done')).toBeVisible();
 });
 
+test('First aid is a herbal: learning a step inks it into the register, and tapping it takes it back', async ({ page }) => {
+  await page.goto('/paths/first-aid');
+  await expect(page.getByRole('heading', { level: 1, name: 'First aid' })).toBeVisible();
+  const now = page.getByRole('region', { name: 'Learning now' });
+  const steps = page.getByRole('list', { name: 'Steps' });
+  await expect(now.getByRole('heading', { name: 'Emergency numbers' })).toBeVisible();
+
+  await now.getByRole('button', { name: 'I learned it' }).click();
+  await expect(page.getByText('1 of 7 learned')).toBeVisible();
+  await expect(now.getByRole('heading', { name: 'Recovery position' })).toBeVisible();
+  await expect(steps.getByRole('button', { name: /^Emergency numbers/ })).toHaveAttribute('aria-pressed', 'true');
+
+  await steps.getByRole('button', { name: /^Pressure bandage/ }).click();
+  await expect(page.getByText('3 of 7 learned')).toBeVisible();
+  await expect(now.getByRole('heading', { name: 'Splint and sling' })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText('3 of 7 learned')).toBeVisible();
+  await steps.getByRole('button', { name: /^Pressure bandage/ }).click();
+  await expect(page.getByText('2 of 7 learned')).toBeVisible();
+  await steps.getByRole('button', { name: /^Recovery position/ }).click();
+  await steps.getByRole('button', { name: /^Emergency numbers/ }).click();
+  await expect(page.getByText('0 of 7 learned')).toBeVisible();
+});
+
 test('a path that needs another one stays closed', async ({ page }) => {
   await page.goto('/skills/core');
   await page.getByRole('link', { name: /Opens after L-sit/ }).click();

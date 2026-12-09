@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { EmptySave } from '@/components/EmptySave';
+import { FirstAidPage } from '@/components/scenes/FirstAidPage';
 import { PathPage } from '@/components/hero/PathPage';
 import { GeographyPath } from '@/components/scenes/GeographyPath';
 import { SheetLoading } from '@/components/SheetLoading';
@@ -35,6 +36,9 @@ async function Path({ params }: { params: Params }) {
   const { path, skill, stat } = found;
   if (skill.id === 'geography') {
     return <GeographyPath key={path.id} path={path} done={data.done.get(path.id) ?? []} earned={data.earned.get(path.id)} />;
+  }
+  if (path.id === 'first-aid') {
+    return <FirstAidPage key={path.id} path={path} done={data.done.get(path.id) ?? []} earned={data.earned.get(path.id)} back={{ href: `/stats/${stat.key}`, name: stat.name }} />;
   }
   const first = findPath(path.requires)?.path;
   return (
