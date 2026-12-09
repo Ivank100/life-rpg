@@ -8,6 +8,7 @@ import { Goal } from './Goal';
 import { NavigationPage } from './NavigationPage';
 import { RUNNING, SWIMMING } from './sceneData';
 import styles from './scenes.module.css';
+import { RunningRoad } from './RunningRoad';
 import { RouteMap } from './SkillMaps';
 
 /** Skills with a scene of their own, and the order in which it offers their paths. */
@@ -42,7 +43,11 @@ export function ScenePage({ stat, view: { skill, level }, done, earned, pathsEar
     <Book shape="map">
       <div className={`${styles.chart} ${earned ? `${styles.won} ${styles.mastered}` : ''}`}>
         <div className={styles.wholeMap}>
-          <RouteMap picture={skill.id} stops={skill.id === 'running' ? RUNNING : SWIMMING} done={done.get(`${skill.id}-distance`)?.length ?? 0} />
+          {skill.id === 'running' ? (
+            <RunningRoad names={RUNNING.map((s) => s.label)} done={ticked(paths[0]).length} />
+          ) : (
+            <RouteMap picture={skill.id} stops={SWIMMING} done={ticked(paths[0]).length} />
+          )}
         </div>
         <div className={styles.strip}>
           <header>

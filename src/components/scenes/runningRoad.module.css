@@ -1,0 +1,31 @@
+/* Running's painted road: ribbons and the courier drawn over the land */
+.ribbon text {
+  font-family: var(--font-gotisch), Georgia, serif;
+  font-weight: 600;
+  font-size: 13.5px;
+  text-anchor: middle;
+}
+
+/* On phones the map is small: only the last place reached and the next are named, in bigger ribbons */
+@media (max-width: 900px) {
+  .wideOnly {
+    display: none;
+  }
+
+  .ribbon {
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: 1.7;
+  }
+
+  /* Clear of the courier, who stands bigger on the town's gate */
+  .last {
+    translate: -60px 0;
+  }
+
+  .courier {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    scale: 1.5;
+  }
+}

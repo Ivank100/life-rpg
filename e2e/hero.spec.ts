@@ -90,7 +90,10 @@ test('the Navigation and map scenes tick steps and fill in', async ({ page }, in
   await page.goto('/skills/running');
   await page.getByRole('button', { name: 'I ran 1 km' }).click();
   await expect(page.getByRole('heading', { name: 'Run 3 km' })).toBeVisible();
-  await expect(page.getByRole('img', { name: /1 of 8 places reached/ })).toBeVisible();
+  const road = page.getByRole('img', { name: /1 of 8 places reached/ });
+  await expect(road).toBeVisible();
+  // The land is painted as far as the first stop
+  await expect(road.locator('image')).toHaveAttribute('href', '/running/land-1.svg');
   await page.screenshot({ path: info.outputPath('running.png') });
   await undo();
 
@@ -401,7 +404,7 @@ test('fits a phone without sideways scrolling', async ({ page }, info) => {
   // Maps fit the screen whole, without swiping.
   for (const path of ['/skills/running', '/skills/swimming', '/paths/geography-countries', '/skills/navigation']) {
     await page.goto(path);
-    const map = page.getByRole('img', { name: /^(An old map|Old world map|Night sky)/ });
+    const map = page.getByRole('img', { name: /^(An old map|A painted road|Old world map|Night sky)/ });
     await expect(map).toBeVisible();
     expect((await map.boundingBox())!.width).toBeLessThanOrEqual(360);
   }
