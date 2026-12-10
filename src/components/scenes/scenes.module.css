@@ -381,6 +381,7 @@
 /* The plaque letters its own title */
 .night .sceneEarned h2 {
   font-family: var(--font-display);
+  color: #2b2118; /* the scroll's own ink, not the sky's gold, which can't be read on parchment */
 }
 
 .night .goal h2 {

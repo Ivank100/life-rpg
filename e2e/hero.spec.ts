@@ -332,13 +332,13 @@ test('finishing a whole skill earns a second, grand achievement that stays on it
   await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Against the Current');
   await photo('skill');
   await page.goto('/paths/body-flexibility');
-  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Supple as a Bow');
+  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Split Decision');
   await photo('path');
   await finish('navigation-stars', /^Work out your latitude/);
   await finish('navigation-sun', /^Point to all four/);
   await finish('navigation-map', /^From coordinates/);
   await page.goto('/skills/navigation');
-  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Never Lost');
+  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Not All Who Wander Are Lost');
   await photo('night');
 
   // Later tests start from an empty save.
