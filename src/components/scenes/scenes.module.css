@@ -225,6 +225,40 @@
   color: var(--rubric);
 }
 
+/* Running's heading: a red capital, and the level with its ink bar */
+.rubric .initial {
+  display: inline-block;
+  margin-right: 3px;
+  padding: 0 7px;
+  color: #f1e2bd;
+  background: var(--rubric);
+  box-shadow:
+    inset 0 0 0 2px #d9b45a,
+    0 0 0 1.5px var(--ink);
+  font-size: 0.92em;
+  line-height: 1.12;
+}
+
+.level {
+  width: 210px;
+}
+
+.strip header .level p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.strip header .level .levelName {
+  margin-bottom: 4px;
+  color: var(--rubric);
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.strip header .level p:last-child {
+  margin-top: 4px;
+}
+
 /* Navigation: the night sky fills the book */
 .night {
   grid-column: 1 / -1;
@@ -405,6 +439,25 @@
     gap: 0 18px;
   }
 
+  /* "Level 11" and the XP to go on one line, the bar under them, so the strip stays slim */
+  .strip header .level {
+    align-self: center;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 12px;
+  }
+
+  .strip header .level > span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .strip header .level p:last-child {
+    margin: 0;
+  }
+
   .strip header > a {
     width: 100%;
     padding-block: 0;
@@ -482,6 +535,18 @@
       #5a1a10;
   }
 
+  .won .strip .level > span {
+    border-color: #f0cf7d;
+  }
+
+  .won .strip .level > span > span {
+    background: #c9962f;
+  }
+
+  .won .strip header .level .levelName {
+    color: #f0cf7d;
+  }
+
   .won .strip h1,
   .won .strip nav,
   .won .strip header > a,
@@ -494,6 +559,25 @@
 @media (max-width: 900px) {
   .chart {
     gap: 10px;
+  }
+
+  /* Running fills the screen: the title at the top, the next feat tight under the map, and the map (its land runs on
+     above and below) grows into whatever room is left */
+  .fills {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 38px - env(safe-area-inset-bottom, 0px)); /* less the book's padding */
+  }
+
+  .fills > .wholeMap {
+    flex: 1 1 0;
+    min-height: 50vw; /* never less than the road itself */
+    max-height: 136vw; /* nor more than the land drawn */
+    margin-top: 12px;
+  }
+
+  .fills > .strip > :last-child {
+    margin-top: 8px;
   }
 
   .atlasLink .mapSeal {
@@ -778,3 +862,35 @@
   }
 }
 
+
+/* Upright tablets: plenty of room, so the heading and the next feat are drawn bigger */
+@media (min-width: 601px) and (max-width: 900px) {
+  .strip h1 {
+    font-size: 64px;
+  }
+
+  .strip header > a {
+    font-size: 24px;
+  }
+
+  .strip header p,
+  .strip .pathLink {
+    font-size: 21px;
+  }
+
+  .level {
+    width: 300px;
+  }
+
+  .strip header .level p {
+    font-size: 19px;
+  }
+
+  .strip header .level .levelName {
+    font-size: 22px;
+  }
+
+  .strip .goal h2 {
+    font-size: 40px;
+  }
+}

@@ -408,6 +408,14 @@ test('fits a phone without sideways scrolling', async ({ page }, info) => {
     await expect(map).toBeVisible();
     expect((await map.boundingBox())!.width).toBeLessThanOrEqual(360);
   }
+  // On a tall phone Running's land grows to fill the screen: one screen exactly, and more land than the road alone.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/skills/running');
+  const road = page.getByRole('img', { name: /^A painted road/ });
+  await expect(road).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(844);
+  const box = (await road.boundingBox())!;
+  expect(box.height).toBeGreaterThan(box.width * 0.6);
   // Navigation and its close-ups are exactly one screen: phones with or without the browser's bars, half a laptop screen, and an upright window.
   for (const [width, height] of [[390, 844], [390, 664], [360, 600], [611, 560], [950, 1000]]) {
     await page.setViewportSize({ width, height });
