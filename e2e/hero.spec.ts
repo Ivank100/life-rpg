@@ -100,8 +100,12 @@ test('the Navigation and map scenes tick steps and fill in', async ({ page }, in
   await page.goto('/skills/swimming');
   await page.getByRole('button', { name: 'I swam 25 m' }).click();
   await expect(page.getByRole('heading', { name: 'Swim 100 m' })).toBeVisible();
+  // Levitan's river: colour as far as the buoys swum, sepia beyond
+  const river = page.getByRole('img', { name: /Evening Bells.*1 of 6 buoys reached/ });
+  await expect(river).toBeVisible();
+  await expect(river.locator('image[href="/swimming/evening-bells-sepia.jpg"]')).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath('swimming.png') });
   await undo();
-
 });
 
 test('Navigation zooms into the stars, which light up with every step', async ({ page }, info) => {
@@ -404,7 +408,7 @@ test('fits a phone without sideways scrolling', async ({ page }, info) => {
   // Maps fit the screen whole, without swiping.
   for (const path of ['/skills/running', '/skills/swimming', '/paths/geography-countries', '/skills/navigation']) {
     await page.goto(path);
-    const map = page.getByRole('img', { name: /^(An old map|A painted road|Old world map|Night sky)/ });
+    const map = page.getByRole('img', { name: /^(An old map|A painted road|Levitan|Old world map|Night sky)/ });
     await expect(map).toBeVisible();
     expect((await map.boundingBox())!.width).toBeLessThanOrEqual(360);
   }

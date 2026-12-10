@@ -4,8 +4,15 @@
 }
 
 .canvas svg,
-.wholeMap svg,
 .atlasLink svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Weak on purpose, so Running's and Swimming's own rules (which hide the wide or the tall picture) always win,
+   whichever stylesheet loads last; at equal strength both pictures showed after moving between pages. */
+:where(.wholeMap) svg {
   display: block;
   width: 100%;
   height: auto;

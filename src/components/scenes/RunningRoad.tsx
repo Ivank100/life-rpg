@@ -7,7 +7,7 @@ const INK = "#3a2a18";
 const RED = "#8e2f25";
 
 /** A name on a small ribbon with folded ends. */
-function Ribbon({
+export function Ribbon({
   at: [x, y],
   text,
   reached,

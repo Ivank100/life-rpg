@@ -6,10 +6,10 @@ import { Back, Book, InkBar, levelFraction } from '../book/Book';
 import type { SkillPageProps } from '../hero/HeroPages';
 import { Goal } from './Goal';
 import { NavigationPage } from './NavigationPage';
-import { RUNNING, SWIMMING } from './sceneData';
+import { RUNNING } from './sceneData';
 import styles from './scenes.module.css';
 import { RunningRoad } from './RunningRoad';
-import { RouteMap } from './SkillMaps';
+import { SwimmingRiver } from './SwimmingRiver';
 
 /** Skills with a scene of their own, and the order in which it offers their paths. */
 const SCENES: Record<string, readonly string[]> = {
@@ -31,8 +31,8 @@ export function ScenePage({ stat, view: { skill, level }, done, earned, pathsEar
   const goal = path ? <Goal path={path} step={step} /> : earned ? <EarnedPlaque earned={earned} look={skill.id === 'navigation' ? undefined : 'open'} className={styles.sceneEarned} /> : null;
   const toGo = `${(level.xpForNext - level.xpIntoLevel).toLocaleString('en-US')} XP to level ${level.level + 1}`;
   const head =
-    skill.id === 'running' ? (
-      // Running's: a red capital like a manuscript's, and the level with its ink bar (the owner's mix, 10 Dec)
+    skill.id === 'running' || skill.id === 'swimming' ? (
+      // Running's and Swimming's: a red capital like a manuscript's, and the level with its ink bar (the owner's mix, 10 Dec)
       <>
         <Back href={`/stats/${stat.key}`}>{stat.name}</Back>
         <h1 aria-label={skill.name} className={styles.rubric}>
@@ -57,12 +57,12 @@ export function ScenePage({ stat, view: { skill, level }, done, earned, pathsEar
 
   return (
     <Book shape="map">
-      <div className={`${styles.chart} ${skill.id === 'running' ? styles.fills : ''} ${earned ? `${styles.won} ${styles.mastered}` : ''}`}>
+      <div className={`${styles.chart} ${styles.fills} ${earned ? `${styles.won} ${styles.mastered}` : ''}`}>
         <div className={styles.wholeMap}>
           {skill.id === 'running' ? (
             <RunningRoad names={RUNNING.map((s) => s.label)} done={ticked(paths[0]).length} />
           ) : (
-            <RouteMap picture={skill.id} stops={SWIMMING} done={ticked(paths[0]).length} />
+            <SwimmingRiver names={paths[0].steps.map((s) => s.goal.split(',')[0])} done={ticked(paths[0]).length} />
           )}
         </div>
         <div className={styles.strip}>
