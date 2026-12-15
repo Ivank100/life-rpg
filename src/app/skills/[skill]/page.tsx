@@ -5,6 +5,7 @@ import { EmptySave } from '@/components/EmptySave';
 import { SkillPage } from '@/components/hero/HeroPages';
 import { GeographyMenu } from '@/components/scenes/Geography';
 import { hasScene, ScenePage } from '@/components/scenes/ScenePage';
+import { ThaiMenu } from '@/components/thai/ThaiMenu';
 import { SheetLoading } from '@/components/SheetLoading';
 import { findSkill, SKILL_PATHS } from '@/lib/game/skills';
 import { getHero } from '@/server/hero';
@@ -37,5 +38,6 @@ async function Skill({ params }: { params: Params }) {
   const view = data.hero.stats.flatMap((s) => s.skills).find((s) => s.skill.id === found.skill.id)!;
   const props = { stat: found.stat, view, done: data.done, earned: data.earned.get(found.skill.id) };
   if (found.skill.id === 'geography') return <GeographyMenu {...props} />;
+  if (found.skill.id === 'thai') return <ThaiMenu {...props} />;
   return hasScene(found.skill.id) ? <ScenePage {...props} pathsEarned={data.earned} /> : <SkillPage {...props} />;
 }

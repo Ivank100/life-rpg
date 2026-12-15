@@ -385,7 +385,7 @@ test('every page fits a laptop window without scrolling', async ({ page }, info)
     [1920, 950],
   ]) {
     await page.setViewportSize({ width, height });
-    for (const path of ['/', '/stats/strength', '/stats/intellect', '/skills/pull', '/skills/running', '/skills/navigation', '/skills/geography', '/paths/geography-countries', '/paths/body-weighted-dips', '/paths/first-aid', '/chess', '/chess/online', '/chess/board']) {
+    for (const path of ['/', '/stats/strength', '/stats/intellect', '/skills/pull', '/skills/running', '/skills/navigation', '/skills/geography', '/skills/thai', '/paths/mind-thai-survival', '/paths/mind-thai-script', '/paths/geography-countries', '/paths/body-weighted-dips', '/paths/first-aid', '/chess', '/chess/online', '/chess/board']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
@@ -400,7 +400,7 @@ test('every page fits a laptop window without scrolling', async ({ page }, info)
 
 test('fits a phone without sideways scrolling', async ({ page }, info) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  for (const path of ['/', '/stats/strength', '/skills/legs', '/skills/navigation', '/skills/running', '/skills/swimming', '/skills/geography','/paths/body-weighted-dips', '/paths/navigation-sun']) {
+  for (const path of ['/', '/stats/strength', '/skills/legs', '/skills/navigation', '/skills/running', '/skills/swimming', '/skills/geography', '/skills/thai', '/paths/mind-thai-survival', '/paths/mind-thai-script', '/paths/body-weighted-dips', '/paths/navigation-sun']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

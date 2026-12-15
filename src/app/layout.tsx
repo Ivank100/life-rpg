@@ -12,8 +12,8 @@ const gotisch = Grenze_Gotisch({ subsets: ['latin'], variable: '--font-gotisch',
 const fell = IM_Fell_English({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-fell', display: 'swap' });
 const display = Grenze({ subsets: ['latin'], variable: '--font-grenze', display: 'swap' });
 const text = Alegreya({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-alegreya', display: 'swap', preload: false });
-// Almendra letters Navigation's night sky.
-const almendra = Almendra({ subsets: ['latin'], weight: '700', variable: '--font-almendra', display: 'swap', preload: false });
+// Almendra letters Navigation's night sky and the Thai pages.
+const almendra = Almendra({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-almendra', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   title: 'Life RPG',

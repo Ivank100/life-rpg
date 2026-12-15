@@ -1,0 +1,150 @@
+/* Antonello's Saint Jerome: colour as far as you've got, sepia beyond. One cut per kind of window. */
+.scene {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.scene > svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+}
+
+.half,
+.tall {
+  display: none;
+}
+
+/* The edge of the colour, and the end of the red route */
+.edge,
+.route {
+  transition: transform 1.8s cubic-bezier(0.45, 0.05, 0.4, 1);
+}
+
+.hit {
+  cursor: pointer;
+}
+
+.now {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.fresh {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: press 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes breathe {
+  50% {
+    stroke-opacity: 0.35;
+  }
+}
+
+@keyframes press {
+  0% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+
+  60% {
+    opacity: 1;
+  }
+}
+
+.credit {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  margin: 0;
+  color: #f3e6c4;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+.tip {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 50%;
+  translate: -50%;
+  width: max-content;
+  max-width: min(92%, 520px);
+  padding: 9px 18px;
+  border: 1px solid var(--ink);
+  outline: 1px solid #b08d48;
+  outline-offset: -4px;
+  background: #f3e6c4;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+}
+
+.tip > * {
+  display: block;
+}
+
+.tip strong {
+  font: 600 22px/1.2 var(--font-display);
+  color: var(--rubric);
+}
+
+.tip [lang] {
+  font: 600 22px/1.5 var(--font-thai), serif;
+}
+
+@media (max-width: 900px) {
+  .wide {
+    display: none;
+  }
+
+  .half {
+    display: block;
+  }
+
+  .credit {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .half {
+    display: none;
+  }
+
+  .tall {
+    display: block;
+  }
+
+  /* Fills a long phone; on a short one it's shown whole, so the top name isn't cut off */
+  @container (min-aspect-ratio: 600 / 690) {
+    .scene > .tall {
+      width: calc(100cqh * 600 / 761);
+    }
+  }
+
+  .credit {
+    right: auto;
+    left: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge,
+  .route {
+    transition: none;
+  }
+
+  .now,
+  .fresh {
+    animation: none;
+  }
+}

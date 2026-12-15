@@ -9,7 +9,7 @@ import styles from './Book.module.css';
  * bar: you go deeper by tapping and come back with the link at the top.
  * On phones it's a single page, and each page's parts become items of one column.
  */
-export function Book({ shape, children }: { /** For a picture that fills the book: the book takes the picture's shape. */ shape?: 'night' | 'map'; children: ReactNode }) {
+export function Book({ shape, children }: { /** For a picture that fills the book: the book takes the picture's shape. */ shape?: 'night' | 'map' | 'wide'; children: ReactNode }) {
   return (
     <main className={`${styles.book} ${shape ? styles[shape] : ''}`}>
       {/* Makes the bars look drawn by hand */}

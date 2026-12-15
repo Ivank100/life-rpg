@@ -1,0 +1,467 @@
+/* Survival Thai's picture dictionary, also used small on the Thai menu */
+.hall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #26303a;
+}
+
+.hall > span {
+  position: absolute;
+  inset: 0;
+  background: url('/thai/hall-wide-cold.webp') center / cover no-repeat;
+}
+
+.hall > span + span {
+  background-image: url('/thai/hall-wide-warm.webp');
+  transition: opacity 2s;
+}
+
+.plate {
+  position: relative;
+  display: block;
+  aspect-ratio: 372 / 255;
+  border: 1px solid #2b1a0e;
+  overflow: hidden;
+}
+
+.plate img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.plate .wash {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 2s cubic-bezier(0.45, 0.05, 0.4, 1);
+}
+
+.painted .wash {
+  clip-path: inset(0);
+}
+
+/* The grid measures itself by the picture's width (cqw), so it keeps its shape at any size */
+.scene {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+}
+
+.words {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 18.1cqw);
+  justify-content: space-evenly;
+  align-content: space-evenly;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0.67cqw;
+  border: 1px solid #3a2a18;
+  background: #e2d3ac;
+  color: #2b2118;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 1px 2px 5px rgba(5, 8, 14, 0.7);
+  transition: background 0.6s, transform 0.2s;
+}
+
+.word:hover {
+  transform: translateY(-2px);
+}
+
+.word:focus-visible {
+  outline: 3px solid #fff3d0;
+  outline-offset: 2px;
+}
+
+.name {
+  display: block;
+  margin-top: 0.55cqw;
+  font: 700 1.73cqw/1.2 var(--font-almendra), Georgia, serif;
+  white-space: nowrap;
+  transition: color 0.6s;
+}
+
+.say {
+  display: block;
+  font-size: 1.4cqw;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.thai {
+  font-family: var(--font-thai), serif;
+  font-weight: 600;
+}
+
+.say em {
+  margin-left: 0.5cqw;
+  font-size: 1.3cqw;
+  color: #4b3a28;
+}
+
+.done {
+  background: #efe0b8;
+}
+
+.next {
+  background: #fff6dc;
+}
+
+.done .name,
+.next .name {
+  color: #7c2d1d;
+}
+
+.next::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 2px dashed #fff3d0;
+  pointer-events: none;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.tick {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  width: 28px;
+  height: 28px;
+  animation: press 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes press {
+  0% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+
+  60% {
+    opacity: 1;
+  }
+}
+
+/* One picture, opened */
+.big {
+  position: fixed;
+  z-index: 30; /* under the XP notice */
+  inset: 0;
+  display: grid;
+  padding: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: rgba(12, 9, 6, 0.88);
+}
+
+:global(html):has(.big) {
+  overflow: hidden;
+}
+
+.sheet {
+  position: relative;
+  margin: auto;
+  width: min(100%, 1120px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 4px 32px;
+  padding: 28px 30px 24px;
+  color: #2b2118;
+  background: radial-gradient(ellipse at 50% 40%, #f8eed2 0%, #efe0b8 70%, #dcc896 100%);
+  border: 1px solid #2b2118;
+  outline: 1px solid #b08d48;
+  outline-offset: -6px;
+  box-shadow: 0 10px 40px #000;
+}
+
+.credit {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.2;
+  color: #5f4b36;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+.text p,
+.text h2 {
+  margin: 0;
+}
+
+.text .where,
+.text .worth {
+  font-family: var(--font-grenze), Georgia, serif;
+  font-size: 18px;
+}
+
+.text .where {
+  padding-right: 50px;
+  color: #5f4b36;
+}
+
+.text h2 {
+  margin-top: 4px;
+  font: 700 38px/1.1 var(--font-almendra), Georgia, serif;
+  color: #7c2d1d;
+}
+
+.text .about {
+  margin-bottom: 14px;
+}
+
+.text .phrase {
+  border-top: 1px solid #a58c5c;
+  padding-top: 8px;
+  font-size: 46px;
+  line-height: 1.45;
+}
+
+.text .sound {
+  font-size: 27px;
+  font-style: italic;
+}
+
+.text .means {
+  margin-bottom: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #a58c5c;
+  color: #4b3a28;
+}
+
+.text .worth {
+  margin-bottom: 12px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.turn,
+.shut {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  min-height: 56px;
+  padding: 0;
+  border: 1px solid #2b2118;
+  background: #e2d3ac;
+  color: #2b2118;
+  font: 700 28px/1 var(--font-almendra), Georgia, serif;
+  cursor: pointer;
+}
+
+.turn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.shut {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 14px;
+}
+
+.row .claim {
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .sheet {
+    gap: 4px 18px;
+    padding: 20px 18px 16px;
+  }
+
+  .credit {
+    font-size: 13px;
+  }
+
+  .text {
+    font-size: 16px;
+  }
+
+  .text .where,
+  .text .worth {
+    font-size: 15px;
+  }
+
+  .text h2 {
+    margin-top: 16px;
+    font-size: 25px;
+  }
+
+  .text .phrase {
+    font-size: 29px;
+  }
+
+  .text .sound {
+    font-size: 19px;
+  }
+
+  .turn,
+  .shut {
+    width: 44px;
+    min-height: 44px;
+    font-size: 22px;
+  }
+
+  /* Half a laptop screen: still five across, names on two lines */
+  .words {
+    grid-template-columns: repeat(5, 18.4cqw);
+  }
+
+  .word {
+    padding: 4px;
+  }
+
+  .name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.2em;
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.1;
+    white-space: normal;
+  }
+
+  .say {
+    font-size: 12.5px;
+  }
+
+  .say em {
+    display: none;
+  }
+
+  .next::after {
+    inset: -4px;
+  }
+
+  .tick {
+    top: -8px;
+    right: -8px;
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Phones: two across, scrolling, over the tall hall */
+@media (max-width: 600px) and (orientation: portrait) {
+  .scene .hall > span {
+    background-image: url('/thai/hall-tall-cold.webp');
+  }
+
+  .scene .hall > span + span {
+    background-image: url('/thai/hall-tall-warm.webp');
+  }
+
+  .scene {
+    position: relative;
+  }
+
+  .words {
+    position: relative;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 18px 16px 20px;
+  }
+
+  .word {
+    padding: 6px;
+  }
+
+  .name {
+    display: block;
+    min-height: 0;
+    margin-top: 6px;
+    font-size: 17px;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+  }
+
+  .say {
+    font-size: 15px;
+  }
+
+  .say em {
+    display: block;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .tick {
+    top: -11px;
+    right: -11px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 420px;
+    padding: 14px 14px 16px;
+  }
+
+  .shut {
+    top: 8px;
+    right: 8px;
+  }
+
+  .credit {
+    margin: 4px 0 8px;
+  }
+
+  .text .where {
+    padding: 0;
+  }
+
+  .text h2 {
+    margin-top: 2px;
+  }
+
+  .text .about,
+  .text .means {
+    margin-bottom: 8px;
+  }
+
+  .text .means {
+    padding-bottom: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hall > span + span,
+  .plate .wash,
+  .word {
+    transition: none;
+  }
+
+  .next::after,
+  .tick {
+    animation: none;
+  }
+}

@@ -64,6 +64,7 @@ const DEEDS: Readonly<Record<string, string>> = {
   'running-speed': 'Run 5 km in under 20 minutes',
   'swimming-distance': 'Swim 3.8 km without stopping',
   'swimming-strokes': 'Swim a 100 m medley',
+  'mind-thai-survival': 'Buy something at a market and haggle',
   'geography-countries': 'Name all 195 countries in one sitting',
   'geography-capitals': 'Name all 195 capitals in one sitting',
   'navigation-sun': 'Find all four directions with no tools',
