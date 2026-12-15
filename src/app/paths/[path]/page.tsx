@@ -6,8 +6,6 @@ import { FirstAidPage } from '@/components/scenes/FirstAidPage';
 import { PathPage } from '@/components/hero/PathPage';
 import { GeographyPath } from '@/components/scenes/GeographyPath';
 import { SheetLoading } from '@/components/SheetLoading';
-import { SURVIVAL } from '@/components/thai/lessons';
-import { ScriptPage } from '@/components/thai/ScriptPage';
 import { WordsPage } from '@/components/thai/WordsPage';
 import { findPath, isFinished, SKILL_PATHS } from '@/lib/game/skills';
 import { getHero } from '@/server/hero';
@@ -48,9 +46,8 @@ async function Path({ params }: { params: Params }) {
   if (skill.id === 'thai') {
     const { level } = data.hero.stats.flatMap((s) => s.skills).find((s) => s.skill.id === skill.id)!;
     const other = skill.paths.find((p) => p.id !== path.id)!;
-    const Lesson = path.id === SURVIVAL ? WordsPage : ScriptPage;
     return (
-      <Lesson
+      <WordsPage
         key={path.id}
         path={path}
         done={data.done.get(path.id) ?? []}

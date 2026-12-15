@@ -202,24 +202,59 @@
   stroke-linejoin: round;
 }
 
+.shortLevel {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .calm {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .calm .level {
+    display: none;
+  }
+
+  .calm .shortLevel {
+    display: inline;
+  }
+
+  .calm .goal {
+    justify-self: center;
+  }
+
+  .calm .goal {
+    text-align: center;
+  }
+
+  .calm .won .goal {
+    text-align: left;
+  }
+
+  .calm .won .goal h2 {
+    font-size: 42px;
+    white-space: nowrap;
+  }
+
+  .calm .goal p:first-of-type {
+    font-size: 20px;
+  }
+
+  .calm .won .goal {
+    grid-template-columns: 108px auto;
+    column-gap: 18px;
+  }
+}
+
 /* Narrow windows, like half a laptop screen: one window exactly, the picture taking what the strip leaves */
 @media (max-width: 900px) {
   .lesson {
     min-height: 100svh;
   }
 
-  .fits {
-    height: 100svh;
-    min-height: 480px;
-  }
-
   .stage {
     aspect-ratio: auto;
     min-height: 326px;
-  }
-
-  .fits .stage {
-    min-height: 0;
   }
 
   .strip {
@@ -326,11 +361,6 @@
     overflow: visible;
   }
 
-  .fits .stage {
-    flex: 1 1 0;
-    overflow: hidden;
-  }
-
   .act {
     position: sticky;
     z-index: 3;
@@ -403,179 +433,7 @@
   }
 }
 
-/* The Thai menu: two pictures side by side */
-.menu {
-  grid-column: 1 / -1;
-  min-width: 0;
-  align-self: center;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 30px 84px;
-  padding: 30px 44px;
-  font-family: var(--font-almendra), Georgia, serif;
-}
-
-.menu > header {
-  grid-column: 1 / -1;
-}
-
-.menu h1 {
-  margin: 8px 0;
-  font: 600 76px/1.1 var(--font-display);
-}
-
-.menu > header > p {
-  margin: 0;
-  font-size: 19px;
-}
-
-.menuWon {
-  max-width: 580px;
-  margin-top: 14px;
-}
-
-.card {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  align-content: start;
-  gap: 10px 14px;
-  color: inherit;
-  font-size: 18px;
-  text-decoration: none;
-}
-
-.view {
-  position: relative;
-  grid-column: 1 / -1;
-  display: block;
-  aspect-ratio: 1040 / 388;
-  box-shadow:
-    0 6px 18px rgba(0, 0, 0, 0.45),
-    0 0 0 3px #2a1d10;
-  transition: transform 0.25s;
-}
-
-.card:hover .view {
-  transform: translateY(-3px);
-}
-
-.card h2 {
-  margin: 0;
-  font: 600 38px/1 var(--font-display);
-}
-
-.card:hover h2 {
-  color: var(--rubric);
-}
-
-.card strong {
-  color: var(--rubric);
-}
-
-.tiles {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 16.5%);
-  justify-content: space-evenly;
-  align-content: space-evenly;
-}
-
-.tiles > span {
-  padding: 3px;
-  background: #e8dab2;
-  box-shadow: 1px 2px 4px rgba(5, 8, 14, 0.7);
-}
-
-.miniJerome {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.cardSeal {
-  position: absolute;
-  top: -20px;
-  right: -16px;
-  width: 104px;
-  rotate: 7deg;
-}
-
-.lock {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 54px;
-  fill: #e6d5ab;
-  filter: drop-shadow(0 2px 3px #000);
-}
-
-.shutCard .view > svg:first-child {
-  filter: brightness(0.5) saturate(0.5);
-}
-
-.shutCard h2 {
-  color: #6b573d;
-}
-
-.shutCard > span:last-child {
-  grid-column: 1 / -1;
-  margin-top: -6px;
-}
-
-@media (max-width: 900px) {
-  .menu {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    align-self: start;
-    padding: 0;
-  }
-
-  .menu h1 {
-    margin: 2px 0 4px;
-    font-size: 52px;
-  }
-
-  .menu > header > p {
-    font-size: 16px;
-  }
-
-  .card {
-    gap: 8px 14px;
-    font-size: 15px;
-  }
-
-  .card h2 {
-    font-size: 28px;
-  }
-
-  .cardSeal {
-    top: -14px;
-    right: -8px;
-    width: 78px;
-  }
-}
-
-/* Phones: the two pictures share the screen's height */
-@media (max-width: 600px) and (orientation: portrait) {
-  .menu {
-    min-height: calc(100svh - 38px);
-    grid-template-rows: auto;
-    align-content: space-between;
-    padding-bottom: 12px;
-  }
-
-  .view {
-    aspect-ratio: 1040 / 560;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .view,
   .level > span > span {
     transition: none;
   }

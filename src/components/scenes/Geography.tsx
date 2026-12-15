@@ -1,8 +1,5 @@
 import Link from 'next/link';
-import { achievement } from '@/lib/game/achievements';
-import { isFinished, type SkillPath } from '@/lib/game/skills';
-import { EarnedPlaque } from '../achievements/EarnedPlaque';
-import { Seal } from '../achievements/Plaque';
+import type { SkillPath } from '@/lib/game/skills';
 import { Back, Book } from '../book/Book';
 import type { SkillPageProps } from '../hero/HeroPages';
 import styles from './scenes.module.css';
@@ -29,7 +26,7 @@ export function GeographyMap({ path, done }: { path: SkillPath; done: readonly n
 }
 
 /** The way into Geography: three maps, one per branch. */
-export function GeographyMenu({ stat, view: { skill, level }, done, earned }: SkillPageProps) {
+export function GeographyMenu({ stat, view: { skill, level }, done }: SkillPageProps) {
   return (
     <Book>
       <div className={styles.atlas}>
@@ -39,16 +36,16 @@ export function GeographyMenu({ stat, view: { skill, level }, done, earned }: Sk
           <p>
             Level {level.level}, {(level.xpForNext - level.xpIntoLevel).toLocaleString('en-US')} XP to level {level.level + 1}
           </p>
-          {earned ? <EarnedPlaque earned={earned} className={styles.atlasEarned} /> : null}
         </header>
         {skill.paths.map((path) => {
           const ticked = done.get(path.id) ?? [];
           return (
             <Link key={path.id} href={`/paths/${path.id}`} className={styles.atlasLink} aria-label={`${path.name}, ${ticked.length} of ${path.steps.length}`}>
               <GeographyMap path={path} done={ticked} />
-              {isFinished(path, ticked) ? <Seal id={path.id} className={styles.mapSeal} /> : null}
               <span className={styles.atlasName}>{path.name}</span>
-              <span>{isFinished(path, ticked) ? achievement(path.id).title : `${ticked.length} of ${path.steps.length}`}</span>
+              <span>
+                {ticked.length} of {path.steps.length}
+              </span>
             </Link>
           );
         })}

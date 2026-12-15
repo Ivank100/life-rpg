@@ -5,22 +5,23 @@ import type { SkillPath } from '@/lib/game/skills';
 import { useSteps } from '../hero/useSteps';
 import { trirong } from './font';
 import { LessonPage, type LessonProps } from './LessonPage';
-import { WORDS } from './lessons';
+import { lessonFor } from './lessons';
 import { Snow } from './Snow';
 import lesson from './thai.module.css';
 import styles from './words.module.css';
-import { Hall, Woodcut } from './Woodcut';
+import { Backdrop, Woodcut } from './Woodcut';
 
 /**
- * Survival Thai as a picture dictionary: ten woodcuts from Orbis Pictus (1658), the first picture book for
- * learning languages, each coloured in once its step is done. Tapping one opens it with its phrase.
+ * A Thai path as a picture dictionary: woodcuts from Orbis Pictus (1658), the first picture book for learning
+ * languages, each coloured in once its step is done. Tapping one opens it with its phrase.
  */
 export function WordsPage(props: LessonProps) {
-  const { path, done } = props;
+  const { path, done, locked, other } = props;
+  const { words, art, backdrop } = lessonFor(path.id);
   const { pending, tick, untick } = useSteps(path.id);
   const [open, setOpen] = useState<number | null>(null);
   const list = useRef<HTMLOListElement>(null);
-  const next = WORDS[done.length] ?? null;
+  const next = words[done.length] ?? null;
 
   function tickNext() {
     // On a phone the picture may be off screen: bring it into view, so you see it being coloured in.
@@ -46,18 +47,18 @@ export function WordsPage(props: LessonProps) {
       pending={pending}
       onTick={tickNext}
       onUndo={() => untick([done.length])}
-      over={open === null ? null : <OpenWord path={path} step={open} done={done.length} pending={pending} onTurn={setOpen} onTick={() => tick(open)} onClose={close} />}
+      over={open === null ? null : <OpenWord path={path} step={open} done={done.length} lockedBy={locked ? other.name : null} pending={pending} onTurn={setOpen} onTick={() => tick(open)} onClose={close} />}
     >
       <div className={styles.scene}>
-        <Hall warmth={done.length / WORDS.length} />
-        <Snow />
-        <ol ref={list} className={styles.words} aria-label="Steps">
-          {WORDS.map((w, i) => {
-            const state = i < done.length ? 'done' : i === done.length ? 'next' : 'later';
+        <Backdrop of={backdrop} warmth={done.length / words.length} />
+        {backdrop === 'hall' ? <Snow /> : null}
+        <ol ref={list} className={`${styles.words} ${words.length % 2 ? styles.odd : ''}`} aria-label="Steps">
+          {words.map((w, i) => {
+            const state = i < done.length ? 'done' : i === done.length && !locked ? 'next' : 'later';
             return (
               <li key={w.name}>
                 <button type="button" className={`${styles.word} ${styles[state] ?? ''}`} aria-label={`${w.name}, ${{ done: 'done', next: 'next', later: 'not done yet' }[state]}`} onClick={() => setOpen(i + 1)}>
-                  <Woodcut step={i + 1} painted={state === 'done'} />
+                  <Woodcut art={art} step={i + 1} painted={state === 'done'} />
                   <span className={styles.name}>{w.name}</span>
                   <span className={styles.say}>
                     <span className={styles.thai} lang="th">
@@ -81,6 +82,8 @@ interface OpenWordProps {
   step: number;
   /** How many steps are done. */
   done: number;
+  /** The path to finish first, if it isn't yet. */
+  lockedBy: string | null;
   pending: boolean;
   onTurn: (step: number) => void;
   onTick: () => void;
@@ -88,9 +91,10 @@ interface OpenWordProps {
 }
 
 /** One picture up close, with its phrase. Arrow keys turn to the others, Escape closes. */
-function OpenWord({ path, step, done, pending, onTurn, onTick, onClose }: OpenWordProps) {
+function OpenWord({ path, step, done, lockedBy, pending, onTurn, onTick, onClose }: OpenWordProps) {
   const shut = useRef<HTMLButtonElement>(null);
-  const word = WORDS[step - 1];
+  const { words, art } = lessonFor(path.id);
+  const word = words[step - 1];
   const { difficulty, xp } = path.steps[step - 1];
   const finished = step <= done;
 
@@ -99,7 +103,7 @@ function OpenWord({ path, step, done, pending, onTurn, onTick, onClose }: OpenWo
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowLeft' && step > 1) onTurn(step - 1);
-      if (e.key === 'ArrowRight' && step < WORDS.length) onTurn(step + 1);
+      if (e.key === 'ArrowRight' && step < words.length) onTurn(step + 1);
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
@@ -107,7 +111,9 @@ function OpenWord({ path, step, done, pending, onTurn, onTick, onClose }: OpenWo
 
   let note = '';
   if (finished) note = ', done';
-  else if (step > done + 1) note = `, after “${WORDS[step - 2].name}”`;
+  else if (step > done + 1) note = `, after “${words[step - 2].name}”`;
+  else if (lockedBy) note = `, after ${lockedBy}`;
+  const ready = step === done + 1 && !lockedBy;
 
   return (
     <div className={`${styles.big} ${trirong.variable}`} role="dialog" aria-modal="true" aria-label={word.name} onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -117,12 +123,12 @@ function OpenWord({ path, step, done, pending, onTurn, onTick, onClose }: OpenWo
         </button>
         <div>
           {/* A fresh picture per step, so turning the page doesn't sweep the colours in again */}
-          <Woodcut key={step} step={step} painted={finished} />
+          <Woodcut key={step} art={art} step={step} painted={finished} />
           <p className={styles.credit}>From Orbis Pictus, the picture book for learning languages by Comenius, 1658</p>
         </div>
         <div className={styles.text}>
           <p className={styles.where}>
-            Picture {step} of {WORDS.length}
+            Picture {step} of {words.length}
           </p>
           <h2>{word.name}</h2>
           <p className={styles.about}>{word.about}</p>
@@ -138,10 +144,10 @@ function OpenWord({ path, step, done, pending, onTurn, onTick, onClose }: OpenWo
             <button type="button" className={styles.turn} aria-label="Previous picture" disabled={step === 1} onClick={() => onTurn(step - 1)}>
               ‹
             </button>
-            <button type="button" className={`${lesson.claim} ${styles.claim}`} disabled={pending || step !== done + 1} onClick={onTick}>
-              {finished ? 'Done' : step === done + 1 ? 'I did it' : 'Not yet'}
+            <button type="button" className={`${lesson.claim} ${styles.claim}`} disabled={pending || !ready} onClick={onTick}>
+              {finished ? 'Done' : ready ? 'I did it' : 'Not yet'}
             </button>
-            <button type="button" className={styles.turn} aria-label="Next picture" disabled={step === WORDS.length} onClick={() => onTurn(step + 1)}>
+            <button type="button" className={styles.turn} aria-label="Next picture" disabled={step === words.length} onClick={() => onTurn(step + 1)}>
               ›
             </button>
           </div>

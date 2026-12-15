@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { isFinished, type SkillPath } from '@/lib/game/skills';
 import type { EarnedView } from '@/server/hero';
-import { EarnedPlaque } from '../achievements/EarnedPlaque';
 import { Back, Book, InkBar, levelFraction } from '../book/Book';
 import type { SkillPageProps } from '../hero/HeroPages';
 import { Goal } from './Goal';
@@ -21,14 +20,18 @@ const SCENES: Record<string, readonly string[]> = {
 export const hasScene = (skillId: string) => skillId in SCENES;
 
 /** A skill drawn as one big scene that fills in as you go. Each path's full list is one tap away. */
-export function ScenePage({ stat, view: { skill, level }, done, earned, pathsEarned }: SkillPageProps & { /** Achievements by path, for Navigation's close-ups. */ pathsEarned?: ReadonlyMap<string, EarnedView> }) {
+export function ScenePage({ stat, view: { skill, level }, done, pathsEarned }: SkillPageProps & { /** Achievements by path, for Navigation's close-ups. */ pathsEarned?: ReadonlyMap<string, EarnedView> }) {
   const paths = SCENES[skill.id].map((id) => skill.paths.find((p) => p.id === id)!);
   const ticked = (path: SkillPath) => done.get(path.id) ?? [];
 
   const path = paths.find((p) => !isFinished(p, ticked(p)));
   const step = path ? path.steps.findIndex((_, i) => !ticked(path).includes(i + 1)) + 1 : 0;
-  // The next feat, or the skill's achievement once they're all done
-  const goal = path ? <Goal path={path} step={step} /> : earned ? <EarnedPlaque earned={earned} look={skill.id === 'navigation' ? undefined : 'open'} className={styles.sceneEarned} /> : null;
+  const goal = path ? <Goal path={path} step={step} /> : (
+    <section className={`${styles.goal} ${styles.finished}`} aria-label="Next step">
+      <h2>All done</h2>
+      <p>Every step finished</p>
+    </section>
+  );
   const toGo = `${(level.xpForNext - level.xpIntoLevel).toLocaleString('en-US')} XP to level ${level.level + 1}`;
   const head =
     skill.id === 'running' || skill.id === 'swimming' ? (
@@ -57,7 +60,7 @@ export function ScenePage({ stat, view: { skill, level }, done, earned, pathsEar
 
   return (
     <Book shape="map">
-      <div className={`${styles.chart} ${styles.fills} ${earned ? `${styles.won} ${styles.mastered}` : ''}`}>
+      <div className={`${styles.chart} ${styles.fills}`}>
         <div className={styles.wholeMap}>
           {skill.id === 'running' ? (
             <RunningRoad names={RUNNING.map((s) => s.label)} done={ticked(paths[0]).length} />

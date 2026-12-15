@@ -80,7 +80,9 @@ test('finishing both paths earns the Chess achievement', async ({ page }, info) 
   await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Victor of the Tourney');
   await page.screenshot({ path: info.outputPath('board.png') });
   await page.goto('/chess');
-  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('King of Both Courts');
+  // Pages you choose from show no achievements.
+  await expect(page.getByRole('link', { name: 'Over the board, 8 of 8 painted' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Achievement' })).toHaveCount(0);
   await page.waitForTimeout(500);
   await page.screenshot({ path: info.outputPath('menu.png') });
 });

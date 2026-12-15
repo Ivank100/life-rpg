@@ -25,15 +25,24 @@ export const WORDS: readonly Word[] = [
   { name: 'Haggle at a market', about: 'Buy something for less', thai: 'ลดได้ไหม', sound: 'lot dai mai', means: 'Can you go lower?' },
 ];
 
-/** Reading and writing: the ribbon's name, and the Thai it shows once done. */
-export const SIGNS: readonly { name: string; thai: string }[] = [
-  { name: 'Consonants', thai: 'ก' },
-  { name: 'Vowels', thai: 'า' },
-  { name: 'Simple words', thai: 'แมว' },
-  { name: 'Tones', thai: 'ก่ ก้' },
-  { name: 'Signs', thai: 'ทางออก' },
-  { name: 'Your day', thai: 'วันนี้' },
-  { name: 'Children’s book', thai: 'นิทาน' },
-  { name: 'Subtitles', thai: 'ซับไทย' },
-  { name: 'News', thai: 'ข่าว' },
+/** Reading and writing. Pictures are public/thai/read-<step>-ink.webp and -wash.webp. */
+export const SIGNS: readonly Word[] = [
+  { name: 'Consonants', about: 'Write all 44 from memory', thai: 'ก ไก่', sound: 'ko kai', means: 'K, as in chicken' },
+  { name: 'Vowels', about: 'Write all of them from memory', thai: 'อา อี อู', sound: 'aa, ee, oo', means: 'Three of the long vowels' },
+  { name: 'Simple words', about: 'Read 20 of them aloud', thai: 'แมว', sound: 'maew', means: 'Cat' },
+  { name: 'Tones', about: 'Say the tone of any simple word you read', thai: 'มา ม้า หมา', sound: 'maa, maa, maa', means: 'Come, horse, dog' },
+  { name: 'Signs', about: 'Read a menu or street signs without help', thai: 'ทางออก', sound: 'thang ok', means: 'Way out' },
+  { name: 'Your day', about: 'Write a short paragraph about it', thai: 'วันนี้ผม…', sound: 'wan nee phom …', means: 'Today I …' },
+  { name: 'Children’s book', about: 'Read one', thai: 'กาลครั้งหนึ่ง', sound: 'kan khrang nueng', means: 'Once upon a time' },
+  { name: 'Subtitles', about: 'Watch an episode with Thai subtitles', thai: 'ซับไทย', sound: 'sap thai', means: 'Thai subtitles' },
+  { name: 'News', about: 'Read an article', thai: 'ข่าววันนี้', sound: 'khao wan nee', means: 'Today’s news' },
 ];
+
+/** Each path's words, the name its pictures start with, and the painting behind them. */
+export const LESSONS = {
+  [SURVIVAL]: { words: WORDS, art: 'word', backdrop: 'hall' },
+  [SCRIPT]: { words: SIGNS, art: 'read', backdrop: 'jerome' },
+} as const;
+
+export type Lesson = (typeof LESSONS)[keyof typeof LESSONS];
+export const lessonFor = (pathId: string): Lesson => (pathId === SCRIPT ? LESSONS[SCRIPT] : LESSONS[SURVIVAL]);

@@ -76,14 +76,6 @@
   justify-content: flex-end;
 }
 
-.doorSeal {
-  position: absolute;
-  top: -12px;
-  right: -14px;
-  width: 78px;
-  rotate: 8deg;
-}
-
 .menuLevel section {
   width: 100%;
 }
@@ -333,11 +325,6 @@
 
   .door {
     gap: 10px;
-  }
-
-  .doorSeal {
-    right: -6px;
-    width: 58px;
   }
 
   .glimpse {

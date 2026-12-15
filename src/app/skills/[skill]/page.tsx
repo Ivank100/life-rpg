@@ -36,7 +36,7 @@ async function Skill({ params }: { params: Params }) {
   const data = await getHero();
   if (!data) return <EmptySave />;
   const view = data.hero.stats.flatMap((s) => s.skills).find((s) => s.skill.id === found.skill.id)!;
-  const props = { stat: found.stat, view, done: data.done, earned: data.earned.get(found.skill.id) };
+  const props = { stat: found.stat, view, done: data.done };
   if (found.skill.id === 'geography') return <GeographyMenu {...props} />;
   if (found.skill.id === 'thai') return <ThaiMenu {...props} />;
   return hasScene(found.skill.id) ? <ScenePage {...props} pathsEarned={data.earned} /> : <SkillPage {...props} />;

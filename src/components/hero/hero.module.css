@@ -226,10 +226,6 @@
   margin-top: 24px;
 }
 
-.skillEarned {
-  margin-bottom: 24px;
-}
-
 .goal h2 {
   margin: 0;
   font-family: var(--font-display);
@@ -338,22 +334,8 @@
   opacity: 0.85;
 }
 
-.rowSeal {
-  width: 64px;
-  margin-left: auto;
-}
-
 .plateLink {
   position: relative;
-}
-
-/* Stamped on the corner of a finished painting */
-.plateLink .plateSeal {
-  position: absolute;
-  top: -12px;
-  right: -12px;
-  width: 78px;
-  rotate: 8deg;
 }
 
 /* Big screens: everything fits the book without scrolling, and short lists spread out */
@@ -416,18 +398,6 @@
 
   .xp {
     font-size: 19px;
-  }
-
-  .tight .row {
-    padding-block: 9px;
-  }
-
-  .tight .row .name {
-    font-size: 34px;
-  }
-
-  .tight .about {
-    margin-bottom: 0;
   }
 
   .step {
@@ -536,12 +506,6 @@
   .plateName {
     margin-top: 8px;
     font-size: 27px;
-  }
-
-  .plateLink .plateSeal {
-    top: -8px;
-    right: -6px;
-    width: 54px;
   }
 
   .bigPlate {

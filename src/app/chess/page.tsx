@@ -21,7 +21,7 @@ async function Chess() {
   if (!data) return <EmptySave />;
   return (
     <Book>
-      <ChessMenu data={data.chess} earned={data.earned.get('chess')} />
+      <ChessMenu data={data.chess} />
     </Book>
   );
 }

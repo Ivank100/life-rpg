@@ -27,8 +27,6 @@ interface LessonPageProps extends LessonProps {
   pending: boolean;
   onTick: () => void;
   onUndo: () => void;
-  /** For the picture's height: a scrolling page on phones, or exactly one screen. */
-  fits?: boolean;
   /** Drawn over the page, like an opened picture. The page behind can't be used meanwhile. */
   over?: ReactNode;
   children: ReactNode;
@@ -38,10 +36,10 @@ interface LessonPageProps extends LessonProps {
 const DOUBLE_TAP = 1500;
 
 /**
- * Both Thai paths: a picture over a strip with the level and the next step. On phones the title goes on
+ * Both Thai paths: the pictures over a strip with the level and the next step. On phones the title goes on
  * top and the strip becomes a bar at the bottom with one wide button (the owner's pick, 15 Dec).
  */
-export function LessonPage({ path, done, level, other, locked, next, pending, onTick, onUndo, fits = false, over, children }: LessonPageProps) {
+export function LessonPage({ path, done, level, other, locked, next, pending, onTick, onUndo, over, children }: LessonPageProps) {
   const ticked = useRef(0);
   const total = path.steps.length;
   const step = path.steps[done.length];
@@ -55,9 +53,10 @@ export function LessonPage({ path, done, level, other, locked, next, pending, on
 
   return (
     <Book shape="wide">
-      <div className={`${styles.lesson} ${trirong.variable} ${fits ? styles.fits : ''}`} inert={Boolean(over)}>
+      <div className={`${styles.lesson} ${trirong.variable}`} inert={Boolean(over)}>
         <div className={styles.stage}>{children}</div>
-        <div className={styles.strip}>
+        {/* With no next step the achievement takes the middle, and the level moves into the line under the title */}
+        <div className={`${styles.strip} ${step && !locked ? '' : styles.calm}`}>
           <header>
             <Back href="/skills/thai">Thai</Back>
             <h1 aria-label={path.name}>
@@ -65,7 +64,10 @@ export function LessonPage({ path, done, level, other, locked, next, pending, on
               {path.name.slice(1)}
             </h1>
             <p>
-              {done.length} of {total}
+              <span>
+                {done.length} of {total}
+              </span>
+              <span className={styles.shortLevel}>, Thai level {level.level}</span>
             </p>
           </header>
           <div className={styles.level}>

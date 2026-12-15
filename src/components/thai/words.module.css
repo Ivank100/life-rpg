@@ -1,4 +1,4 @@
-/* Survival Thai's picture dictionary, also used small on the Thai menu */
+/* Thai's picture dictionary. The Thai menu shows its woodcuts (.plate) too. */
 .hall {
   position: absolute;
   inset: 0;
@@ -15,6 +15,14 @@
 .hall > span + span {
   background-image: url('/thai/hall-wide-warm.webp');
   transition: opacity 2s;
+}
+
+.jerome > span {
+  background-image: url('/thai/jerome-wide-sepia.webp');
+}
+
+.jerome > span + span {
+  background-image: url('/thai/jerome-wide.webp');
 }
 
 .plate {
@@ -59,6 +67,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Nine pictures: the second row of four sits centred, half a picture in */
+.odd > li:nth-child(n + 6) {
+  translate: 9.85cqw;
 }
 
 .word {
@@ -376,6 +389,24 @@
 
   .scene .hall > span + span {
     background-image: url('/thai/hall-tall-warm.webp');
+  }
+
+  .scene .jerome > span {
+    background-image: url('/thai/jerome-tall-sepia.webp');
+  }
+
+  .scene .jerome > span + span {
+    background-image: url('/thai/jerome-tall.webp');
+  }
+
+  .odd > li:nth-child(n + 6) {
+    translate: none;
+  }
+
+  .odd > li:last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 8px);
   }
 
   .scene {

@@ -282,7 +282,9 @@ test('Geography has a map per branch, and finishing one earns an achievement', a
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: info.outputPath('plaque-phone.png') });
   await page.goto('/skills/geography');
-  await expect(page.getByText('Terra Cognita')).toBeVisible();
+  // The menu counts the steps; achievements are only on the paths.
+  await expect(page.getByRole('link', { name: 'The land, 7 of 7' })).toBeVisible();
+  await expect(page.getByRole('main').getByText('Terra Cognita')).toHaveCount(0);
   await page.waitForTimeout(500);
   await page.screenshot({ path: info.outputPath('menu-phone.png') });
 
@@ -294,7 +296,7 @@ test('Geography has a map per branch, and finishing one earns an achievement', a
   await expect(page.getByRole('region', { name: 'Achievement' })).toHaveCount(0);
 });
 
-test('finishing a whole skill earns a second, grand achievement that stays on its page', async ({ page }, info) => {
+test('finishing a whole skill earns a second, grand achievement, and pages you choose from show none', async ({ page }, info) => {
   test.slow();
   const finish = async (path: string, last: RegExp) => {
     await page.goto(`/paths/${path}`);
@@ -320,16 +322,18 @@ test('finishing a whole skill earns a second, grand achievement that stays on it
   await page.setViewportSize({ width: 390, height: 844 });
   await photo('both-phone');
   await page.goto('/skills/swimming');
-  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Lord of the Tides');
+  await expect(page.getByRole('heading', { name: 'All done' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Achievement' })).toHaveCount(0);
   await photo('scene-phone');
   await page.setViewportSize({ width: 1280, height: 800 });
   await photo('scene');
 
-  // The other kinds of page that hold one
+  // The other kinds of page
   await finish('body-pistol-squat', /^5 each leg holding/);
   await finish('body-flexibility', /^Front splits on both/);
   await page.goto('/skills/legs');
-  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Against the Current');
+  await expect(page.getByRole('link', { name: /^Pistol squat/ })).toContainText('5 of 5');
+  await expect(page.getByRole('region', { name: 'Achievement' })).toHaveCount(0);
   await photo('skill');
   await page.goto('/paths/body-flexibility');
   await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Split Decision');
@@ -338,7 +342,8 @@ test('finishing a whole skill earns a second, grand achievement that stays on it
   await finish('navigation-sun', /^Point to all four/);
   await finish('navigation-map', /^From coordinates/);
   await page.goto('/skills/navigation');
-  await expect(page.getByRole('region', { name: 'Achievement' })).toContainText('Not All Who Wander Are Lost');
+  await expect(page.getByRole('heading', { name: 'All done' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Achievement' })).toHaveCount(0);
   await photo('night');
 
   // Later tests start from an empty save.
@@ -385,7 +390,7 @@ test('every page fits a laptop window without scrolling', async ({ page }, info)
     [1920, 950],
   ]) {
     await page.setViewportSize({ width, height });
-    for (const path of ['/', '/stats/strength', '/stats/intellect', '/skills/pull', '/skills/running', '/skills/navigation', '/skills/geography', '/skills/thai', '/paths/mind-thai-survival', '/paths/mind-thai-script', '/paths/geography-countries', '/paths/body-weighted-dips', '/paths/first-aid', '/chess', '/chess/online', '/chess/board']) {
+    for (const path of ['/', '/stats/strength', '/stats/intellect', '/skills/pull', '/skills/running', '/skills/swimming', '/skills/navigation', '/skills/geography', '/skills/thai', '/paths/mind-thai-survival', '/paths/mind-thai-script', '/paths/geography-countries', '/paths/body-weighted-dips', '/paths/first-aid', '/chess', '/chess/online', '/chess/board']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
