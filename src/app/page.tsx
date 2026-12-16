@@ -1,5 +1,5 @@
+import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { EmptySave } from '@/components/EmptySave';
 import { HeroPage } from '@/components/hero/HeroPages';
 import { SheetLoading } from '@/components/SheetLoading';
 import { getHero } from '@/server/hero';
@@ -16,5 +16,6 @@ export default function Home() {
 
 async function Hero() {
   const data = await getHero();
-  return data ? <HeroPage name={data.name} hero={data.hero} earned={[...data.earned.keys()]} /> : <EmptySave />;
+  if (!data?.look) redirect('/hero'); // character creation comes first
+  return <HeroPage name={data.name} look={data.look} hero={data.hero} earned={[...data.earned.keys()]} />;
 }

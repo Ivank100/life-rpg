@@ -9,6 +9,7 @@ import { doneSteps, lastTicks } from '@/db/skillStore';
 import { chessProgress, earnedIn, skillProgress } from '@/lib/game/achievements';
 import { boardView, chessLevel, chessView, type BoardView, type ChessView } from '@/lib/game/chess';
 import { buildHero, CHESS, STAT_LIST, type DoneSteps, type HeroView } from '@/lib/game/skills';
+import { NAMELESS, readLook, type HeroLook } from '@/lib/game/look';
 import type { LevelInfo } from '@/lib/game/xp';
 
 export interface ChessPageData {
@@ -30,6 +31,8 @@ export type EarnedViews = ReadonlyMap<string, EarnedView>;
 
 export interface HeroData {
   name: string;
+  /** Null until the hero has been created. */
+  look: HeroLook | null;
   hero: HeroView;
   done: DoneSteps;
   chess: ChessPageData;
@@ -40,7 +43,7 @@ export interface HeroData {
 export const getHero = cache(async (): Promise<HeroData | null> => {
   await io();
   const db = getDb();
-  const row = db.select({ name: profile.name, timeZone: profile.timeZone }).from(profile).where(eq(profile.id, 1)).get();
+  const row = db.select({ name: profile.name, look: profile.look, timeZone: profile.timeZone }).from(profile).where(eq(profile.id, 1)).get();
   if (!row) return null;
   const online = chessView(chessRatings(db));
   const board = boardView(boardStepsDone(db));
@@ -58,7 +61,8 @@ export const getHero = cache(async (): Promise<HeroData | null> => {
     .map(({ id, xp, at }): [string, EarnedView] => [id, { id, xp, date: day.format(at) }]);
 
   return {
-    name: row.name.trim() || 'Nameless Hero',
+    name: row.name.trim() || NAMELESS,
+    look: readLook(row.look),
     hero: buildHero(done, online.xp + board.xp),
     done,
     chess: { online, board, level: chessLevel(online, board) },

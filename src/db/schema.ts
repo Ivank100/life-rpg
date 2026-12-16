@@ -7,6 +7,7 @@
  * the game (`local_day`) are stored as 'YYYY-MM-DD' in the hero's time zone.
  */
 import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import type { HeroLook } from '@/lib/game/look';
 import { COMPLETION_SOURCES, PATH_RUN_STATUSES } from '@/lib/game/paths';
 import { QUEST_KINDS } from '@/lib/game/quests';
 import { STAT_KEYS } from '@/lib/game/stats';
@@ -20,6 +21,8 @@ export const profile = sqliteTable('profile', {
   timeZone: text('time_zone').notNull(),
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
   setupAt: integer('setup_at', { mode: 'timestamp_ms' }),
+  /** What the hero looks like; null until character creation. Read it with `readLook`. */
+  look: text('look', { mode: 'json' }).$type<HeroLook>(),
 });
 
 /** Starting XP for each attribute, set during character creation. */

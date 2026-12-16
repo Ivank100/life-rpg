@@ -19,22 +19,3 @@
   font-size: var(--step-3);
   color: var(--rubric);
 }
-
-.code {
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  font-size: 15px;
-  background: rgba(255, 250, 235, 0.6);
-  border: 1px solid var(--rule-strong);
-  border-radius: 2px;
-  padding: 10px 14px;
-  overflow-x: auto;
-}
-
-.note {
-  color: var(--ink-soft);
-}
-
-.note code {
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  font-size: 14px;
-}

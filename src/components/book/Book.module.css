@@ -75,6 +75,11 @@
   grid-template-rows: auto 1fr;
 }
 
+.picture {
+  align-content: stretch;
+  padding: 0;
+}
+
 .back {
   justify-self: start;
   padding-block: 6px;
@@ -134,7 +139,7 @@
 }
 
 @media (max-width: 1100px) {
-  .page {
+  .page:not(.picture) {
     padding-inline: 40px;
   }
 }

@@ -25,7 +25,7 @@ export function Book({ shape, children }: { /** For a picture that fills the boo
 }
 
 /** `center` centres the page's content; `headed` centres everything below a first line (the way back). */
-export function BookPage({ layout, children }: { layout?: 'center' | 'headed'; children: ReactNode }) {
+export function BookPage({ layout, children }: { /** `picture` fills the page to its edges. */ layout?: 'center' | 'headed' | 'picture'; children: ReactNode }) {
   return <div className={`${styles.page} ${layout ? styles[layout] : ''}`}>{children}</div>;
 }
 

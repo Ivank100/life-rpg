@@ -21,103 +21,14 @@
   color: var(--rubric);
 }
 
-.crest {
-  position: relative;
-  width: min(350px, 100%);
-}
-
-.crest img,
 .emblem img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-/* The level, painted on the shield */
-.crest p {
-  position: absolute;
-  left: 51.5%;
-  top: 76%;
-  transform: translate(-50%, -50%);
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 148px;
-  line-height: 1;
-  color: #dcc48a;
-  text-shadow: 0 0 2px #2b1208, 0 2px 3px rgba(20, 8, 2, 0.7);
-}
-
-.crest .twoDigits {
-  font-size: 122px;
-}
-
-.crest .threeDigits {
-  font-size: 88px;
-}
-
 .emblem {
   width: min(250px, 70%);
-}
-
-/* The way to the achievements, as wide as the XP bar above it */
-.achievements {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  width: min(330px, 100%);
-  margin-top: 14px;
-  padding: 6px 2px;
-  border-block: 1px solid rgba(43, 33, 24, 0.4);
-  color: inherit;
-  font-family: var(--font-grenze), Georgia, serif;
-  font-size: 18px;
-  line-height: 1.2;
-  text-align: left;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.achievements:hover {
-  background: rgba(70, 42, 12, 0.13);
-}
-
-.achievements strong {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 25px;
-  line-height: 1;
-}
-
-.achievements:hover strong,
-.achievements > span:last-child::after {
-  color: var(--rubric);
-}
-
-.achievements > span:last-child::after {
-  content: ' ›' / '';
-}
-
-.newest {
-  display: flex;
-}
-
-.newest > span {
-  width: 40px;
-}
-
-.newest img {
-  filter: drop-shadow(0 1px 1px rgba(40, 20, 5, 0.35));
-}
-
-.newest > span + span {
-  margin-left: -11px;
-}
-
-.noneYet {
-  filter: grayscale(1);
-  opacity: 0.5;
 }
 
 .rows {
@@ -398,22 +309,6 @@
 
 /* Big screens: everything fits the book without scrolling, and short lists spread out */
 @media (min-width: 901px) {
-  .crest {
-    width: 246px;
-  }
-
-  .crest p {
-    font-size: 104px;
-  }
-
-  .crest .twoDigits {
-    font-size: 86px;
-  }
-
-  .crest .threeDigits {
-    font-size: 62px;
-  }
-
   .title h1 {
     margin-top: 12px;
   }
@@ -486,30 +381,8 @@
     font-size: 22px;
   }
 
-  .crest {
-    width: 186px;
-  }
-
-  .crest p {
-    font-size: 80px;
-  }
-
-  .crest .twoDigits {
-    font-size: 66px;
-  }
-
-  .crest .threeDigits {
-    font-size: 47px;
-  }
-
   .emblem {
     width: 140px;
-  }
-
-  .achievements {
-    margin-top: 8px;
-    padding-block: 4px;
-    font-size: 17px;
   }
 
   .small {

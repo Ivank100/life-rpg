@@ -2,11 +2,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { findPath, isFinished, skillHref, type DoneSteps, type HeroStat, type HeroStatMeta, type HeroView, type Skill, type SkillView, type StatView } from '@/lib/game/skills';
-import { ACHIEVEMENT_IDS } from '@/lib/game/achievements';
+import type { HeroLook } from '@/lib/game/look';
 import type { LevelInfo } from '@/lib/game/xp';
-import { Seal } from '../achievements/Plaque';
 import { Back, Book, BookPage, InkBar, levelFraction, LevelLine, NextLevel } from '../book/Book';
 import styles from './hero.module.css';
+import { HeroScene } from './HeroScene';
 
 export function StatIcon({ stat }: { stat: HeroStat }) {
   return <Image src={`/hero/${stat}.png`} alt="" width={480} height={480} loading="eager" unoptimized />;
@@ -21,43 +21,12 @@ function SkillIcon({ id }: { id: string }) {
   );
 }
 
-/** The way to the achievements: the three newest, or the first three in grey before there are any. */
-function AchievementsLink({ earned }: { earned: readonly string[] }) {
-  const shown = (earned.length ? earned : ACHIEVEMENT_IDS).slice(0, 3);
-  return (
-    <Link href="/achievements" className={styles.achievements}>
-      <span className={`${styles.newest} ${earned.length ? '' : styles.noneYet}`}>
-        {shown.map((id) => (
-          <Seal key={id} id={id} />
-        ))}
-      </span>
-      <strong>Achievements</strong>{' '}
-      <span>
-        {earned.length} of {ACHIEVEMENT_IDS.length}
-      </span>
-    </Link>
-  );
-}
-
-/** The first page: the hero's level on a knight's shield, the way to the achievements, and the four stats. */
-export function HeroPage({ name, hero, earned }: { name: string; hero: HeroView; /** Ids, the newest first. */ earned: readonly string[] }) {
-  const digits = String(hero.level.level).length;
+/** The first page: the hero before Prague with their level (the owner's pick, 16 Dec), and the four stats. */
+export function HeroPage({ name, look, hero, earned }: { name: string; look: HeroLook; hero: HeroView; /** Ids, the newest first. */ earned: readonly string[] }) {
   return (
     <Book>
-      <BookPage layout="center">
-        <section className={styles.title} aria-label="Hero">
-          <div className={styles.crest}>
-            <Image src="/hero/crest.webp" alt="" width={700} height={1052} loading="eager" unoptimized />
-            <p className={digits === 1 ? '' : digits === 2 ? styles.twoDigits : styles.threeDigits}>
-              <span className="sr-only">Level </span>
-              {hero.level.level}
-            </p>
-          </div>
-          <h1>{name}</h1>
-          <p className={styles.rank}>{hero.heroClass}</p>
-          <NextLevel level={hero.level} />
-          <AchievementsLink earned={earned} />
-        </section>
+      <BookPage layout="picture">
+        <HeroScene name={name} look={look} hero={hero} earned={earned} />
       </BookPage>
       <BookPage layout="center">
         <Rows label="Stats">

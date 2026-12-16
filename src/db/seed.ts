@@ -10,6 +10,7 @@
 import { randomUUID } from 'node:crypto';
 import { awardFor, levelsFromXp } from '@/lib/game/character';
 import { toDayKey } from '@/lib/game/days';
+import { defaultLook } from '@/lib/game/look';
 import { STARTER_QUESTS } from '@/lib/game/starter';
 import { STAT_KEYS, statRecord, type StatKey } from '@/lib/game/stats';
 import { totalXpForLevel } from '@/lib/game/xp';
@@ -72,6 +73,7 @@ db.transaction((tx) => {
       timeZone,
       createdAt: journeyStart ?? now,
       setupAt: journeyStart,
+      look: demo ? defaultLook('m') : null, // without one, the app opens on character creation
     })
     .run();
 
