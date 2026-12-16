@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildHero, canUntick, findPath, SKILL_PATHS, STAT_LIST, stepsToTick } from './skills';
+import { buildHero, canUntick, classFor, findPath, SKILL_PATHS, STAT_LIST, stepsToTick } from './skills';
 
 const path = (id: string) => findPath(id)!.path;
 const total = (ids: (id: string) => boolean) =>
@@ -43,18 +43,39 @@ describe('ticking steps', () => {
 });
 
 describe('buildHero', () => {
-  it('starts as a level 1 Wanderer', () => {
+  it('starts as a level 1 Peasant', () => {
     const hero = buildHero(new Map(), 0);
-    expect(hero).toMatchObject({ heroClass: 'Wanderer', level: { level: 1 } });
+    expect(hero).toMatchObject({ heroClass: 'Peasant', level: { level: 1 } });
     expect(hero.stats.map((s) => s.stat.key)).toEqual(STAT_LIST.map((s) => s.key));
   });
 
   it('adds all XP into one hero level', () => {
     const hero = buildHero(new Map([['running-distance', [1, 2, 3, 4]]]), 1100);
-    expect(hero.heroClass).toBe('Scholar');
+    expect(hero.heroClass).toBe('Monk');
     expect(hero.stats[1].level.level).toBe(5);
     expect(hero.stats[2].level).toEqual({ level: 7, xpIntoLevel: 175, xpForNext: 380 });
     // 1,100 from Chess and 425 from Running
     expect(hero.level).toEqual({ level: 8, xpIntoLevel: 220, xpForNext: 460 });
+  });
+});
+
+describe('classFor', () => {
+  // Strength, Vitality, Intellect, Wits
+  it('keeps beginners Peasants until level 5', () => {
+    expect(classFor(4, [4, 1, 1, 1])).toBe('Peasant');
+    expect(classFor(5, [5, 1, 1, 1])).toBe('Warrior');
+  });
+
+  it('counts stats within two levels of the best as high', () => {
+    expect(classFor(16, [10, 8, 15, 12])).toBe('Scholar');
+    expect(classFor(16, [10, 8, 15, 13])).toBe('Alchemist');
+    expect(classFor(16, [5, 13, 15, 14])).toBe('Spymaster');
+    expect(classFor(18, [13, 13, 15, 14])).toBe('Paladin');
+  });
+
+  it('has its own class for each of the 15 ways stats can be high', () => {
+    const names = Array.from({ length: 15 }, (_, i) => classFor(20, [1, 2, 4, 8].map((bit) => ((i + 1) & bit ? 10 : 1))));
+    expect(names.every(Boolean)).toBe(true);
+    expect(new Set(names).size).toBe(15);
   });
 });

@@ -1,5 +1,29 @@
 # Spec: hero classes
 
+## Now: four stats (16 Dec 2026)
+
+What the app uses (`classFor` in `src/lib/game/skills.ts`). The eight-pillar design below is on hold with the pillars.
+
+A stat is **high** when it's within 2 levels of the best one. The high stats give the class. Below hero level 5 everyone is a **Peasant**.
+
+| High stats | Class | Why |
+|---|---|---|
+| Strength | Warrior | Pure power |
+| Vitality | Scout | Runs and swims far |
+| Intellect | Scholar | Chess, languages, maps of the world |
+| Wits | Ranger | Finds the way and patches wounds |
+| Strength, Vitality | Gladiator | A body trained for everything |
+| Strength, Intellect | Battlemage | Power and learning |
+| Strength, Wits | Monster Hunter | Tracks it down, then beats it |
+| Vitality, Intellect | Monk | Trained body, studied mind |
+| Vitality, Wits | Rogue | Fast and sharp |
+| Intellect, Wits | Alchemist | Book knowledge put to practical use |
+| All but Wits | Knight | Strong, tireless and educated, but not cunning |
+| All but Intellect | Barbarian | Strong, tireless, at home in the wild; no books |
+| All but Vitality | Warlord | Wins by force and planning; others do the running |
+| All but Strength | Spymaster | Languages, maps, quick feet, sharp eyes; avoids the fight |
+| All four | Paladin | Balanced |
+
 Status: **approved** (30 Nov 2026). Names can still change; rank thresholds get tuned with XP.
 
 The hero's class comes from the shape of their build: which pillars lead, not just the single best one.

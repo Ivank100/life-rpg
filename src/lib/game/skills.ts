@@ -50,7 +50,7 @@ export type HeroStat = (typeof HERO_STATS)[number];
 export interface HeroStatMeta {
   key: HeroStat;
   name: string;
-  /** Class of a hero whose strongest stat is this one. */
+  /** Class of a hero with only this stat high. */
   heroClass: string;
   skills: readonly Skill[];
 }
@@ -482,18 +482,37 @@ export function buildHero(done: DoneSteps, chessXp: number): HeroView {
     total += sum;
     return { stat, level: levelInfo(sum), skills: stat.skills.map((skill, i) => ({ skill, level: levelInfo(xp[i]) })) };
   });
-  return { level: levelInfo(total), heroClass: classOf(stats), stats };
+  const level = levelInfo(total);
+  return { level, heroClass: classFor(level.level, stats.map((s) => s.level.level)), stats };
 }
 
-/** All at level 1: Wanderer. All within one level: Paladin. Otherwise the strongest stat's class (two when tied). */
-function classOf(stats: readonly StatView[]): string {
-  const levels = stats.map((s) => s.level.level);
-  const max = Math.max(...levels);
-  if (max === 1) return 'Wanderer';
-  if (max - Math.min(...levels) <= 1) return 'Paladin';
-  return stats
-    .filter((s) => s.level.level === max)
-    .slice(0, 2)
-    .map((s) => s.stat.heroClass)
-    .join('-');
+/**
+ * Classes by which stats are high, in STAT_LIST order (the owner's, 16 Dec; docs/spec-classes.md says why each fits).
+ * One high stat has its own class, in STAT_LIST.
+ */
+const CLASSES: Readonly<Record<string, string>> = {
+  'strength vitality': 'Gladiator',
+  'strength intellect': 'Battlemage',
+  'strength wits': 'Monster Hunter',
+  'vitality intellect': 'Monk',
+  'vitality wits': 'Rogue',
+  'intellect wits': 'Alchemist',
+  'strength vitality intellect': 'Knight',
+  'strength vitality wits': 'Barbarian',
+  'strength intellect wits': 'Warlord',
+  'vitality intellect wits': 'Spymaster',
+  'strength vitality intellect wits': 'Paladin',
+};
+
+/** Below this hero level everyone is a Peasant. */
+const CLASS_LEVEL = 5;
+/** A stat is high when it's at most this many levels behind the best one. */
+const HIGH_WITHIN = 2;
+
+/** The hero's class: a Peasant at first, then by the shape of the stats. `levels` in STAT_LIST order. */
+export function classFor(heroLevel: number, levels: readonly number[]): string {
+  if (heroLevel < CLASS_LEVEL) return 'Peasant';
+  const best = Math.max(...levels);
+  const high = STAT_LIST.filter((_, i) => best - levels[i] <= HIGH_WITHIN);
+  return high.length === 1 ? high[0].heroClass : CLASSES[high.map((s) => s.key).join(' ')];
 }
