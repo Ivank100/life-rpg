@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { findPath, isFinished, skillHref, type DoneSteps, type HeroStat, type HeroStatMeta, type HeroView, type Skill, type SkillView, type StatView } from '@/lib/game/skills';
 import type { LevelInfo } from '@/lib/game/xp';
-import { Back, Book, BookPage, InkBar, levelFraction, NextLevel } from '../book/Book';
+import { Back, Book, BookPage, InkBar, levelFraction, LevelLine, NextLevel } from '../book/Book';
 import styles from './hero.module.css';
 
 export function StatIcon({ stat }: { stat: HeroStat }) {
@@ -82,9 +82,9 @@ export function StrengthPage({ view: { stat, level, skills }, done }: { view: St
         <div className={styles.plates}>{plates.slice(0, 2)}</div>
       </BookPage>
       <BookPage>
-        <p className={`${styles.plateHead} ${styles.plateLevel}`}>
-          Level {level.level}, {(level.xpForNext - level.xpIntoLevel).toLocaleString('en-US')} XP to level {level.level + 1}
-        </p>
+        <div className={`${styles.plateHead} ${styles.plateLevel}`}>
+          <LevelLine level={level} />
+        </div>
         <div className={styles.plates}>{plates.slice(2)}</div>
       </BookPage>
     </Book>

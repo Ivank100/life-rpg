@@ -49,7 +49,23 @@ export function InkBar({ value }: { value: number }) {
 
 export const levelFraction = (level: LevelInfo) => level.xpIntoLevel / level.xpForNext;
 
-/** The bar to the next level, with the XP still to go. */
+/**
+ * The level for a page whose title stands on the left: level and XP at the two ends of a bar as wide as its column,
+ * so it lines up with the title and the pictures. Centred pages use NextLevel.
+ */
+export function LevelLine({ level }: { level: LevelInfo }) {
+  return (
+    <div className={styles.levelLine}>
+      <p>Level {level.level}</p>
+      <p>
+        {(level.xpForNext - level.xpIntoLevel).toLocaleString('en-US')} XP to level {level.level + 1}
+      </p>
+      <InkBar value={levelFraction(level)} />
+    </div>
+  );
+}
+
+/** The bar to the next level, with the XP still to go. For centred pages. */
 export function NextLevel({ level }: { level: LevelInfo }) {
   return (
     <div className={styles.next}>
