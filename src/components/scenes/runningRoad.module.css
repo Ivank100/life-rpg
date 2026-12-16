@@ -22,12 +22,6 @@
   .last {
     translate: -60px 0;
   }
-
-  .courier {
-    transform-box: fill-box;
-    transform-origin: center bottom;
-    scale: 1.5;
-  }
 }
 
 /* Wide screens get the map's own shape; phones and tablets the tall land, cut to fill the room under the title */

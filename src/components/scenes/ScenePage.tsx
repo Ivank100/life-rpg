@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { isFinished, type SkillPath } from '@/lib/game/skills';
 import type { EarnedView } from '@/server/hero';
 import { Back, Book, InkBar, levelFraction } from '../book/Book';
@@ -6,6 +5,7 @@ import type { SkillPageProps } from '../hero/HeroPages';
 import { Goal } from './Goal';
 import { NavigationPage } from './NavigationPage';
 import { RUNNING } from './sceneData';
+import { SceneStrip } from './SceneStrip';
 import styles from './scenes.module.css';
 import { RunningRoad } from './RunningRoad';
 import { SwimmingRiver } from './SwimmingRiver';
@@ -19,19 +19,11 @@ const SCENES: Record<string, readonly string[]> = {
 
 export const hasScene = (skillId: string) => skillId in SCENES;
 
-/** A skill drawn as one big scene that fills in as you go. Each path's full list is one tap away. */
+/** A skill drawn as one big scene that fills in as you go: every path changes it. Each path's full list is one tap away. */
 export function ScenePage({ stat, view: { skill, level }, done, pathsEarned }: SkillPageProps & { /** Achievements by path, for Navigation's close-ups. */ pathsEarned?: ReadonlyMap<string, EarnedView> }) {
   const paths = SCENES[skill.id].map((id) => skill.paths.find((p) => p.id === id)!);
   const ticked = (path: SkillPath) => done.get(path.id) ?? [];
 
-  const path = paths.find((p) => !isFinished(p, ticked(p)));
-  const step = path ? path.steps.findIndex((_, i) => !ticked(path).includes(i + 1)) + 1 : 0;
-  const goal = path ? <Goal path={path} step={step} /> : (
-    <section className={`${styles.goal} ${styles.finished}`} aria-label="Next step">
-      <h2>All done</h2>
-      <p>Every step finished</p>
-    </section>
-  );
   const toGo = `${(level.xpForNext - level.xpIntoLevel).toLocaleString('en-US')} XP to level ${level.level + 1}`;
   const head =
     skill.id === 'running' || skill.id === 'swimming' ? (
@@ -56,31 +48,33 @@ export function ScenePage({ stat, view: { skill, level }, done, pathsEarned }: S
       </>
     );
 
-  if (skill.id === 'navigation') return <NavigationPage paths={paths} done={done} pathsEarned={pathsEarned} head={head} goal={goal} />;
+  if (skill.id === 'navigation') {
+    const path = paths.find((p) => !isFinished(p, ticked(p)));
+    const step = path ? path.steps.findIndex((_, i) => !ticked(path).includes(i + 1)) + 1 : 0;
+    const goal = path ? <Goal path={path} step={step} /> : (
+      <section className={`${styles.goal} ${styles.finished}`} aria-label="Next step">
+        <h2>All done</h2>
+        <p>Every step finished</p>
+      </section>
+    );
+    return <NavigationPage paths={paths} done={done} pathsEarned={pathsEarned} head={head} goal={goal} />;
+  }
 
   return (
     <Book shape="map">
       <div className={`${styles.chart} ${styles.fills}`}>
         <div className={styles.wholeMap}>
           {skill.id === 'running' ? (
-            <RunningRoad names={RUNNING.map((s) => s.label)} done={ticked(paths[0]).length} />
+            <RunningRoad names={RUNNING.map((s) => s.label)} done={ticked(paths[0]).length} speed={ticked(paths[1]).length} />
           ) : (
-            <SwimmingRiver names={paths[0].steps.map((s) => s.goal.split(',')[0])} done={ticked(paths[0]).length} />
+            <SwimmingRiver names={paths[0].steps.map((s) => s.goal.split(',')[0])} done={ticked(paths[0]).length} strokes={ticked(paths[1]).length} />
           )}
         </div>
         <div className={styles.strip}>
-          <header>
-            {head}
-            <nav aria-label="Paths">
-              {paths.map((p) => (
-                <Link key={p.id} href={`/paths/${p.id}`} className={styles.pathLink}>
-                  {p.name}, {ticked(p).length} of {p.steps.length}
-                  <span aria-hidden="true"> ›</span>
-                </Link>
-              ))}
-            </nav>
-          </header>
-          {goal}
+          <SceneStrip
+            head={head}
+            paths={paths.map((p) => ({ path: p, count: ticked(p).length, next: p.steps.findIndex((_, i) => !ticked(p).includes(i + 1)) + 1 }))}
+          />
         </div>
       </div>
     </Book>

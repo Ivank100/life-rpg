@@ -1,5 +1,6 @@
 import { ROAD } from "./runningRoad";
 import styles from "./runningRoad.module.css";
+import { Runner } from "./Runner";
 
 type Point = readonly [x: number, y: number];
 
@@ -45,65 +46,26 @@ export function Ribbon({
   );
 }
 
-/** The courier, mid-stride, in a red tunic with a horn at the hip. */
-function Courier({ at: [x, y] }: { at: Point }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <g
-        className={styles.courier}
-        stroke={INK}
-        strokeWidth="1.1"
-        strokeLinejoin="round"
-      >
-        <ellipse
-          cx="6"
-          cy="2"
-          rx="20"
-          ry="5"
-          fill="#000"
-          opacity=".25"
-          stroke="none"
-        />
-        <path
-          d="M-2 -18L-12 -2L-9 0L1 -14ZM2 -18L10 -4L14 -1L16 -4L6 -18Z"
-          fill="#3a2a1c"
-        />
-        <path d="M-8 -20Q-9 -34 -4 -44L6 -44Q10 -34 9 -20Z" fill="#8f3f3a" />
-        <path d="M-8 -28H9" stroke="#3a2a1c" strokeWidth="2" />
-        <path
-          d="M-6 -42Q-14 -36 -16 -28M5 -42Q12 -40 16 -34"
-          fill="none"
-          stroke="#8f3f3a"
-          strokeWidth="4.5"
-          strokeLinecap="round"
-        />
-        <path d="M8 -28q8 2 6 8q-5 -1 -6 -8z" fill="#c9a24a" />
-        <circle cy="-51" r="5.2" fill="#e5d3a8" />
-        <path d="M-6 -54Q0 -60 6 -54L5 -52H-5Z" fill="#5a3d1f" />
-      </g>
-    </g>
-  );
-}
-
 /**
  * Running's road in golden-hour light, from home to the walled town. The land is a sketch, and each distance run
- * paints it in as far as that stop; the courier stands at the last place reached, and the road on is dotted.
+ * paints it in as far as that stop; the courier stands at the last place reached, and the road on is dotted. Every time beaten makes him faster (Runner).
  * Phones and tablets get the same road with more land above and below, cut to fill the room under the title.
  */
-export function RunningRoad({ names, done }: { /** The distances, one per stop. */ names: readonly string[]; done: number }) {
+export function RunningRoad(props: { /** The distances, one per stop. */ names: readonly string[]; done: number; /** Times beaten. */ speed: number }) {
   return (
     <>
       {/* CSS shows the one that suits the screen */}
-      <Road names={names} done={done} />
-      <Road names={names} done={done} tall />
+      <Road {...props} />
+      <Road {...props} tall />
     </>
   );
 }
 
-function Road({ names, done, tall = false }: { names: readonly string[]; done: number; tall?: boolean }) {
+function Road({ names, done, speed, tall = false }: { names: readonly string[]; done: number; speed: number; tall?: boolean }) {
   const [w, h] = ROAD.view;
   const { stops, home } = ROAD;
-  const you = done ? stops[done - 1].at : home;
+  // Beside the last stop; at first just outside home, clear of the first name
+  const [x, y] = done ? [stops[done - 1].at[0] + 26, stops[done - 1].at[1] - 2] : [home[0] + 38, home[1] - 22];
   const t = ROAD.tall;
   // Wide: cut to the shape of the other old maps (1136 by 560), so the page fits the window. Tall: the box sets the shape.
   const view = tall ? `0 ${-t} ${w} ${h + 2 * t}` : `0 0 ${w} ${((w * 560) / 1136).toFixed(1)}`;
@@ -113,7 +75,7 @@ function Road({ names, done, tall = false }: { names: readonly string[]; done: n
       viewBox={view}
       preserveAspectRatio={tall ? 'xMidYMid slice' : undefined}
       role="img"
-      aria-label={`A painted road from home to a walled town, ${done} of ${stops.length} places reached.`}
+      aria-label={`A painted road from home to a walled town, ${done} of ${stops.length} places reached and ${speed} of 5 times beaten.`}
     >
       {tall ? <image href={`/running/tall-${done}.svg`} y={-t} width={w} height={h + 2 * t} /> : <image href={`/running/land-${done}.svg`} width={w} height={h} />}
       <path d={ROAD.road} fill="none" stroke={RED} strokeWidth="2" strokeDasharray="3 7" opacity=".45" />
@@ -126,11 +88,11 @@ function Road({ names, done, tall = false }: { names: readonly string[]; done: n
       </g>
       <Ribbon at={[home[0], home[1] + 30]} text="Home" reached phone={done === 0} />
       {stops.map(({ at }, i) =>
-        // The last name flies over the town, clear of the one before it and of the map's edge
+        // The last name flies over the town, clear of the one before it, of the map's edge and of the courier's banner
         i <= done ? (
           <Ribbon
             key={names[i]}
-            at={i === stops.length - 1 ? [at[0] - 35, at[1] - 72] : [at[0], at[1] + 34]}
+            at={i === stops.length - 1 ? [at[0] - (speed === 0 ? 35 : tall ? 185 : 155), at[1] - 72] : [at[0], at[1] + 34]}
             text={names[i]}
             reached={i < done}
             phone={i === done || i === done - 1}
@@ -138,7 +100,10 @@ function Road({ names, done, tall = false }: { names: readonly string[]; done: n
           />
         ) : null,
       )}
-      <Courier at={[you[0] + 26, you[1] - 2]} />
+      {/* Bigger on phones, and clear of the map's edge there */}
+      <g transform={`translate(${tall ? Math.min(x, 985) : x} ${y}) scale(${tall ? 1.9 : 1.2})`}>
+        <Runner speed={speed} />
+      </g>
     </svg>
   );
 }

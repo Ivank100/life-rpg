@@ -96,6 +96,16 @@ test('the Navigation and map scenes tick steps and fill in', async ({ page }, in
   await expect(road.locator('image')).toHaveAttribute('href', '/running/land-1.svg');
   await page.screenshot({ path: info.outputPath('running.png') });
   await undo();
+  // The second path has a tab of its own, and changes the same picture
+  await page.getByRole('tab', { name: 'Speed, 0 of 5' }).click();
+  await page.getByRole('button', { name: 'I did it' }).click();
+  await expect(page.getByRole('tab', { name: 'Speed, 1 of 5' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: 'Run 10 km under 60 min' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /0 of 8 places reached and 1 of 5 times beaten/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('tab', { name: /^Speed/ }).press('ArrowLeft');
+  await expect(page.getByRole('heading', { name: 'Run 1 km' })).toBeVisible();
+  await undo();
 
   await page.goto('/skills/swimming');
   await page.getByRole('button', { name: 'I swam 25 m' }).click();
@@ -105,6 +115,11 @@ test('the Navigation and map scenes tick steps and fill in', async ({ page }, in
   await expect(river).toBeVisible();
   await expect(river.locator('image[href="/swimming/evening-bells-sepia.jpg"]')).toHaveCount(1);
   await page.screenshot({ path: info.outputPath('swimming.png') });
+  await undo();
+  await page.getByRole('tab', { name: 'Strokes, 0 of 4' }).click();
+  await page.getByRole('button', { name: 'I did it' }).click();
+  await expect(page.getByRole('heading', { name: 'Swim 50 m backstroke' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /0 of 6 buoys reached and 1 of 4 strokes learned/ })).toBeVisible();
   await undo();
 });
 
@@ -322,7 +337,7 @@ test('finishing a whole skill earns a second, grand achievement, and pages you c
   await page.setViewportSize({ width: 390, height: 844 });
   await photo('both-phone');
   await page.goto('/skills/swimming');
-  await expect(page.getByRole('heading', { name: 'All done' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Distance: all done' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Achievement' })).toHaveCount(0);
   await photo('scene-phone');
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -425,6 +440,13 @@ test('fits a phone without sideways scrolling', async ({ page }, info) => {
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(844);
   const box = (await road.boundingBox())!;
   expect(box.height).toBeGreaterThan(box.width * 0.6);
+  // Half a laptop screen: no scrolling, and the button in view
+  await page.setViewportSize({ width: 611, height: 560 });
+  for (const path of ['/skills/running', '/skills/swimming']) {
+    await page.goto(path);
+    await expect(page.getByRole('button', { name: /^I (ran|swam)/ })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([611, 560]);
+  }
   // Navigation and its close-ups are exactly one screen: phones with or without the browser's bars, half a laptop screen, and an upright window.
   for (const [width, height] of [[390, 844], [390, 664], [360, 600], [611, 560], [950, 1000]]) {
     await page.setViewportSize({ width, height });

@@ -1,4 +1,5 @@
 import { Ribbon } from './RunningRoad';
+import { StrokesLine } from './StrokesLine';
 import styles from './swimmingRiver.module.css';
 
 type Point = readonly [x: number, y: number];
@@ -33,14 +34,14 @@ const line = (pts: readonly Point[]) =>
     return `${d}Q${px} ${py} ${(px + x) / 2} ${(py + y) / 2}`;
   }, '') + `L${pts.at(-1)![0]} ${pts.at(-1)![1]}`;
 
-function Buoy({ at: [x, y], state, k }: { at: Point; state: 'done' | 'next' | 'later'; k: number }) {
+export function Buoy({ at: [x, y], state, k, colour = RED }: { at: Point; state: 'done' | 'next' | 'later'; k: number; colour?: string }) {
   if (state === 'later')
     return <ellipse cx={x} cy={y} rx={7 * k} ry={2.4 * k} fill="none" stroke="#f3e6c4" strokeWidth={1.2 * k} strokeDasharray={`${2 * k} ${2 * k}`} />;
   return (
     <g transform={`translate(${x} ${y}) scale(${k})`}>
       <ellipse cx="1" cy="1" rx="11" ry="3.4" fill="#0c1612" opacity=".45" />
-      <path d="M-7 0Q0 -19 7 0Z" fill={state === 'done' ? RED : '#efe1bd'} stroke={INK} strokeWidth=".9" />
-      <path d="M-4.4 -6H4.4" stroke={state === 'done' ? '#efe1bd' : RED} strokeWidth="2" />
+      <path d="M-7 0Q0 -19 7 0Z" fill={state === 'done' ? colour : '#efe1bd'} stroke={INK} strokeWidth=".9" />
+      <path d="M-4.4 -6H4.4" stroke={state === 'done' ? '#efe1bd' : colour} strokeWidth="2" />
       <ellipse rx="9" ry="2.6" fill="none" stroke="#f3e6c4" strokeWidth=".7" opacity=".7" />
     </g>
   );
@@ -62,19 +63,19 @@ function Swimmer({ at: [x, y], k }: { at: Point; k: number }) {
 /**
  * Swimming: Levitan's river at sunset, swum out from the jetty to the monastery on the far shore. Water swum is in
  * full colour; further off the painting is still a sepia underpainting. Phones and tablets get more of the painting
- * above and below, cut to fill the room under the title.
+ * above and below, cut to fill the room under the title. The strokes are a second line, in blue.
  */
-export function SwimmingRiver({ names, done }: { /** The distances, one per buoy. */ names: readonly string[]; done: number }) {
+export function SwimmingRiver(props: { /** The distances, one per buoy. */ names: readonly string[]; done: number; /** Strokes learned. */ strokes: number }) {
   return (
     <>
       {/* CSS shows the one that suits the screen */}
-      <River names={names} done={done} />
-      <River names={names} done={done} tall />
+      <River {...props} />
+      <River {...props} tall />
     </>
   );
 }
 
-function River({ names, done, tall = false }: { names: readonly string[]; done: number; tall?: boolean }) {
+function River({ names, done, strokes, tall = false }: { names: readonly string[]; done: number; strokes: number; tall?: boolean }) {
   const [w, h] = PAINTING;
   const id = tall ? 'swimTall' : 'swimWide';
   // Wide: the shape of the other old maps (1136 by 560). Tall: the box sets the shape, around the swim.
@@ -91,7 +92,7 @@ function River({ names, done, tall = false }: { names: readonly string[]; done: 
       viewBox={view}
       preserveAspectRatio={tall ? 'xMidYMid slice' : undefined}
       role="img"
-      aria-label={`Levitan's painting Evening Bells, a river at sunset swum out towards a monastery, ${done} of ${STOPS.length} buoys reached.`}
+      aria-label={`Levitan's painting Evening Bells, a river at sunset swum out towards a monastery, ${done} of ${STOPS.length} buoys reached and ${strokes} of 4 strokes learned.`}
     >
       <defs>
         {/* The brushed edge is a picture, not a live SVG filter: Chrome kept stale copies of a filtered mask after a
@@ -120,6 +121,7 @@ function River({ names, done, tall = false }: { names: readonly string[]; done: 
           <Ribbon at={[0, 0]} text={names[i]} reached={i < done} phone={i === done || i === done - 1} />
         </g>
       ))}
+      <StrokesLine start={START} done={strokes} tall={tall} />
       <text className={styles.credit} x={tall ? 1500 : w - 24} y={tall ? 1580 : 380 + Math.round((w * 560) / 1136) - 20} fontSize={11 * k}>
         Evening Bells, Isaac Levitan, 1892
       </text>

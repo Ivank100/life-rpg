@@ -207,16 +207,45 @@
   margin: 4px 0 0;
 }
 
-.strip nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 26px;
-  color: var(--rubric);
-}
-
 .strip .goal h2 {
   font-family: var(--font-display);
   color: var(--rubric);
+}
+
+/* Running's and Swimming's two paths: each tab brings up its own next step */
+.tabs {
+  display: flex;
+  gap: 0 26px;
+}
+
+.tabs button {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2.5px solid transparent;
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--font-grenze), Georgia, serif; /* clear numbers */
+  font-size: 20px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabs button[aria-selected='true'] {
+  border-color: var(--rubric);
+  color: var(--rubric);
+  font-weight: 600;
+}
+
+.toList {
+  color: var(--rubric);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.toList:hover {
+  text-decoration: underline;
 }
 
 /* Running's heading: a red capital, and the level with its ink bar */
@@ -466,12 +495,8 @@
     font-size: 48px;
   }
 
-  .strip nav {
+  .tabs {
     width: 100%;
-  }
-
-  .strip .pathLink {
-    min-height: 36px;
   }
 
   /* The next feat, with its button beside it */
@@ -549,7 +574,6 @@
   }
 
   .won .strip h1,
-  .won .strip nav,
   .won .strip header > a,
   .won .allSteps summary {
     color: #f0cf7d;
@@ -623,12 +647,16 @@
     font-size: 42px;
   }
 
-  .strip nav {
-    gap: 0 14px;
+  .tabs {
+    gap: 0;
+    margin-top: 8px;
   }
 
-  .strip .pathLink {
-    font-size: 17px;
+  .tabs button {
+    flex: 1;
+    min-height: 44px;
+    border-bottom-color: #8d774f;
+    font-size: 18px;
   }
 
   /* Way back, title, map, next feat */
@@ -870,10 +898,6 @@
   }
 
   .strip header p,
-  .strip .pathLink {
-    font-size: 21px;
-  }
-
   .level {
     width: 300px;
   }
@@ -888,5 +912,68 @@
 
   .strip .goal h2 {
     font-size: 40px;
+  }
+}
+
+/* Running and Swimming in half a laptop screen: the level beside the title and the button beside the next step, so it all fits */
+@media (min-width: 601px) and (max-width: 900px) and (min-aspect-ratio: 1001/1000) {
+  .fills > .wholeMap {
+    position: relative;
+    overflow: hidden;
+    min-height: 44vw;
+  }
+
+  .fills header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .fills header > a,
+  .fills .tabs {
+    width: 100%;
+  }
+
+  .fills header > a {
+    padding-block: 0;
+    font-size: 20px;
+  }
+
+  .fills header h1 {
+    font-size: 46px;
+  }
+
+  .fills header .level {
+    width: 260px;
+  }
+
+  .fills header .level p,
+  .fills header .level .levelName {
+    width: auto;
+    font-size: 16px;
+    line-height: 1.15;
+  }
+
+  .fills .tabs {
+    margin-top: 2px;
+  }
+
+  .fills .goal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 20px;
+  }
+
+  .fills .goal h2 {
+    font-size: 32px;
+  }
+
+  .fills .claim {
+    grid-area: 1 / 2 / 3 / 3;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
   }
 }
