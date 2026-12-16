@@ -1,0 +1,195 @@
+/* Two columns, one per page; the gap is the two inner margins of a book page */
+.sheet {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-content: start;
+  gap: 30px 124px;
+  padding: 34px 62px;
+}
+
+.sheet h1 {
+  margin: 4px 0 0;
+  font: 600 72px/1 var(--font-display);
+}
+
+/* The bar stands on the title's baseline */
+.sheet > header + div {
+  align-self: end;
+  margin-bottom: 8px;
+}
+
+.sheet > section {
+  grid-column: 1 / -1;
+}
+
+.sheet h2 {
+  margin: 0 0 4px;
+  font: 600 38px/1.1 var(--font-display);
+}
+
+.sheet small {
+  font: 400 21px/1 var(--font-grenze), Georgia, serif;
+  color: var(--ink-soft);
+}
+
+.none {
+  margin: 0;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 124px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rows > li:nth-child(n + 3) {
+  border-top: 1px solid rgba(43, 33, 24, 0.28);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  gap: 0 18px;
+  align-items: center;
+  padding: 9px 0;
+  color: inherit;
+  font-family: var(--font-grenze), Georgia, serif; /* clear numbers: the goals are full of them */
+  font-size: 21px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.row:hover {
+  background: rgba(70, 42, 12, 0.13);
+}
+
+.row strong,
+.row strong + span {
+  display: block;
+}
+
+.row strong {
+  margin-bottom: 4px;
+  font: 600 33px/1 var(--font-display);
+  color: var(--rubric);
+}
+
+.row time {
+  font-size: 18px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.notYet,
+.notYet .row strong {
+  color: var(--ink-soft);
+}
+
+.notYet .seal {
+  filter: grayscale(1) contrast(0.7) brightness(1.12);
+  opacity: 0.5;
+}
+
+/* The badges' own shadow is too heavy for them this small */
+.seal img {
+  filter: drop-shadow(0 1px 1px rgba(40, 20, 5, 0.35));
+}
+
+@media (max-width: 1100px) {
+  .sheet,
+  .rows {
+    column-gap: 80px;
+  }
+
+  .sheet {
+    padding-inline: 40px;
+  }
+}
+
+@media (max-width: 900px) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 0;
+  }
+
+  .sheet h1 {
+    font-size: 48px;
+  }
+
+  .sheet > header + div {
+    margin: -10px 0 0;
+  }
+
+  .rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rows > li + li {
+    border-top: 1px solid rgba(43, 33, 24, 0.28);
+  }
+
+  .sheet h2 {
+    font-size: 30px;
+  }
+
+  .sheet small {
+    font-size: 18px;
+  }
+
+  .notYet {
+    margin-top: 8px;
+  }
+
+  .row {
+    grid-template-columns: 66px minmax(0, 1fr) auto;
+    gap: 0 12px;
+    padding-block: 8px;
+    font-size: 17px;
+  }
+
+  .row strong {
+    margin-bottom: 2px;
+    font-size: 26px;
+  }
+
+  .row time {
+    font-size: 15px;
+  }
+}
+
+/* Phones: the date goes under the goal */
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: 66px minmax(0, 1fr);
+  }
+
+  .seal {
+    grid-row: span 2;
+  }
+
+  .row > span:nth-child(2) {
+    align-self: end;
+  }
+
+  .row time {
+    grid-column: 2;
+    align-self: start;
+    margin-top: 2px;
+  }
+
+  .notYet .seal {
+    grid-row: auto;
+  }
+
+  .notYet .row > span:nth-child(2) {
+    align-self: center;
+  }
+}

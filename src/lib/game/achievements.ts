@@ -8,7 +8,7 @@
  * number shown is what the steps were worth.
  */
 import type { BoardView, ChessView } from './chess';
-import { findPath, findSkill, isFinished, pathXp, type DoneSteps, type HeroStat, type Skill } from './skills';
+import { CHESS, findPath, findSkill, isFinished, pathXp, skillHref, STAT_LIST, type DoneSteps, type HeroStat, type Skill } from './skills';
 import { levelInfo, type LevelInfo } from './xp';
 
 /** Titles by path id, then by skill id. Each has a badge: public/achievements/<id>.svg. */
@@ -81,7 +81,18 @@ export interface Achievement {
   grand: boolean;
 }
 
-export const ACHIEVEMENT_IDS = Object.keys(TITLES);
+/** Every achievement, stat by stat: each skill's paths, then its grand one. */
+export const ACHIEVEMENT_IDS: readonly string[] = STAT_LIST.flatMap((s) => s.skills).flatMap((skill) => {
+  const paths = skill.id === CHESS.id ? ['chess-online', 'chess-board'] : skill.paths.map((p) => p.id);
+  return paths.length > 1 ? [...paths, skill.id] : paths;
+});
+
+/** The page where an achievement is earned. */
+export function achievementHref(id: string): string {
+  if (id === 'chess-online') return '/chess/online';
+  if (id === 'chess-board') return '/chess/board';
+  return findPath(id) ? `/paths/${id}` : skillHref(findSkill(id)!.skill);
+}
 
 export function achievement(id: string): Achievement {
   const path = findPath(id)?.path;

@@ -110,7 +110,7 @@
   font-family: var(--font-grenze), Georgia, serif; /* clear numbers */
 }
 
-.levelLine {
+.progressLine {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: baseline;
@@ -120,16 +120,16 @@
   line-height: 1.2;
 }
 
-.levelLine p {
+.progressLine p {
   margin: 0;
 }
 
-.levelLine p:first-child {
+.progressLine p:first-child {
   font-size: 27px;
   color: var(--rubric);
 }
 
-.levelLine > span {
+.progressLine > span {
   grid-column: 1 / -1;
 }
 
@@ -165,11 +165,11 @@
     font-size: 21px;
   }
 
-  .levelLine {
+  .progressLine {
     font-size: 17px;
   }
 
-  .levelLine p:first-child {
+  .progressLine p:first-child {
     font-size: 22px;
   }
 

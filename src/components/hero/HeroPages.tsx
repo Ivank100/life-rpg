@@ -2,7 +2,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { findPath, isFinished, skillHref, type DoneSteps, type HeroStat, type HeroStatMeta, type HeroView, type Skill, type SkillView, type StatView } from '@/lib/game/skills';
+import { ACHIEVEMENT_IDS } from '@/lib/game/achievements';
 import type { LevelInfo } from '@/lib/game/xp';
+import { Seal } from '../achievements/Plaque';
 import { Back, Book, BookPage, InkBar, levelFraction, LevelLine, NextLevel } from '../book/Book';
 import styles from './hero.module.css';
 
@@ -19,8 +21,26 @@ function SkillIcon({ id }: { id: string }) {
   );
 }
 
-/** The first page: the hero's level on a knight's shield, and the four stats. */
-export function HeroPage({ name, hero }: { name: string; hero: HeroView }) {
+/** The way to the achievements: the three newest, or the first three in grey before there are any. */
+function AchievementsLink({ earned }: { earned: readonly string[] }) {
+  const shown = (earned.length ? earned : ACHIEVEMENT_IDS).slice(0, 3);
+  return (
+    <Link href="/achievements" className={styles.achievements}>
+      <span className={`${styles.newest} ${earned.length ? '' : styles.noneYet}`}>
+        {shown.map((id) => (
+          <Seal key={id} id={id} />
+        ))}
+      </span>
+      <strong>Achievements</strong>{' '}
+      <span>
+        {earned.length} of {ACHIEVEMENT_IDS.length}
+      </span>
+    </Link>
+  );
+}
+
+/** The first page: the hero's level on a knight's shield, the way to the achievements, and the four stats. */
+export function HeroPage({ name, hero, earned }: { name: string; hero: HeroView; /** Ids, the newest first. */ earned: readonly string[] }) {
   const digits = String(hero.level.level).length;
   return (
     <Book>
@@ -36,6 +56,7 @@ export function HeroPage({ name, hero }: { name: string; hero: HeroView }) {
           <h1>{name}</h1>
           <p className={styles.rank}>{hero.heroClass}</p>
           <NextLevel level={hero.level} />
+          <AchievementsLink earned={earned} />
         </section>
       </BookPage>
       <BookPage layout="center">

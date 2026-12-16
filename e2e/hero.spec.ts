@@ -405,7 +405,7 @@ test('every page fits a laptop window without scrolling', async ({ page }, info)
 
 test('fits a phone without sideways scrolling', async ({ page }, info) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  for (const path of ['/', '/stats/strength', '/skills/legs', '/skills/navigation', '/skills/running', '/skills/swimming', '/skills/geography', '/skills/thai', '/paths/mind-thai-survival', '/paths/mind-thai-script', '/paths/body-weighted-dips', '/paths/navigation-sun']) {
+  for (const path of ['/', '/achievements', '/stats/strength', '/skills/legs', '/skills/navigation', '/skills/running', '/skills/swimming', '/skills/geography', '/skills/thai', '/paths/mind-thai-survival', '/paths/mind-thai-script', '/paths/body-weighted-dips', '/paths/navigation-sun']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

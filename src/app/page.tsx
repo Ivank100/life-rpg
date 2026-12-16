@@ -16,5 +16,5 @@ export default function Home() {
 
 async function Hero() {
   const data = await getHero();
-  return data ? <HeroPage name={data.name} hero={data.hero} /> : <EmptySave />;
+  return data ? <HeroPage name={data.name} hero={data.hero} earned={[...data.earned.keys()]} /> : <EmptySave />;
 }

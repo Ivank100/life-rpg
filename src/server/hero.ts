@@ -25,7 +25,7 @@ export interface EarnedView {
   date: string;
 }
 
-/** Earned achievements, by path or skill id. */
+/** Earned achievements, by path or skill id, the newest first. */
 export type EarnedViews = ReadonlyMap<string, EarnedView>;
 
 export interface HeroData {
@@ -52,7 +52,10 @@ export const getHero = cache(async (): Promise<HeroData | null> => {
   const day = new Intl.DateTimeFormat('en-GB', { timeZone: row.timeZone, dateStyle: 'long' });
   const earned = STAT_LIST.flatMap((s) => s.skills)
     .flatMap((skill) => earnedIn(skill.id, skill.id === CHESS.id ? chessProgress(online, board) : skillProgress(skill, done)))
-    .map(({ id, xp, paths }): [string, EarnedView] => [id, { id, xp, date: day.format(Math.max(...paths.map((p) => Number(finishedAt.get(p))))) }]);
+    .map((e) => ({ ...e, at: Math.max(...e.paths.map((p) => Number(finishedAt.get(p)))) }))
+    // A whole skill is earned together with its last path: it goes first
+    .sort((a, b) => b.at - a.at || b.paths.length - a.paths.length)
+    .map(({ id, xp, at }): [string, EarnedView] => [id, { id, xp, date: day.format(at) }]);
 
   return {
     name: row.name.trim() || 'Nameless Hero',
