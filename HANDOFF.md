@@ -51,7 +51,152 @@ there is no undo there; copy a file before big changes, as the `*_roundN.cjs` fi
   ids** (`ranger`, `mage`...): saves store them. To retire an item, ask the owner what
   happens to people who bought it.
 
-## Next task: the owner's feedback on headwear (18 Dec)
+## Progress log
+
+- 18 Dec: shop committed and pushed (`hero-journal`, commit 6d9cb88). Drawings backed up to
+  `~/Documents/life-rpg-drawings-backup-2026-12-18/`.
+- 18 Dec: first fix of the headwear, **drawn but not yet in the app, waiting for the owner's
+  OK**. In `hero_gear.cjs` (the old version is `hero_gear_round9.cjs`):
+  - Star hat (`mage`): worn low down to the brows, a soft brim drooping past the ears, the
+    cone as wide as the skull, a shadow under the brim. Hair is hidden above y 70.
+  - Forest hood (`ranger`) is now a green **bandana** tied at the side with a feather and
+    tails; Nightblade hood (`shadow`) is a dark **head wrap** with the purple face mask.
+    Both use the new `kerchief()` helper (with `COVER`, `BAND`, `tails`, `knot`) just above
+    `HEAD`; neither touches the shoulders, so they mix with any chest piece.
+  - Pictures for the owner: `../reports/life-rpg-mockups/headwear-2026-12-18/`
+    (`before.png`, `after.png`, `after-close.png`). Preview any heads with
+    `node hero_heads_preview.cjs out.png mage,ranger knight,ranger` in the gen folder
+    (args: heads, chest pieces, optional SVG viewBox).
+  - Once approved: run `node hero_export.cjs` in the gen folder (Playwright's browser is
+    chromium_headless_shell-1228: set `CHROMIUM=~/.cache/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-linux64/chrome-headless-shell`),
+    rename the shop items in `STOCK` (e.g. 'Forest bandana', 'Nightblade wrap'), run
+    `npm run check` and the e2e tests. Then review the other hats (plague, knight, crown,
+    antlers, wolf...) for the same "pasted on" problem.
+
+- 18 Dec, owner's verdict on that first fix: **rejected**.
+  - Wizard hat still looks like a big thing balanced on the head, about to fall off, not
+    worn. (Likely causes: too big, a flat brim, no sign the head goes *into* it. Try a
+    smaller hat, the crown's band wrapping round and down over the temples, a slight
+    tilt, hair pushed out under the band.)
+  - Bandana and head wrap look like a do-rag: out of theme. Don't use cloth tied on the
+    head. For the ranger the owner suggests **a leather helmet/cap**, nothing crazy.
+  - They asked for **real research** of head items in World of Warcraft, Kingdom Come:
+    Deliverance and other medieval fantasy games before drawing (and felt it wasn't done).
+
+- 18 Dec, round 2 after research (Kingdom Come: padded coif, arming cap, felt hat,
+  kettle hat; WoW: leather helms with cheek guards, headbands; 15th-century archers:
+  boiled-leather caps, helmets held by a leather chin strap). Now in `hero_gear.cjs`,
+  **waiting for the owner's OK**, pictures `round2.png` and `round2-close.png` in
+  `headwear-2026-12-18/` (with the code that made them: `hats.py` applies `mage.js`,
+  `ranger.js`, `shadow.js` to a fresh copy of `hero_gear_round9.cjs`):
+  - Star hat: smaller; its band arches down over the temples so it wraps round the
+    head, brim follows the band and droops only at the sides.
+  - Ranger: a boiled-leather archer's cap, stitched panels, riveted brow band, flaps
+    over the ears and a strap under the chin.
+  - Shadow: a black quilted padded coif round head, ears and jaw, with the purple mask.
+
+- 18 Dec, round 2 **approved** by the owner, with one fix: helmets must hide long hair
+  (the leather cap showed it hanging behind). Ranger cap now uses `hair: 'peek'` like
+  the coif; hats and crowns still show hair. Exported into the app (`heroArt.js`,
+  `public/shop/head-*.webp`), saved as `hero_gear_round10.cjs`. Shop names: 'Archer’s
+  leather cap' (`ranger`), 'Nightblade coif' (`shadow`), Star hat unchanged.
+  `npm run check` and the shop e2e tests pass (e2e needs `CHROMIUM=`, see `CLAUDE.md`).
+  Not committed yet.
+- Next: look over the other hats (plague hat, plumed helm, crown, antlers, wolf's head,
+  winged/horned/wyvern helms, doom crown) for the same "pasted on" look, with the owner.
+- 18 Dec, the owner asked about Gemini image generation (they have a Gemini student
+  plan). Advice given: consumer plans don't include API access; generated images can't
+  stack into mix-and-match gear, so use Gemini for **reference/concept pictures** the
+  owner pastes in, and keep drawing gear as code.
+
+- 18 Dec: save reset at the owner's request (backup `data/backups/...-before-reset.db`).
+- 18 Dec: the owner made `~/Downloads/gemini_armor.webp` with Gemini (8 chest pieces from
+  a novice tunic to a dragonlord cuirass, in our ink-and-parchment style). Verdict given:
+  the style matches; it can't be pasted onto the hero (flat pictures, no body, wouldn't
+  line up), so use it as reference and draw the pieces in code. Missing in our shop:
+  the cheap early tier (tunic, leather brigandine, chainmail).
+- 18 Dec: **coins are too generous** (owner at level 11 could buy top-tier gear). Facts:
+  everything finished = 43,250 XP (paths 35,150, chess online 1,900, over the board
+  6,200) = hero level ~32. Level 11 = ~2,900 XP (7% of the game), level 20 = 13k (30%),
+  level 25 = 22.5k (52%), level 30 = 35k (81%). Whole shop costs 26,450 at 1 coin per
+  XP. A proposal to rescale coins/prices was made to the owner; see the next entry for
+  their decision. Owner's rule still: no level limits on items.
+
+- 18 Dec: the owner wants to try **Gemini (Nano Banana) for the art**, leaving Claude
+  the code. Kit made in `~/Documents/gemini-kit/`: `HOW-TO.md` (prompt and rules),
+  `1-base/` (plain man and woman on flat magenta #FF00FF, 1024x1024, rendered from
+  `hero()` with viewBox `-20 -90 440 900`; script `kit.cjs` beside it in the scratchpad
+  was not kept, it just calls `hero()` per picture), `2-style-examples/`, `3-results/`
+  (empty: the owner drops Gemini's pictures here). Plan: cut each piece out by
+  comparing with the base (pixels that differ, minus magenta), map it back into the
+  hero's coordinates and draw it as an `<image>` layer in the slot's place. Untested:
+  try one chest piece first. **Coin rescale still awaits the owner's answer** (coins =
+  XP/2, prices by tier 25-150 / 300-900 / 1,500-2,500 / 3,000-4,500).
+
+- 18 Dec: **first Gemini results** in `~/Downloads/Gemini_Generated_Image_*.jpeg`
+  (2048px JPEG, 6 unique: spear, quilted jack with leather pauldrons, leather
+  brigandine with skirt, blue-and-gold winged plate, blue crystal sword, dark scale
+  armour with spiked pauldrons). Pixel diff against `base-man.png` (fuzz 12%): face,
+  legs and background unchanged, only the item changed, so cutting out works. Note:
+  for chest pieces, cut by the torso+arms region, not only changed pixels, or the
+  belt/pouch left from the base leaves holes. JPEG edges need cleaning against magenta.
+  Women's versions still to make (from `base-woman.png`). Next: cut one piece out and
+  show it on the hero in the app, mixed with our helmets, before going further.
+
+- 18 Dec: **Gemini test tab built** in the shop ("Gemini (test)"): the 6 pieces, free to
+  try on, nothing bought. Code: `src/lib/game/geminiTest.ts` (list + `testLayer()`, an
+  SVG `<image>` over the hero at x -250, y -90, 900x900; on women slimmed 0.92 / weapon
+  moved 7.2), `ShopPage.tsx` (tab, `trial` state; a test piece removes our piece in its
+  slot), e2e test at the end of `e2e/shop.spec.ts`. Cut-outs in `public/shop/gemini/`
+  (`<id>.webp` full frame, `<id>-tile.webp` for the shelf), made with ImageMagick:
+  diff with the base (threshold 9%, open 2.5, close 14 for chests / 3 for weapons) times
+  "not magenta" (fuzz 22%), then copy-opacity. Known flaws: the spear carries the man's
+  bare hand and wrist wrap (shows over gloves); pieces were painted on the man, so on
+  women it's an approximation; long pieces sit over women's plain red skirt. Not
+  committed. Waiting for the owner's verdict before moving pieces into `STOCK`.
+
+- 18 Dec, owner: pieces "don't align, cuts in the armour", weapons "clip over the
+  hands". Causes and fixes: (1) holes where Gemini's piece looked like the base: chest
+  masks now have their holes flood-filled (`-fill gray50 -draw "color 0,0 floodfill"`),
+  clean now. (2) Gemini raised the arm to hold the spear/sword, so they can't overlay:
+  removed from the test tab. New way: `1-base/base-man-holding.png` and
+  `base-woman-holding.png` (hero holding our longsword); Gemini swaps only the sword;
+  the app draws the hero with the new empty weapon `grip` (closed fist, in
+  `hero_gear.cjs` WEAPON, exported; saved as `hero_gear_round11.cjs`) and the cut-out
+  (diff against the holding base) over it. HOW-TO and zip updated. Cut-outs must be
+  run in bash, not zsh (word splitting).
+
+- 18 Dec, **the holding-base method works**: the owner made a crystal sword from
+  `base-man-holding.png` (kept as `3-results/weapon-crystal-sword-man.jpeg`); the figure
+  didn't move at all. Cut out and put in the test tab as `crystal-sword`, worn with the
+  `grip` hand; fits both heroes, with gloves and other chest pieces (hers is the same
+  picture moved 7.2, so weapons need no woman's version). Script:
+  `~/Documents/gemini-kit/cut-weapon.py` (needs numpy, pillow, scipy in a venv). It also
+  removes the magenta tint from edges; the chest pieces still have that purple edge and
+  could get the same step. The pommel and guard outlines in it are traced by hand for
+  this sword: change them for the next weapon. Waiting for the owner's verdict.
+
+- 18 Dec, owner: the crystal sword is **approved** ("really well made"). The chest pieces
+  looked worn on top of the clothes, and gloves with flames/wings stuck out of the robe.
+  Both fixed, **waiting for the owner's look**:
+  - Chest pieces are now cut out whole (sleeves, belt, pouch) and drawn by `hero()` through
+    a new `paint` option: no tunic under them, gloves, weapons and hair over them. Scripts in
+    `~/Documents/gemini-kit/`: `blank.cjs` renders the hero without a tunic
+    (`1-base/blank-man.png`), `cut-chest.py` cuts against it and writes `<id>-m.webp`,
+    `<id>-f.webp` (hers: the man's picture narrowed) and shelf tiles. The earlier cut-outs
+    are in `old-cutouts/`. Small flaws left: a slightly ragged hem on the dark scale, and a
+    corner of bare skin at some of her sleeve ends; women's own pictures would fix hers.
+  - Under the wizard robe's wide sleeves, only the part of a glove below the hem is drawn
+    (`tucked` in `hero_gear.cjs`, saved as `hero_gear_round12.cjs`, exported).
+  - `npm run check` and the shop e2e tests pass. Not committed.
+
+- 18 Dec: the owner likes how it all looks; everything above is committed and pushed. They
+  keep making pieces in Gemini (kit in `~/Documents/gemini-kit/`). Still open: women's
+  versions of the chest pieces, moving pieces from the test tab into `STOCK` with prices,
+  the coin rescale. Drawings and kit backed up to
+  `~/Documents/life-rpg-drawings-backup-2026-12-18-evening/`.
+
+## The owner's feedback on headwear (18 Dec)
 
 Their words, summarised:
 1. **Hats don't sit on the head.** The wizard hat ("Star hat", id `mage`) worst of all:

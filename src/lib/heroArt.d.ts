@@ -14,6 +14,8 @@ export interface HeroArt {
   mark?: number;
   /** Pieces by name (`art` in lib/game/shop.ts); what's left out keeps the starting clothes. An unknown name throws. */
   wear?: { head?: string; body?: string; gloves?: string; boots?: string; weapon?: string };
+  /** A painted chest piece, as SVG from our own code, worn instead of a drawn one (lib/game/geminiTest.ts). */
+  paint?: string;
   cloth?: { shirt?: string; dress?: string };
 }
 /** The inside of an <svg> whose viewBox is `heroView(...)`. */

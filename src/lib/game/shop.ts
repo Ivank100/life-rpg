@@ -31,9 +31,9 @@ export interface ShopItem {
 /** By slot, the cheapest first: name in the drawing, name in the shop, price. */
 const STOCK: Readonly<Record<Slot, readonly (readonly [art: string, name: string, price: number])[]>> = {
   head: [
-    ['ranger', 'Forest hood', 75],
+    ['ranger', 'Archer’s leather cap', 75],
     ['knight', 'Plumed helm', 200],
-    ['shadow', 'Nightblade hood', 200],
+    ['shadow', 'Nightblade coif', 200],
     ['mage', 'Star hat', 250],
     ['wolf', 'Wolf’s head', 250],
     ['plague', 'Plague mask', 300],

@@ -79,7 +79,7 @@ export const BEARDS = ['None', 'Stubble', 'Moustache', 'Handlebar', 'Goatee', 'C
 export const MARKS = ['None', 'Freckles', 'Beauty mark', 'Rosy cheeks', 'Scar', 'War paint'];
 export const EYES = [['Brown', '#5f3a1c'], ['Hazel', '#8d6b2a'], ['Amber', '#c07f1d'], ['Green', '#4b8440'], ['Blue', '#3b7cb0'], ['Grey', '#7f8e95']];
 
-export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86', hair = '#5a3a20', eyes = EYES[0][1], cut = 0, beard = 0, mark = 0, wear = {}, only = '', cloth = {} } = {}) {
+export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86', hair = '#5a3a20', eyes = EYES[0][1], cut = 0, beard = 0, mark = 0, wear = {}, only = '', cloth = {}, paint = '' } = {}) {
   N = 0; // the same hero always gets the same ids, so the server's drawing matches the browser's
   const S = LOOKS[style], id = uid, ink = S.ink;
   const C = { shirt: '#e3d6b8', hose: '#6a5237', boot: '#4a2f1a', belt: '#5a3820', dress: '#7c3b2c', scarf: '#8e2f25', leather: '#6b4426', ...cloth };
@@ -503,7 +503,16 @@ export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86',
         + piece('M162 84Q202 68 244 84C246 112 238 138 222 152C206 162 186 164 172 150C162 132 158 110 162 84Z', '#7a5a3a', { depth: 0.6 }) + piece('M184 104C176 136 156 172 120 202C170 198 212 172 226 126C222 106 200 94 184 104Z', '#8d6a45', { depth: 0.8, lights: ['M184 124Q170 158 146 184'], folds: ['M222 130Q196 172 136 196'] }) + pen('M176 148l6 5M166 162l6 5M154 176l5 5M196 150l5 5M184 164l5 5', 1.8, 0.85)
         + [[180, 98], [226, 98]].map(([x, y]) => piece(balls([[x, y, 16]]), '#b98a3c', { depth: 0.3 }) + piece(balls([[x, y, 10.5]]), '#b3261e', { depth: 0.3, line: 2, glow: '#ff5a3a' }) + pen(`M${x - 5} ${y - 4}q3 -4 7 -3`, 2, 0.8, '#ffd9c8')).join('')
         + `<path d="M158 70Q204 100 248 70L246 92Q204 110 161 92Z" fill="#170a06" opacity=".55" filter="url(#${id}s)"/>` + fitHat(piece('M100 46C114 34 160 28 204 28C250 28 294 34 308 46C300 62 262 80 204 81C146 80 108 62 100 46Z', '#231f1e', { depth: 0.5 }) + piece('M154 46C152 16 162 -8 172 -14Q204 -26 238 -14C248 -6 256 16 254 46Q244 62 204 63Q164 62 154 46Z', '#2d2826', { depth: 0.7 }) + piece('M154 32Q166 47 204 48Q242 47 254 32L254 46Q244 64 204 65Q164 64 154 46Z', '#7a1f1f', { depth: 0.3 }), 0.84, 2) }),
-    ranger: () => { const h = hood('#3f5a34', '#1c130c', '#587a45', 0); return { ...h, over: h.over + trim('M104 203C106 208 108 210 112 212C136 226 166 234 200 236C236 234 266 226 292 210C296 207 299 204 299 200', 2.6) + piece('M200 183L209 194L200 206L191 194Z', GOLD, { depth: 0.3, line: 1.8 }) }; },
+    ranger: () => {
+      // A boiled-leather archer's cap: stitched panels, a riveted brow band, flaps over the ears and a strap under the chin
+      const L = '#7a5330', D = '#4e3220', flap = 'M156 84C150 102 151 122 158 138C163 142 170 141 173 136C168 120 166 102 168 86Z';
+      return { hair: 'peek', open: 'M154 92C158 80 172 72 202 72C232 72 246 80 250 92L250 100H154Z', shade: shade('M140 60H262V84Q202 98 140 86Z', 0.45),
+        over: pen('M165 134Q202 182 239 134', 4.2, 1) + pen('M165 134Q202 182 239 134', 2.2, 1, '#6b4426')
+          + pair(piece(flap, L, { depth: 0.6, folds: ['M160 100Q158 118 164 134'] }) + rivets([[164, 132]], 2.4))
+          + piece('M154 92C146 50 164 16 202 14C240 16 258 50 250 92C246 82 232 72 202 72C172 72 158 82 154 92Z', L, { depth: 0.8, lights: ['M176 30Q164 46 162 68'], folds: ['M202 16V70', 'M178 22Q166 48 170 74', 'M226 22Q238 48 234 74'] })
+          + pen('M198 22v6M198 36v6M198 50v6M206 22v6M206 36v6M206 50v6', 1.2, 0.7, '#c9a070')
+          + piece(ribbon('M154 92C158 80 172 70 202 70C232 70 246 80 250 92', 9, 9), D, { depth: 0.4, line: S.line * 0.8 }) + rivets([[162, 81], [182, 73], [202, 71], [222, 73], [242, 81]], 2.4) };
+    },
     knight: () => ({ inside: DARK, over: piece('M206 10C196 -16 212 -42 240 -42C272 -42 296 -12 294 30C292 64 284 92 270 118C270 88 266 52 248 28C236 14 220 8 206 10Z', '#a3302a', { folds: ['M218 -4Q256 -8 274 92', 'M222 -22Q272 -14 284 60', 'M238 10Q260 34 270 82'] }) + piece(SKULL, '#b3bcc0', { depth: 0.6, lights: ['M176 30Q163 50 161 74'], folds: ['M204 10Q209 34 205 60'] }) + piece('M146 72C152 48 174 38 202 38C232 38 254 48 260 70L250 82Q202 56 157 86Z', '#98a2a7', { depth: 0.5, lights: ['M164 62Q180 48 200 47'] }) + pen('M170 64L192 56M172 70L192 62M214 56L238 64M214 62L236 69', 2.6, 0.95) + trim('M157 85Q202 57 250 81', 2.6) + rivets([[155, 72], [250, 70]], 4) + trim('M162 139C156 112 159 96 164 88M239 86C239 104 236 128 225 150', 2.6) }),
     wolf: () => {
       const F = '#6e6459', F2 = '#8a7f70', side = (i, n) => { const t = 1 - i / (n - 1); return [153 - Math.sin(t * 3) * 3 - t * 8, 70 + t * 92, -9, 30, 5.5]; };
@@ -515,12 +524,14 @@ export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86',
           + tufts([[176, 18, -5, 20, 5], [190, 12, -2, 20, 5], [212, 12, 2, 20, 5], [226, 18, 5, 20, 5], [164, 40, -5, 18, 5], [238, 40, 5, 18, 5]], [F, '#7d7264'])
           + pair(`<path d="M170 46Q180 38 191 50Q180 55 170 46Z" fill="#e0a63a" stroke="${ink}" stroke-width="2"/><circle cx="182" cy="48" r="2.6" fill="#1a0d08"/>` + pen('M166 42Q180 32 193 46', 2.6, 0.9) + piece('M181 84L185 99L190 89Z', '#efe6cf', { depth: 0.1, line: 1.5 })) + piece('M191 78Q201 72 211 78Q210 89 201 91Q192 89 191 78Z', '#1f1613', { depth: 0.2 }) };
     },
-    mage: () => ({ hair: 'below', from: 44,
-      // The far side of the brim, seen past the head
-      inside: fitHat(piece('M96 50C120 66 150 78 200 80C252 78 284 66 310 48C300 78 262 98 202 98C142 98 106 80 96 50Z', '#141d40', { depth: 0.3 }), 0.8, -6),
-      shade: shade('M140 30H262V73Q236 84 200 85Q168 84 140 75Z', 0.42),
-      over: fitHat(piece('M92 46C104 34 146 26 202 26C260 26 302 32 314 44C308 58 282 70 254 77C236 82 220 84 200 84C180 84 164 82 148 78C122 71 98 60 92 46Z', '#22336a', { depth: 0.5, folds: ['M112 50Q136 62 152 64', 'M296 48Q272 60 254 63', 'M170 72L166 80', 'M236 71L241 78'] }) + trim('M93 48C100 61 124 71 148 78C164 82 180 84 200 84C220 84 236 82 254 77C282 70 306 59 313 46', 3.2)
-        + piece('M148 46C158 16 168 -18 184 -46C196 -70 226 -84 258 -70C242 -66 232 -56 236 -36C244 -6 254 22 259 45Q248 64 203 66Q158 64 148 46Z', '#2f4585', { folds: ['M186 -36Q206 -24 232 -32', 'M176 -8Q200 4 222 -2', 'M240 8Q230 22 236 38'] }) + piece('M152 34Q164 49 203 51Q244 49 255 32L260 47Q248 68 203 70Q158 68 147 48Z', '#7a2f55', { depth: 0.5 }) + [[190, -14, 8], [226, 12, 6], [178, 18, 5], [212, -44, 5]].map(([x, y, q]) => `<path d="M${x} ${y - q}L${x + q * 0.24} ${y - q * 0.24}L${x + q} ${y}L${x + q * 0.24} ${y + q * 0.24}L${x} ${y + q}L${x - q * 0.24} ${y + q * 0.24}L${x - q} ${y}L${x - q * 0.24} ${y - q * 0.24}Z" fill="#f2dc97" stroke="${ink}" stroke-width=".9"/>`).join('') + piece('M202 42L213 58L202 75L191 58Z', '#7fd4ff', { depth: 0.2, glow: '#7fd4ff' }) + pen('M202 42V75M191 58H213', 1, 0.5, '#f2fbff'), 0.8, -6) }),
+    mage: () => ({ hair: 'below', from: 66,
+      // Pulled down onto the head: the band curves down over the temples, the brim follows it and droops at the sides
+      shade: shade('M140 56H262V80Q202 92 140 82Z', 0.5),
+      over: piece('M112 98C120 80 140 66 160 62Q202 52 244 62C264 66 284 80 292 98C282 104 268 98 256 92C248 80 228 72 202 72C176 72 156 80 148 92C136 98 122 104 112 98Z', '#22336a', { depth: 0.5, folds: ['M124 92Q138 80 152 76', 'M280 92Q266 80 252 76'] }) + trim('M113 99C122 104 136 98 148 92C156 80 176 72 202 72C228 72 248 80 256 92C268 98 282 104 291 99', 2.8)
+        + piece('M154 72C158 40 168 4 184 -26C194 -46 216 -60 242 -52C230 -46 224 -36 226 -22C232 6 244 40 250 72Z', '#2f4585', { folds: ['M186 -16Q204 -8 228 -14', 'M172 14Q198 24 232 18', 'M238 24Q232 40 240 62', 'M168 50Q170 30 176 14'] })
+        + piece('M153 74C160 62 178 56 202 56C226 56 244 62 251 74C248 80 230 72 202 72C174 72 156 80 153 74Z', '#7a2f55', { depth: 0.5 })
+        + [[192, 0, 7], [222, 30, 5], [178, 34, 5], [214, -30, 4]].map(([x, y, q]) => `<path d="M${x} ${y - q}L${x + q * 0.24} ${y - q * 0.24}L${x + q} ${y}L${x + q * 0.24} ${y + q * 0.24}L${x} ${y + q}L${x - q * 0.24} ${y + q * 0.24}L${x - q} ${y}L${x - q * 0.24} ${y - q * 0.24}Z" fill="#f2dc97" stroke="${ink}" stroke-width=".9"/>`).join('')
+        + piece('M202 56L209 64L202 73L195 64Z', '#7fd4ff', { depth: 0.2, glow: '#7fd4ff' }) }),
     dragon: () => {
       const R = '#8f2a1c', K = '#33241f', BONE = '#e6d3a6';
       return { inside: DARK, over: pair(piece('M168 52C140 52 108 30 104 -14C102 -32 108 -46 118 -56C116 -30 128 -8 150 2C166 8 180 20 180 36Z', BONE, { depth: 0.7, folds: ['M112 4Q122 4 128 -8', 'M122 22Q134 18 140 4', 'M138 38Q150 30 154 14'] })) + piece(SKULL, R, { depth: 0.8, inner: grid([150, 4, 256, 164], 18, 14, ['#a32d20', '#93261b', '#b33a28', '#861f18']) }) + trim(EDGE, 3.2)
@@ -534,9 +545,12 @@ export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86',
         + piece('M203 -14C212 4 216 30 214 58L203 92L192 58C190 30 194 4 203 -14Z', BONE, { depth: 0.5, folds: ['M196 18Q203 24 211 18', 'M194 36Q203 43 213 36', 'M194 54Q203 62 213 54'] }) + piece('M203 24L209 35L203 47L197 35Z', '#c9f06a', { depth: 0.1, glow: '#a6e05a' }) };
     },
     shadow: () => {
-      // The mask is wound round the nose and jaw and tucked in at the neck
+      // A padded coif quilted in black, round the head, ears and jaw, with the mask wound over nose and mouth
+      const FACE = 'M222 150C234 142 242 128 242 106C244 86 234 74 202 72C170 74 160 86 162 106C162 128 170 142 182 150Z';
       const mask = piece('M160 106Q178 111 189 101Q206 111 239 101C238 124 232 138 224 150L216 188L184 188L174 150C164 138 160 122 160 106Z', '#5b3a78', { depth: 0.7, folds: ['M163 116Q190 127 236 112', 'M166 130Q196 143 231 126', 'M174 146Q200 158 224 144', 'M180 164Q200 174 220 162', 'M189 103Q184 110 186 118'] });
-      return { ...hood('#2b2932', '#120e14', '#6a4a8c', 12, mask), masked: true };
+      return { hair: 'peek', open: FACE, masked: true, shade: shade('M140 60H262V90Q202 100 140 90Z', 0.4),
+        over: piece(`M150 96C140 50 162 12 202 12C242 12 264 50 254 96C256 124 250 148 238 170Q202 182 166 170C154 148 148 124 150 96Z${FACE}`, '#2b2932', { depth: 0.8, folds: ['M202 14V70', 'M182 16Q166 40 166 74', 'M222 16Q238 40 238 74', 'M164 16Q148 50 152 100', 'M240 16Q256 50 252 100', 'M154 112Q156 144 168 166', 'M250 112Q248 144 236 166'] })
+          + pen(FACE, 2.4, 0.8, '#4a4656') + mask };
     },
     paladin: () => {
       const I = '#e4e0d2', GL = '#8fe0ff', wing = piece('M236 74C262 50 290 14 304 -20C312 10 308 34 296 54C306 50 316 48 324 48C316 68 300 82 284 90C292 90 298 92 302 94C286 110 260 110 240 100Z', GOLD, { depth: 0.5, folds: ['M246 80Q278 52 302 2', 'M248 90Q280 78 312 56', 'M248 98Q272 98 290 96'] });
@@ -562,6 +576,8 @@ export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86',
   const foot = piece('M86 752H104L101 780L95 798L89 780Z', GOLD, { depth: 0.3 }), grip = piece('M87 372H103V468H87Z', '#2c2748', { depth: 0.3 }) + pen('M88 384L102 376M88 400L102 392M88 416L102 408M88 432L102 424M88 448L102 440M88 464L102 456', 2, 0.9, '#d9a83c') + trim('M86 371H104M86 469H104', 3.4);
   const cuff = (y) => piece(`M84 ${y}H106L103 ${y + 18}H87Z`, GOLD, { depth: 0.3 });
   const WEAPON = (n) => ({
+    // Nothing in the hand, closed as if holding something: a picture (the Gemini test) adds the weapon
+    grip: () => ({ back: '', front: '' }),
     frostbite: () => ({ front: piece('M82 472L114 472L118 536L108 552L122 594L110 618L116 690L98 800L84 700L90 644L76 612L88 570L78 530Z', '#8fd0ee', { depth: 0.2, glow: '#9fe0ff' }) + `<path d="M82 472L98 472L98 800L84 700L90 644L76 612L88 570L78 530Z" fill="#e4f7ff" opacity=".7"/>` + pen('M98 480V780M98 552L108 552M98 570L88 570M98 618L110 618M98 644L90 644', 1.5, 0.55, '#3f7ba6') + piece('M92 398H104V462H92Z', '#e8e2d4', { depth: 0.1 }) + pen('M92 410L104 416M92 424L104 430M92 438L104 444', 1.8, 0.8, '#5f8fb4') + piece('M98 450L56 430L76 454L44 466L82 474L98 490L114 474L152 466L120 454L140 430Z', '#cdeefb', { depth: 0.3 }) + piece('M98 372L108 388L98 404L88 388Z', '#8fd0ee', { depth: 0.2 }) }),
     storm: () => {
       const bolt = piece('M86 130L52 96L66 92L38 40L80 80L68 86L92 116Z', '#e8b93c', { depth: 0.3 });
@@ -673,25 +689,28 @@ export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86',
       torso: piece(P.torso, C.shirt, { folds: ['M150 236Q158 270 152 310', 'M248 234Q240 270 248 312', 'M176 356Q170 410 160 468', 'M206 356Q210 410 204 474', 'M236 354Q246 400 252 462'] }) + piece('M138 222L156 210L266 324L254 340Z', C.leather, { depth: 0.3 }),
       collar: beltAt(330) + pouch + cowl,
     };
-    const body = { ...none, ...(wear.body ? BODY(wear.body) : PLAIN) };
+    // `paint`: a painted chest piece (an <image>) instead of a drawn one, over a body without a tunic
+    const body = { ...none, ...(paint ? { bare: true } : wear.body ? BODY(wear.body) : PLAIN) };
     const wrap = piece('M88 356L122 360L112 400L86 396Z', C.leather, { depth: 0.4 }) + pen('M89 368L119 372M88 380L116 384', 1.6, 0.7);
     // Hers: narrower across the shoulders, in at the waist, out again at the hips
     const fit = (x) => (body.plain ? slim(x) : W ? bendAll(x, ([a, b]) => [200 + (a - 200) * lerp([[170, 0.92], [235, 0.93], [318, 0.86], [345, 0.87], [430, 0.99], [800, 0.95]], b), b]) : x);
     const arm = body.plain ? rolled : piece(P.foreR, body.sleeve || C.shirt, { depth: 0.6, over: body.sleeveOver || '' }) + piece(P.armR, body.sleeve || C.shirt, { folds: body.sleeveOver ? [] : ['M108 262Q122 270 140 262', 'M102 290Q116 300 134 288'], over: body.sleeveOver || '' });
-    const bare = piece(P.foreR, skin, { depth: 0.6 }) + piece(P.armR, skin, { depth: 0.8, folds: ['M106 262Q122 272 140 260'] });
+    const bare = piece(P.foreR, skin, { depth: 0.6 }) + (paint ? '' : piece(P.armR, skin, { depth: 0.8, folds: ['M106 262Q122 272 140 260'] }));
     const head = wear.head ? HEAD(wear.head) : null, arms = wear.weapon ? WEAPON(wear.weapon) : null;
     // Weapons keep their shape (a staff must stay straight), so they're only moved to where this body's hand is
     const hold = (x, dx) => raw(bendAll(x, ([a, b]) => [a + dx, b]));
     const inHand = (x) => (x ? hold(x, W ? 7.2 : 0) : ''), inOther = (x) => (x ? hold(x, W ? -6.8 : 0) : '');
-    const glove = wear.gloves ? GLOVES(wear.gloves) : null, palm = glove?.hand || skin, back = glove?.over || '', cuff = glove ? glove.cuff : wrap, wide = wear.body === 'mage';
+    const glove = wear.gloves ? GLOVES(wear.gloves) : null, palm = glove?.hand || skin, back = glove?.over || '', cuff = glove ? glove.cuff : wrap, wide = !paint && wear.body === 'mage';
+    // Under wide sleeves only what comes out below the hem shows: no flames, wings or spikes through the sides
+    const tucked = glove && wide ? `<clipPath id="${id}c9000001"><path d="M-99 390H499V500H-99Z"/></clipPath><g clip-path="url(#${id}c9000001)">${cuff}</g>` : cuff;
     const item = { boots: () => feet(BOOTS(wear.boots)), gloves: () => { const g = hangHand(97, 402, palm) + cuff + back; return g + bendAll(g, ([a, b]) => [276 - a, b]).replace(/(id="|#)(h\d+c\d+)/g, '$1$2w'); }, body: () => `<path d="M160 168Q200 158 242 168L236 206Q200 236 166 206Z" fill="#1c130c"/>` + slim(both(body.bare ? '' : arm)) + fit(body.low) + slim(both(body.arms)) + fit(body.torso) + fit(body.collar) + fit(both(body.top)) + fit(body.last || ''), head: () => (head.inside || '') + head.over, weapon: () => inHand(arms.back) + inHand(arms.front) + inOther(arms.other) }[only];
     if (item) figure = item();
     else {
       const covered = (x) => (!head || head.hair === 'all' ? x : head.hair === 'below' ? `<clipPath id="${id}below"><path d="M-99 ${head.from ?? 62}H499V999H-99Z"/></clipPath><g clip-path="url(#${id}below)">${x}</g>`.replace(/(id="|#)(h\d+below)/g, `$1$2${N++}`) : '');
       const noBeard = head?.masked, hairIn = head?.hair === 'peek' ? `<clipPath id="${id}open"><path d="${head.open || OPEN}"/></clipPath><g clip-path="url(#${id}open)">${peek}</g>` : '';
       const chin = head && head.hair === 'peek' && !noBeard && beard > 8 ? `<linearGradient id="${id}fade" gradientUnits="userSpaceOnUse" x1="0" y1="134" x2="0" y2="166"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}chin" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="500"><path d="M-99 -99H499V999H-99Z" fill="url(#${id}fade)"/></mask><g mask="url(#${id}chin)">${beards}</g>`.replace(/(id="|#)(h\d+c\d+)/g, '$1$2v') : '';
-      figure = inHand(arms?.back) + slim(both((body.bare ? bare : arm) + (glove && !wide ? '' : cuff)) + (arms ? '' : hangHand(97, 402, palm) + back) + (arms?.other ? '' : other(hangHand(97, 402, palm) + back)) + legs(body.hose || C.hose, body.boot || C.boot) + (wear.boots ? feet(BOOTS(wear.boots)) : '')) + fit(body.low) + covered(backHair) + slim(both(body.arms + (glove && !wide ? cuff : ''))) + (arms ? inHand(arms.front) + slim(fist(97, 402, palm) + back) : '') + (arms?.other ? inOther(arms.other) + slim(other(fist(97, 402, palm) + back)) : '')
-        + fit(body.torso) + neck + fit(body.collar) + fit(both(body.top)) + fit(body.last || '') + (head ? head.inside || '' : '') + (head && !['below', 'all'].includes(head.hair) || (W && HAIRS.f[cut] === 'Linen cap') ? '' : ear)
+      figure = inHand(arms?.back) + slim(both((body.bare ? bare : arm) + (glove && !wide ? '' : tucked)) + (arms ? '' : hangHand(97, 402, palm) + back) + (arms?.other ? '' : other(hangHand(97, 402, palm) + back)) + legs(body.hose || C.hose, body.boot || C.boot) + (wear.boots ? feet(BOOTS(wear.boots)) : '')) + fit(body.low) + covered(backHair) + (paint ? neck + raw(paint) : '') + slim(both(body.arms + (glove && !wide ? cuff : ''))) + (arms ? inHand(arms.front) + slim(fist(97, 402, palm) + back) : '') + (arms?.other ? inOther(arms.other) + slim(other(fist(97, 402, palm) + back)) : '')
+        + fit(body.torso) + (paint ? '' : neck) + fit(body.collar) + fit(both(body.top)) + fit(body.last || '') + (head ? head.inside || '' : '') + (head && !['below', 'all'].includes(head.hair) || (W && HAIRS.f[cut] === 'Linen cap') ? '' : ear)
         + (W ? covered(frontHair) + face + marks + covered(topHair) : face + (noBeard ? '' : beards) + covered(topHair) + covered(frontHair)) + hairIn + (head ? (head.shade || '') + head.over : '') + chin;
     }
   }

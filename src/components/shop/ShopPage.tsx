@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { useMemo, useState, useTransition } from 'react';
 import type { ActionResult } from '@/lib/actionResult';
 import { lookArt, type HeroLook } from '@/lib/game/look';
+import { GEMINI_TEST, testLayer, testPicture, type TestItem } from '@/lib/game/geminiTest';
 import { findItem, gearArt, itemPicture, SETS, SHOP, SLOT_NAMES, SLOTS, type Gear, type ShopItem, type Slot } from '@/lib/game/shop';
 import { hero, heroView } from '@/lib/heroArt';
 import { buyItemAction, takeOffAction, wearItemAction } from '@/server/actions/shop';
@@ -30,7 +31,9 @@ const words = (slot: Slot) => WORDS[slot === 'weapon' ? 'weapon' : 'clothes'];
 const amount = (n: number) => n.toLocaleString('en-US');
 
 export function ShopPage({ name, look, gear, owned, coins }: Props) {
-  const [slot, setSlot] = useState<Slot>('head');
+  const [slot, setSlot] = useState<Slot | 'gemini'>('head');
+  // The Gemini test tab: free to try on, nothing to buy
+  const [trial, setTrial] = useState<TestItem | null>(null);
   const [pickedId, setPicked] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [busy, start] = useTransition();
@@ -49,19 +52,26 @@ export function ShopPage({ name, look, gear, owned, coins }: Props) {
     setPicked(item.id);
     if (has(item) && !wears(item)) run(() => wearItemAction(item.id));
   };
-  const open = (next: Slot) => {
+  const open = (next: Slot | 'gemini') => {
     setSlot(next);
     setPicked(null);
+    setTrial(null);
     setError('');
   };
 
   // What's worn, with the item being tried on over it
   const tried = picked && !has(picked) ? picked : undefined;
-  const worn = JSON.stringify(gearArt(tried ? { ...gear, [tried.slot]: tried.id } : gear));
+  const both: Gear = tried ? { ...gear, [tried.slot]: tried.id } : gear;
+  // A test piece takes its slot's place
+  const shown = trial ? Object.fromEntries(Object.entries(both).filter(([key]) => key !== trial.slot)) : both;
+  const worn = JSON.stringify(gearArt(shown));
+  const layer = trial ? testLayer(trial, look.sex) : '';
+  const holds = trial?.slot === 'weapon';
   const figure = useMemo(() => {
-    const wear = JSON.parse(worn);
-    return { drawing: { __html: hero({ ...lookArt(look), wear }) }, view: heroView('story', false, wear).join(' ') };
-  }, [look, worn]);
+    // A test weapon goes into an empty, closed hand
+    const wear = { ...JSON.parse(worn), ...(holds ? { weapon: 'grip' } : {}) };
+    return { drawing: { __html: hero({ ...lookArt(look), wear, paint: holds ? '' : layer }) + (holds ? layer : '') }, view: heroView('story', false, wear).join(' ') };
+  }, [look, worn, layer, holds]);
 
   return (
     <Book>
@@ -71,7 +81,13 @@ export function ShopPage({ name, look, gear, owned, coins }: Props) {
           {/* Our own drawing: it only gets colours, numbers and names from fixed lists */}
           <svg viewBox={figure.view} aria-hidden="true" dangerouslySetInnerHTML={figure.drawing} />
           <div className={styles.card} aria-live="polite">
-            {picked ? (
+            {trial ? (
+              <>
+                <h2>{trial.name}</h2>
+                <p>Painted by Gemini: a test, free to try on</p>
+                {look.sex === 'f' && trial.slot === 'body' && <p>Made for the man’s figure so far</p>}
+              </>
+            ) : picked ? (
               <>
                 <h2>{picked.name}</h2>
                 {picked.set && (
@@ -126,9 +142,24 @@ export function ShopPage({ name, look, gear, owned, coins }: Props) {
                 {SLOT_NAMES[s]}
               </button>
             ))}
+            <button type="button" aria-pressed={slot === 'gemini'} onClick={() => open('gemini')}>
+              Gemini (test)
+            </button>
           </div>
           <div className={styles.room}>
-            <ul key={slot} className={styles.shelf} aria-label={SLOT_NAMES[slot]}>
+            {slot === 'gemini' ? (
+              <ul key={slot} className={styles.shelf} aria-label="Gemini (test)">
+                {GEMINI_TEST.map((item) => (
+                  <li key={item.id}>
+                    <button type="button" className={item.id === trial?.id ? styles.picked : ''} onClick={() => setTrial(item.id === trial?.id ? null : item)}>
+                      <Image src={testPicture(item, look.sex)} alt="" width={340} height={340} unoptimized />
+                      <span>{item.name}</span> <em className={styles.yours}>{item.id === trial?.id ? 'Trying on' : 'Try on'}</em>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul key={slot} className={styles.shelf} aria-label={SLOT_NAMES[slot]}>
               {SHOP.filter((item) => item.slot === slot).map((item) => (
                 <li key={item.id}>
                   <button type="button" className={`${item.id === pickedId ? styles.picked : ''} ${!has(item) && coins < item.price ? styles.dear : ''}`} onClick={() => tap(item)}>
@@ -145,7 +176,8 @@ export function ShopPage({ name, look, gear, owned, coins }: Props) {
                   </button>
                 </li>
               ))}
-            </ul>
+              </ul>
+            )}
           </div>
         </div>
       </div>

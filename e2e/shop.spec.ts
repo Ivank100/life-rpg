@@ -37,14 +37,14 @@ test('try an item on, buy it, take it off and wear it again', async ({ page }) =
   const plain = await hero.innerHTML();
 
   // Trying on changes the picture but not the save
-  await page.getByRole('button', { name: 'Forest hood' }).click();
-  await expect(page.getByRole('heading', { name: 'Forest hood' })).toBeVisible();
+  await page.getByRole('button', { name: 'Archer’s leather cap' }).click();
+  await expect(page.getByRole('heading', { name: 'Archer’s leather cap' })).toBeVisible();
   expect(await hero.innerHTML()).not.toBe(plain);
   expect(savedGear()).toEqual({});
 
   await page.getByRole('button', { name: 'Buy for' }).click();
   await expect(page.getByRole('button', { name: 'Take off' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Forest hood Wearing' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Archer’s leather cap Wearing' })).toBeVisible();
   expect(await coins()).toBe(before - 75);
   expect(savedGear()).toEqual({ head: 'head-ranger' });
 
@@ -55,10 +55,10 @@ test('try an item on, buy it, take it off and wear it again', async ({ page }) =
   // Tapping something you own wears it straight away
   await page.getByRole('button', { name: 'Boots', exact: true }).click();
   await page.getByRole('button', { name: 'Head', exact: true }).click();
-  await page.getByRole('button', { name: 'Forest hood Wear' }).click();
-  await expect(page.getByRole('button', { name: 'Forest hood Wearing' })).toBeVisible();
+  await page.getByRole('button', { name: 'Archer’s leather cap Wear' }).click();
+  await expect(page.getByRole('button', { name: 'Archer’s leather cap Wearing' })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Forest hood Wearing' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Archer’s leather cap Wearing' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -93,4 +93,17 @@ test('the shop fits: no page scroll on laptops, none sideways anywhere, and the 
     if (width > 900) expect(size[1], `${height} tall`).toBeLessThanOrEqual(0);
     await expect(page.getByRole('heading', { name: 'Phoenix bow' })).toBeInViewport({ ratio: 1 });
   }
+});
+
+test('the Gemini test tab tries its pieces on for free', async ({ page }) => {
+  await page.goto('/shop');
+  await page.getByRole('button', { name: 'Gemini (test)' }).click();
+  await page.getByRole('button', { name: /^Leather brigandine/ }).click();
+  await expect(page.getByRole('heading', { name: 'Leather brigandine' })).toBeVisible();
+  await expect(page.getByText('Painted by Gemini: a test, free to try on')).toBeVisible();
+  await expect(page.locator('svg image[href^="/shop/gemini/brigandine-"]')).toHaveCount(1);
+  await page.getByRole('button', { name: /^Crystal sword/ }).click();
+  await expect(page.locator('svg image[href="/shop/gemini/crystal-sword.webp"]')).toHaveCount(1);
+  await page.getByRole('button', { name: /^Crystal sword/ }).click();
+  await expect(page.locator('svg image')).toHaveCount(0);
 });

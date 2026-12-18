@@ -23,7 +23,7 @@ it in a sentence or two.
 - `npm run dev`: dev server on http://127.0.0.1:3000 (bound to localhost on purpose: there is no login)
 - `npm run check`: typecheck + lint + tests; run before calling work done
 - `npm test` / `npm run test:watch`: Vitest (game logic, DB store functions against an in-memory DB)
-- `npm run test:e2e`: Playwright end-to-end tests in `e2e/` (builds the app, serves it on :3210 with a fresh demo DB at `data/e2e.db`; never touches the real save). Playwright is pinned to 1.62.1 because that matches the browser cached in `~/.cache/ms-playwright`.
+- `npm run test:e2e`: Playwright end-to-end tests in `e2e/` (builds the app, serves it on :3210 with a fresh demo DB at `data/e2e.db`; never touches the real save). Playwright 1.62.1 wants browser build 1234 but `~/.cache/ms-playwright` has 1228, so run with `CHROMIUM=~/.cache/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-linux64/chrome-headless-shell` (read by `playwright.config.ts` and `hero_export.cjs`), or `npx playwright install chromium`.
 - `npm run build && npm start`: production build and server
 - `npm run db:generate`: after editing `src/db/schema.ts`, write a new SQL migration into `drizzle/`
 - `npm run db:migrate`: apply migrations (also happens automatically when the app opens the DB)
