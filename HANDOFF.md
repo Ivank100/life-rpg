@@ -218,6 +218,15 @@ there is no undo there; copy a file before big changes, as the `*_roundN.cjs` fi
 - 18 Dec, owner: keep both clubs. **More items and more variety is better** for the shop:
   don't trim similar pieces. The weapons above are committed and pushed.
 
+- 18 Dec: **third Gemini batch in the test tab**: riveted brigandine, padded gambeson,
+  bearded axe, flanged mace and the first helmet, a kettle hat (15 pieces now). Helmets go to
+  `hero()` as `topped` with `wear.head: 'painted'`: hair hidden, the hero's own face and
+  beard in the opening (one opening for all so far, traced for the kettle hat).
+  `cut-head.py` is new; chest pieces painted with the sword in hand are cut against
+  `1-base/blank-man-holding.png` (`blank.cjs out.png holding`). Drawing saved as
+  `hero_gear_round14.cjs`. `npm run check` and the shop e2e tests pass. Committed and pushed.
+  Still waiting on the owner: coin rescale and prices, then moving pieces into `STOCK`.
+
 ## The owner's feedback on headwear (18 Dec)
 
 Their words, summarised:

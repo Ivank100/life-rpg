@@ -104,7 +104,7 @@ test('the Gemini test tab tries its pieces on for free', async ({ page }) => {
   await expect(page.locator('svg image[href^="/shop/gemini/brigandine-"]')).toHaveCount(1);
   await page.getByRole('button', { name: /^Crystal sword/ }).click();
   await expect(page.locator('svg image[href="/shop/gemini/crystal-sword.webp"]')).toHaveCount(1);
-  for (const [name, file] of [['Hatchet', 'hatchet'], ['Crossbow', 'crossbow']]) {
+  for (const [name, file] of [['Hatchet', 'hatchet'], ['Kettle hat', 'kettle-hat'], ['Crossbow', 'crossbow']]) {
     await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
     await expect(page.locator(`svg image[href="/shop/gemini/${file}.webp"]`)).toHaveCount(1);
   }

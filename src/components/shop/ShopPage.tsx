@@ -66,13 +66,13 @@ export function ShopPage({ name, look, gear, owned, coins }: Props) {
   const shown = trial ? Object.fromEntries(Object.entries(both).filter(([key]) => key !== trial.slot)) : both;
   const worn = JSON.stringify(gearArt(shown));
   const layer = trial ? testLayer(trial, look.sex) : '';
-  const grip = trial?.slot === 'weapon' ? (trial.grip ?? 'grip') : '', wide = trial?.wide;
+  const trialSlot = trial?.slot, grip = trial?.grip ?? 'grip', wide = trial?.wide;
   const figure = useMemo(() => {
     // A test weapon goes into a closed hand
-    const wear = { ...JSON.parse(worn), ...(grip ? { weapon: grip } : {}) };
+    const wear = { ...JSON.parse(worn), ...(trialSlot === 'weapon' ? { weapon: grip } : trialSlot === 'head' ? { head: 'painted' } : {}) };
     const [x, y, width, height] = heroView('story', false, wear), more = wide ? 56 : 0;
-    return { drawing: { __html: hero({ ...lookArt(look), wear, ...(grip ? { held: layer } : { paint: layer }) }) }, view: [x - more, y, width + more * 2, height].join(' ') };
-  }, [look, worn, layer, grip, wide]);
+    return { drawing: { __html: hero({ ...lookArt(look), wear, ...(trialSlot === 'weapon' ? { held: layer } : trialSlot === 'head' ? { topped: layer } : { paint: layer }) }) }, view: [x - more, y, width + more * 2, height].join(' ') };
+  }, [look, worn, layer, trialSlot, grip, wide]);
 
   return (
     <Book>

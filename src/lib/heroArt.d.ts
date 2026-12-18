@@ -18,6 +18,8 @@ export interface HeroArt {
   paint?: string;
   /** A painted weapon, the same way: drawn under the fingers of `wear.weapon` 'grip' (straight) or 'slant' (axes). */
   held?: string;
+  /** A painted helmet, the same way, for `wear.head` 'painted'. */
+  topped?: string;
   cloth?: { shirt?: string; dress?: string };
 }
 /** The inside of an <svg> whose viewBox is `heroView(...)`. */

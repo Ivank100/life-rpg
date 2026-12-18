@@ -79,7 +79,7 @@ export const BEARDS = ['None', 'Stubble', 'Moustache', 'Handlebar', 'Goatee', 'C
 export const MARKS = ['None', 'Freckles', 'Beauty mark', 'Rosy cheeks', 'Scar', 'War paint'];
 export const EYES = [['Brown', '#5f3a1c'], ['Hazel', '#8d6b2a'], ['Amber', '#c07f1d'], ['Green', '#4b8440'], ['Blue', '#3b7cb0'], ['Grey', '#7f8e95']];
 
-export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86', hair = '#5a3a20', eyes = EYES[0][1], cut = 0, beard = 0, mark = 0, wear = {}, only = '', cloth = {}, paint = '', held = '' } = {}) {
+export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86', hair = '#5a3a20', eyes = EYES[0][1], cut = 0, beard = 0, mark = 0, wear = {}, only = '', cloth = {}, paint = '', held = '', topped = '' } = {}) {
   N = 0; // the same hero always gets the same ids, so the server's drawing matches the browser's
   const S = LOOKS[style], id = uid, ink = S.ink;
   const C = { shirt: '#e3d6b8', hose: '#6a5237', boot: '#4a2f1a', belt: '#5a3820', dress: '#7c3b2c', scarf: '#8e2f25', leather: '#6b4426', ...cloth };
@@ -494,6 +494,9 @@ export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86',
   /** Hats are drawn large, then sized to the skull: the crown as wide as the hair, the brim about twice that. */
   const fitHat = (x, k, dy) => bendAll(x, ([a, b]) => [202 + (a - 202) * k, (b < 40 ? 40 + (b - 40) * 0.94 : 40 + (b - 40) * 0.84) + dy]);
   const HEAD = (n) => ({
+    // A painted helmet (`topped`, an <image>) with an opening for the hero's own face
+    painted: () => ({ hair: 'peek', open: 'M165 93H232V130L222 152L196 164L172 150L164 124Z', shade: shade('M140 70H262V98Q202 106 140 98Z', 0.4),
+      inside: '<path d="M162 84H234V139L223 156L210 162L196 165L181 162L173 152L163 136Z" fill="#a3977c"/>', over: raw(topped) }),
     crown: () => {
       const jewel = (x, y, c, q = 6) => piece(`M${x} ${y - q * 1.3}L${x + q} ${y}L${x} ${y + q * 1.3}L${x - q} ${y}Z`, c, { depth: 0.2, line: 1.7 });
       return { hair: 'all', shade: shade('M140 40H262V78Q202 102 140 80Z', 0.34), inside: piece('M154 48Q202 24 250 48L250 60Q202 40 154 60Z', '#8a6428', { depth: 0.2 }), over: piece('M152 66L142 14L168 40L178 0L200 34L224 -2L234 38L262 12L252 66Q202 86 152 66Z', GOLD, { depth: 0.6, lights: ['M160 48L162 64'] }) + pen('M151 52Q202 72 253 52', 2, 0.75) + [[142, 13], [178, -1], [224, -3], [262, 11]].map(([x, y]) => piece(balls([[x, y, 5.5]]), '#f3ecdc', { depth: 0.2, line: 1.8 })).join('') + jewel(201, 48, '#b3202c', 9) + jewel(174, 44, '#2d6fb0') + jewel(229, 43, '#2d6fb0') };
