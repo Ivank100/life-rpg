@@ -66,12 +66,13 @@ export function ShopPage({ name, look, gear, owned, coins }: Props) {
   const shown = trial ? Object.fromEntries(Object.entries(both).filter(([key]) => key !== trial.slot)) : both;
   const worn = JSON.stringify(gearArt(shown));
   const layer = trial ? testLayer(trial, look.sex) : '';
-  const holds = trial?.slot === 'weapon';
+  const grip = trial?.slot === 'weapon' ? (trial.grip ?? 'grip') : '', wide = trial?.wide;
   const figure = useMemo(() => {
-    // A test weapon goes into an empty, closed hand
-    const wear = { ...JSON.parse(worn), ...(holds ? { weapon: 'grip' } : {}) };
-    return { drawing: { __html: hero({ ...lookArt(look), wear, paint: holds ? '' : layer }) + (holds ? layer : '') }, view: heroView('story', false, wear).join(' ') };
-  }, [look, worn, layer, holds]);
+    // A test weapon goes into a closed hand
+    const wear = { ...JSON.parse(worn), ...(grip ? { weapon: grip } : {}) };
+    const [x, y, width, height] = heroView('story', false, wear), more = wide ? 56 : 0;
+    return { drawing: { __html: hero({ ...lookArt(look), wear, ...(grip ? { held: layer } : { paint: layer }) }) }, view: [x - more, y, width + more * 2, height].join(' ') };
+  }, [look, worn, layer, grip, wide]);
 
   return (
     <Book>

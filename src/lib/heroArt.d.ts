@@ -16,6 +16,8 @@ export interface HeroArt {
   wear?: { head?: string; body?: string; gloves?: string; boots?: string; weapon?: string };
   /** A painted chest piece, as SVG from our own code, worn instead of a drawn one (lib/game/geminiTest.ts). */
   paint?: string;
+  /** A painted weapon, the same way: drawn under the fingers of `wear.weapon` 'grip' (straight) or 'slant' (axes). */
+  held?: string;
   cloth?: { shirt?: string; dress?: string };
 }
 /** The inside of an <svg> whose viewBox is `heroView(...)`. */

@@ -79,7 +79,7 @@ export const BEARDS = ['None', 'Stubble', 'Moustache', 'Handlebar', 'Goatee', 'C
 export const MARKS = ['None', 'Freckles', 'Beauty mark', 'Rosy cheeks', 'Scar', 'War paint'];
 export const EYES = [['Brown', '#5f3a1c'], ['Hazel', '#8d6b2a'], ['Amber', '#c07f1d'], ['Green', '#4b8440'], ['Blue', '#3b7cb0'], ['Grey', '#7f8e95']];
 
-export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86', hair = '#5a3a20', eyes = EYES[0][1], cut = 0, beard = 0, mark = 0, wear = {}, only = '', cloth = {}, paint = '' } = {}) {
+export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86', hair = '#5a3a20', eyes = EYES[0][1], cut = 0, beard = 0, mark = 0, wear = {}, only = '', cloth = {}, paint = '', held = '' } = {}) {
   N = 0; // the same hero always gets the same ids, so the server's drawing matches the browser's
   const S = LOOKS[style], id = uid, ink = S.ink;
   const C = { shirt: '#e3d6b8', hose: '#6a5237', boot: '#4a2f1a', belt: '#5a3820', dress: '#7c3b2c', scarf: '#8e2f25', leather: '#6b4426', ...cloth };
@@ -234,6 +234,10 @@ export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86',
   // ---- hands ----
   const hangHand = (x, y, fill = skin) => piece(`M${x - 11} ${y}C${x - 15} ${y + 16} ${x - 14} ${y + 30} ${x - 9} ${y + 42}C${x - 5} ${y + 54} ${x + 4} ${y + 56} ${x + 7} ${y + 44}C${x + 10} ${y + 34} ${x + 11} ${y + 30} ${x + 13} ${y + 34}C${x + 19} ${y + 32} ${x + 16} ${y + 14} ${x + 10} ${y}Z`, fill, { depth: 0.4, line: S.line * 0.85 }) + pen(`M${x - 4} ${y + 30}l2 20M${x + 2} ${y + 30}l1 18M${x + 9} ${y + 31}q-2 -8 -2 -12`, 1.1, 0.6);
   /** Gripping a sword that points down. */
+  /** A fist round a handle that runs from upper right to lower left (axes): fingers from behind, the thumb across. `back`: a glove's plate, kept to the back of the hand. */
+  const PALM = 'M86 398C81 407 77 417 79 426C80 431 82 435 85 434L88 429C91 434 98 438.5 105 438.5C109.5 438 109 432 104.5 429.5C101 427.5 98 426 97 422C98 416 97 410 99 405L104 398Z';
+  const slantFist = (fill, back = '') => ['M111 417C112 412 118 412 120 417C122 422 121 427 117 428C113 428 111 423 111 417Z', 'M106 421C107 416 113 415 116 420C118 426 117 435 112 436.5C107 436 106 428 106 421Z', 'M102 427C103 421 109 420 111.5 425C114 432 113 442 108 443.5C103 443 101 434 102 427Z', 'M98.5 437C99 431 106 430 107.5 436C109 442 108 450 103.5 451C99 451 98 443 98.5 437Z'].map((d) => piece(d, fill, { depth: 0.25, line: S.line * 0.7 })).join('')
+    + piece(PALM, fill, { depth: 0.4, line: S.line * 0.85 }) + (back ? `<clipPath id="${id}c9000002"><path d="${PALM}"/></clipPath><g clip-path="url(#${id}c9000002)">${back}</g>` + pen(PALM, S.line * 0.85, 1) : '') + pen('M85 420Q86 426 88 429', 1.4, 0.8);
   const fist = (x, y, fill) => piece(`M${x - 13} ${y}C${x - 19} ${y + 12} ${x - 18} ${y + 30} ${x - 8} ${y + 36}C${x + 4} ${y + 40} ${x + 17} ${y + 32} ${x + 17} ${y + 18}C${x + 17} ${y + 8} ${x + 14} ${y + 2} ${x + 11} ${y}Z`, fill, { depth: 0.4, line: S.line * 0.85 }) + pen(`M${x - 15} ${y + 14}H${x + 4}M${x - 16} ${y + 21}H${x + 4}M${x - 13} ${y + 29}H${x + 4}`, 1.2, 0.7);
   const neck = piece(W ? 'M184 136C185 158 181 166 168 174L200 196L232 174C221 166 219 152 220 128Z' : 'M177 136C178 158 172 167 158 174L200 200L242 174C229 166 226 150 226 126Z', skin, { depth: 1 });
 
@@ -577,7 +581,8 @@ export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86',
   const cuff = (y) => piece(`M84 ${y}H106L103 ${y + 18}H87Z`, GOLD, { depth: 0.3 });
   const WEAPON = (n) => ({
     // Nothing in the hand, closed as if holding something: a picture (the Gemini test) adds the weapon
-    grip: () => ({ back: '', front: '' }),
+    // A painted weapon (`held`, an <image>) in a straight or a slanted fist
+    grip: () => ({ back: '', front: held }), slant: () => ({ back: '', front: held, slant: true }),
     frostbite: () => ({ front: piece('M82 472L114 472L118 536L108 552L122 594L110 618L116 690L98 800L84 700L90 644L76 612L88 570L78 530Z', '#8fd0ee', { depth: 0.2, glow: '#9fe0ff' }) + `<path d="M82 472L98 472L98 800L84 700L90 644L76 612L88 570L78 530Z" fill="#e4f7ff" opacity=".7"/>` + pen('M98 480V780M98 552L108 552M98 570L88 570M98 618L110 618M98 644L90 644', 1.5, 0.55, '#3f7ba6') + piece('M92 398H104V462H92Z', '#e8e2d4', { depth: 0.1 }) + pen('M92 410L104 416M92 424L104 430M92 438L104 444', 1.8, 0.8, '#5f8fb4') + piece('M98 450L56 430L76 454L44 466L82 474L98 490L114 474L152 466L120 454L140 430Z', '#cdeefb', { depth: 0.3 }) + piece('M98 372L108 388L98 404L88 388Z', '#8fd0ee', { depth: 0.2 }) }),
     storm: () => {
       const bolt = piece('M86 130L52 96L66 92L38 40L80 80L68 86L92 116Z', '#e8b93c', { depth: 0.3 });
@@ -709,7 +714,7 @@ export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86',
       const covered = (x) => (!head || head.hair === 'all' ? x : head.hair === 'below' ? `<clipPath id="${id}below"><path d="M-99 ${head.from ?? 62}H499V999H-99Z"/></clipPath><g clip-path="url(#${id}below)">${x}</g>`.replace(/(id="|#)(h\d+below)/g, `$1$2${N++}`) : '');
       const noBeard = head?.masked, hairIn = head?.hair === 'peek' ? `<clipPath id="${id}open"><path d="${head.open || OPEN}"/></clipPath><g clip-path="url(#${id}open)">${peek}</g>` : '';
       const chin = head && head.hair === 'peek' && !noBeard && beard > 8 ? `<linearGradient id="${id}fade" gradientUnits="userSpaceOnUse" x1="0" y1="134" x2="0" y2="166"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}chin" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="500"><path d="M-99 -99H499V999H-99Z" fill="url(#${id}fade)"/></mask><g mask="url(#${id}chin)">${beards}</g>`.replace(/(id="|#)(h\d+c\d+)/g, '$1$2v') : '';
-      figure = inHand(arms?.back) + slim(both((body.bare ? bare : arm) + (glove && !wide ? '' : tucked)) + (arms ? '' : hangHand(97, 402, palm) + back) + (arms?.other ? '' : other(hangHand(97, 402, palm) + back)) + legs(body.hose || C.hose, body.boot || C.boot) + (wear.boots ? feet(BOOTS(wear.boots)) : '')) + fit(body.low) + covered(backHair) + (paint ? neck + raw(paint) : '') + slim(both(body.arms + (glove && !wide ? cuff : ''))) + (arms ? inHand(arms.front) + slim(fist(97, 402, palm) + back) : '') + (arms?.other ? inOther(arms.other) + slim(other(fist(97, 402, palm) + back)) : '')
+      figure = inHand(arms?.back) + slim(both((body.bare ? bare : arm) + (glove && !wide ? '' : tucked)) + (arms ? '' : hangHand(97, 402, palm) + back) + (arms?.other ? '' : other(hangHand(97, 402, palm) + back)) + legs(body.hose || C.hose, body.boot || C.boot) + (wear.boots ? feet(BOOTS(wear.boots)) : '')) + fit(body.low) + covered(backHair) + (paint ? neck + raw(paint) : '') + slim(both(body.arms + (glove && !wide ? cuff : ''))) + (arms ? inHand(arms.front && held ? raw(arms.front) : arms.front) + slim(arms.slant ? slantFist(palm, back) : fist(97, 402, palm) + back) : '') + (arms?.other ? inOther(arms.other) + slim(other(fist(97, 402, palm) + back)) : '')
         + fit(body.torso) + (paint ? '' : neck) + fit(body.collar) + fit(both(body.top)) + fit(body.last || '') + (head ? head.inside || '' : '') + (head && !['below', 'all'].includes(head.hair) || (W && HAIRS.f[cut] === 'Linen cap') ? '' : ear)
         + (W ? covered(frontHair) + face + marks + covered(topHair) : face + (noBeard ? '' : beards) + covered(topHair) + covered(frontHair)) + hairIn + (head ? (head.shade || '') + head.over : '') + chin;
     }

@@ -196,6 +196,28 @@ there is no undo there; copy a file before big changes, as the `*_roundN.cjs` fi
   the coin rescale. Drawings and kit backed up to
   `~/Documents/life-rpg-drawings-backup-2026-12-18-evening/`.
 
+- 18 Dec: the owner made a **hatchet and a club** in Gemini; he turned the hand, not the
+  arm, and the owner likes that. So a weapon now picks its fist: `weapon: 'grip'`
+  (straight) or `'slant'` (new, for axes: thumb across, fingers from behind), with the
+  picture passed to `hero()` as `held`, drawn under the fingers. Gloves and skin follow
+  the hero. Drawn in `hero_gear.cjs` (old version: `hero_gear_round12.cjs`), **not
+  exported or in the app: waiting for the owner's OK**. Preview:
+  `~/Documents/gemini-kit/preview-hatchet-club.png`; cut-outs in `cutouts-waiting/`, made
+  by `cut-held.py` (outlines traced per weapon). When approved: export the drawing, add
+  `held` to `heroArt.d.ts`, add both to `geminiTest.ts` with their grip, and widen the
+  hero's view for the hatchet (its head reaches x -1, the view starts at 36).
+
+- 18 Dec: **six Gemini weapons in the test tab**: the hatchet and club above (the club is
+  now `strap-club`) plus a crossbow, rusty sword and studded club. All are passed to
+  `hero()` as `held`, under our own fist; `wide` items (hatchet, crossbow) widen the hero's
+  picture. Drawing exported, saved as `hero_gear_round13.cjs`; `cut-held.py` has each
+  weapon's outlines. `npm run check` and the shop e2e tests pass. Not committed.
+  The owner's Gemini plan only makes about 3 images at a time: no gloves from Gemini (draw
+  those in code), no women's versions for now, several weapons on one sheet is worth trying.
+
+- 18 Dec, owner: keep both clubs. **More items and more variety is better** for the shop:
+  don't trim similar pieces. The weapons above are committed and pushed.
+
 ## The owner's feedback on headwear (18 Dec)
 
 Their words, summarised:
