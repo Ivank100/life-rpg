@@ -12,14 +12,14 @@ export interface HeroArt {
   cut?: number;
   beard?: number;
   mark?: number;
-  /** 0 the clothes you start in, 1 ranger, 2 knight, 3 champion. */
-  gear?: 0 | 1 | 2 | 3;
+  /** Pieces by name (`art` in lib/game/shop.ts); what's left out keeps the starting clothes. An unknown name throws. */
+  wear?: { head?: string; body?: string; gloves?: string; boots?: string; weapon?: string };
   cloth?: { shirt?: string; dress?: string };
 }
 /** The inside of an <svg> whose viewBox is `heroView(...)`. */
 export function hero(art?: HeroArt): string;
-/** The whole body, or the head and shoulders. */
-export function heroView(style: 'story' | 'dark', near?: boolean): [number, number, number, number];
+/** The whole body, or the head and shoulders. Pass `wear` to make room for tall hats. */
+export function heroView(style: 'story' | 'dark', near?: boolean, wear?: HeroArt['wear']): [number, number, number, number];
 export const HAIRS: { m: readonly string[]; f: readonly string[] };
 export const BEARDS: readonly string[];
 export const MARKS: readonly string[];

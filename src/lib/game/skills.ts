@@ -469,6 +469,8 @@ export interface StatView {
 }
 
 export interface HeroView {
+  /** All XP ever earned: the hero's level and their coins both come from it. */
+  xp: number;
   level: LevelInfo;
   heroClass: string;
   stats: StatView[];
@@ -483,7 +485,7 @@ export function buildHero(done: DoneSteps, chessXp: number): HeroView {
     return { stat, level: levelInfo(sum), skills: stat.skills.map((skill, i) => ({ skill, level: levelInfo(xp[i]) })) };
   });
   const level = levelInfo(total);
-  return { level, heroClass: classFor(level.level, stats.map((s) => s.level.level)), stats };
+  return { xp: total, level, heroClass: classFor(level.level, stats.map((s) => s.level.level)), stats };
 }
 
 /**

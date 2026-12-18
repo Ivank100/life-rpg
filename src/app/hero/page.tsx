@@ -18,5 +18,5 @@ export default function Page() {
 
 async function Creation() {
   const data = await getHero();
-  return <HeroBook name={!data || data.name === NAMELESS ? '' : data.name} look={data?.look ?? null} heroClass={data?.hero.heroClass ?? ''} level={data?.hero.level.level ?? 1} started={!!data && (data.hero.level.level > 1 || data.hero.level.xpIntoLevel > 0)} />;
+  return <HeroBook name={!data || data.name === NAMELESS ? '' : data.name} look={data?.look ?? null} gear={data?.gear ?? {}} heroClass={data?.hero.heroClass ?? ''} level={data?.hero.level.level ?? 1} started={!!data && (data.hero.level.level > 1 || data.hero.level.xpIntoLevel > 0)} />;
 }

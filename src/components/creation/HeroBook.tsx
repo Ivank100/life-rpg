@@ -6,24 +6,26 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { CLOTHES, defaultLook, HAIR_COLOURS, lookArt, lookOptions, MAX_NAME, NAMELESS, SKINS, type HeroLook, type Sex } from '@/lib/game/look';
-import { hero, heroView } from '@/lib/heroArt';
+import { gearArt, type Gear } from '@/lib/game/shop';
+import { hero, heroView, type HeroArt } from '@/lib/heroArt';
 import { saveHeroAction } from '@/server/actions/hero';
 import styles from './HeroBook.module.css';
 
-const FULL = heroView('story');
 const FACE = heroView('story', true);
 
 interface Props {
   name: string;
   /** Null before the hero exists. */
   look: HeroLook | null;
+  /** Worn except while changing looks, so a helmet never hides the hair being chosen. */
+  gear: Gear;
   heroClass: string;
   level: number;
   /** Has any progress already. */
   started: boolean;
 }
 
-export function HeroBook({ name: savedName, look: savedLook, heroClass, level, started }: Props) {
+export function HeroBook({ name: savedName, look: savedLook, gear, heroClass, level, started }: Props) {
   const [look, setLook] = useState(savedLook ?? defaultLook('m'));
   const [name, setName] = useState(savedName);
   const [editing, setEditing] = useState(!savedLook);
@@ -75,7 +77,7 @@ export function HeroBook({ name: savedName, look: savedLook, heroClass, level, s
     <main className={`${styles.book} ${editing ? '' : styles.done}`}>
       <div className={styles.picture}>
         <div className={styles.prague} />
-        <Portrait look={look} near={near} onTap={() => setNear(!near)} />
+        <Portrait look={look} wear={editing ? {} : gearArt(gear)} near={near} onTap={() => setNear(!near)} />
       </div>
       {editing ? (
         <form
@@ -165,12 +167,13 @@ function blurOnEnter(e: React.KeyboardEvent<HTMLInputElement>) {
 }
 
 /** The hero, whole or only the face. Tapping moves between the two. */
-function Portrait({ look, near, onTap }: { look: HeroLook; near: boolean; onTap: () => void }) {
+function Portrait({ look, wear, near, onTap }: { look: HeroLook; wear: NonNullable<HeroArt['wear']>; near: boolean; onTap: () => void }) {
   const svg = useRef<SVGSVGElement>(null);
-  const box = useRef<number[]>([...FULL]);
+  const full = heroView('story', false, wear).join(' ');
+  const box = useRef<number[]>([...heroView('story', false, wear)]);
   useEffect(() => {
     const from = [...box.current];
-    const to = near ? FACE : FULL;
+    const to = near ? FACE : full.split(' ').map(Number);
     if (from.every((v, i) => v === to[i])) return;
     const time = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 420;
     const start = performance.now();
@@ -182,11 +185,11 @@ function Portrait({ look, near, onTap }: { look: HeroLook; near: boolean; onTap:
       if (t < 1) frame = requestAnimationFrame(step);
     });
     return () => cancelAnimationFrame(frame);
-  }, [near]);
+  }, [near, full]);
   return (
     <button type="button" className={styles.portrait} onClick={onTap} aria-label={near ? 'Show the whole hero' : 'Look at the face'}>
       {/* Our own drawing: lookArt only hands it colours and numbers from fixed lists */}
-      <svg ref={svg} viewBox={FULL.join(' ')} aria-hidden="true" dangerouslySetInnerHTML={{ __html: hero(lookArt(look)) }} />
+      <svg ref={svg} viewBox={full} aria-hidden="true" dangerouslySetInnerHTML={{ __html: hero({ ...lookArt(look), wear }) }} />
     </button>
   );
 }

@@ -1,12 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { findPath, isFinished, skillHref, type DoneSteps, type HeroStat, type HeroStatMeta, type HeroView, type Skill, type SkillView, type StatView } from '@/lib/game/skills';
-import type { HeroLook } from '@/lib/game/look';
+import { findPath, isFinished, skillHref, type DoneSteps, type HeroStat, type HeroStatMeta, type Skill, type SkillView, type StatView } from '@/lib/game/skills';
 import type { LevelInfo } from '@/lib/game/xp';
 import { Back, Book, BookPage, InkBar, levelFraction, LevelLine, NextLevel } from '../book/Book';
 import styles from './hero.module.css';
-import { HeroScene } from './HeroScene';
+import { HeroScene, type HeroSceneProps } from './HeroScene';
 
 export function StatIcon({ stat }: { stat: HeroStat }) {
   return <Image src={`/hero/${stat}.png`} alt="" width={480} height={480} loading="eager" unoptimized />;
@@ -22,15 +21,15 @@ function SkillIcon({ id }: { id: string }) {
 }
 
 /** The first page: the hero before Prague with their level (the owner's pick, 16 Dec), and the four stats. */
-export function HeroPage({ name, look, hero, earned }: { name: string; look: HeroLook; hero: HeroView; /** Ids, the newest first. */ earned: readonly string[] }) {
+export function HeroPage(props: HeroSceneProps) {
   return (
     <Book>
       <BookPage layout="picture">
-        <HeroScene name={name} look={look} hero={hero} earned={earned} />
+        <HeroScene {...props} />
       </BookPage>
       <BookPage layout="center">
         <Rows label="Stats">
-          {hero.stats.map(({ stat, level }) => (
+          {props.hero.stats.map(({ stat, level }) => (
             <Row key={stat.key} href={`/stats/${stat.key}`} name={stat.name} bar={levelFraction(level)} icon={<StatIcon stat={stat.key} />}>
               <Level level={level} />
             </Row>

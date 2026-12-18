@@ -34,14 +34,15 @@ describe('readName', () => {
 });
 
 describe('the drawing', () => {
-  it('draws every hairstyle, beard and mark in every set of gear', () => {
+  it('draws every hairstyle, beard and mark under every kind of hat', () => {
     for (const sex of ['m', 'f'] as const) {
       const { hair, beard, mark } = lookOptions(sex);
-      for (const gear of [0, 1, 2, 3] as const) {
+      // Nothing, a hood, a closed helmet, a brimmed hat and a crown: each hides the hair its own way
+      for (const head of [undefined, 'ranger', 'doom', 'mage', 'crown']) {
         // One of each per drawing, so every choice gets drawn without trying every mix
         hair.forEach((h, i) => {
           const look = { ...defaultLook(sex), hair: h, beard: beard[i % beard.length], mark: mark[i % mark.length] };
-          expect(hero({ ...lookArt(look), gear })).not.toMatch(/NaN|undefined/);
+          expect(hero({ ...lookArt(look), wear: { head } })).not.toMatch(/NaN|undefined/);
         });
       }
     }

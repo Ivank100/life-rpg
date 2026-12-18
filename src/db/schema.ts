@@ -8,6 +8,7 @@
  */
 import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import type { HeroLook } from '@/lib/game/look';
+import type { Gear } from '@/lib/game/shop';
 import { COMPLETION_SOURCES, PATH_RUN_STATUSES } from '@/lib/game/paths';
 import { QUEST_KINDS } from '@/lib/game/quests';
 import { STAT_KEYS } from '@/lib/game/stats';
@@ -23,6 +24,8 @@ export const profile = sqliteTable('profile', {
   setupAt: integer('setup_at', { mode: 'timestamp_ms' }),
   /** What the hero looks like; null until character creation. Read it with `readLook`. */
   look: text('look', { mode: 'json' }).$type<HeroLook>(),
+  /** What the hero wears from the shop, by slot. Read it with `readGear`. */
+  gear: text('gear', { mode: 'json' }).$type<Gear>(),
 });
 
 /** Starting XP for each attribute, set during character creation. */
@@ -125,6 +128,16 @@ export const skillSteps = sqliteTable(
   },
   (t) => [uniqueIndex('skill_steps_path_step_idx').on(t.path, t.step)],
 );
+
+/**
+ * Items bought in the shop, one row each. Item ids are in lib/game/shop.ts. The price is kept as it was paid, so
+ * changing prices later never changes what's in the purse: coins are what was earned minus what was paid.
+ */
+export const ownedItems = sqliteTable('owned_items', {
+  item: text('item').primaryKey(),
+  price: integer('price').notNull(),
+  boughtAt: integer('bought_at', { mode: 'timestamp_ms' }).notNull(),
+});
 
 export type ProfileRow = typeof profile.$inferSelect;
 export type QuestRow = typeof quests.$inferSelect;

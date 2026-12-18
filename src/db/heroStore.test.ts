@@ -17,7 +17,7 @@ const saved = () => db.select().from(profile).all();
 describe('saveHero', () => {
   it('creates the hero in an empty save', () => {
     expect(saveHero(db, ' Ada ', defaultLook('f'), 'Asia/Bangkok', T1).ok).toBe(true);
-    expect(saved()).toEqual([{ id: 1, name: 'Ada', mainQuest: '', timeZone: 'Asia/Bangkok', createdAt: T1, setupAt: T1, look: defaultLook('f') }]);
+    expect(saved()).toEqual([{ id: 1, name: 'Ada', mainQuest: '', timeZone: 'Asia/Bangkok', createdAt: T1, setupAt: T1, look: defaultLook('f'), gear: null }]);
   });
 
   it('gives an older save its looks and keeps its progress, days and time zone', () => {

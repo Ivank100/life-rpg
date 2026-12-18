@@ -1,28 +1,52 @@
 import Link from 'next/link';
 import { ACHIEVEMENT_IDS } from '@/lib/game/achievements';
 import { lookArt, type HeroLook } from '@/lib/game/look';
+import { gearArt, type Gear } from '@/lib/game/shop';
 import type { HeroView } from '@/lib/game/skills';
 import { hero as drawHero, heroView } from '@/lib/heroArt';
 import { Seal } from '../achievements/Plaque';
 import { NextLevel } from '../book/Book';
+import { Coin } from '../shop/Coin';
 import styles from './HeroScene.module.css';
 
-/** The hero before Prague, as in character creation, with a card for their name, level and achievements. The hero opens their own page. */
-export function HeroScene({ name, look, hero, earned }: { name: string; look: HeroLook; hero: HeroView; earned: readonly string[] }) {
+export interface HeroSceneProps {
+  name: string;
+  look: HeroLook;
+  gear: Gear;
+  hero: HeroView;
+  /** Ids, the newest first. */
+  earned: readonly string[];
+  coins: number;
+}
+
+/** The hero before Prague, as in character creation, with a card for their name and level, and the ways to the achievements and the shop. The hero opens their own page. */
+export function HeroScene({ name, look, gear, hero, earned, coins }: HeroSceneProps) {
+  const wear = gearArt(gear);
   return (
     <section className={styles.scene} aria-label="Hero">
       <div className={styles.prague} />
       <div className={styles.shade} />
       <Link href="/hero" className={styles.hero} aria-label="See or change your hero" title="See or change your hero">
         {/* Our own drawing: lookArt only hands it colours and numbers from fixed lists */}
-        <svg viewBox={heroView('story').join(' ')} aria-hidden="true" dangerouslySetInnerHTML={{ __html: drawHero(lookArt(look)) }} />
+        <svg viewBox={heroView('story', false, wear).join(' ')} aria-hidden="true" dangerouslySetInnerHTML={{ __html: drawHero({ ...lookArt(look), wear }) }} />
       </Link>
       <div className={styles.card}>
         <LevelShield level={hero.level.level} />
         <h1 className={name.length > 11 ? styles.long : ''}>{name}</h1>
         <p className={styles.rank}>{hero.heroClass}</p>
         <NextLevel level={hero.level} />
-        <AchievementsLink earned={earned} />
+        <div className={styles.links}>
+          <AchievementsLink earned={earned} />
+          <Link href="/shop">
+            <span className={styles.coin}>
+              <Coin />
+            </span>
+            <strong>Shop</strong>{' '}
+            <span>
+              {coins.toLocaleString('en-US')} {coins === 1 ? 'coin' : 'coins'}
+            </span>
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -48,7 +72,7 @@ function LevelShield({ level }: { level: number }) {
 function AchievementsLink({ earned }: { earned: readonly string[] }) {
   const shown = (earned.length ? earned : ACHIEVEMENT_IDS).slice(0, 3);
   return (
-    <Link href="/achievements" className={styles.achievements}>
+    <Link href="/achievements">
       <span className={`${styles.newest} ${earned.length ? '' : styles.noneYet}`}>
         {shown.map((id) => (
           <Seal key={id} id={id} />

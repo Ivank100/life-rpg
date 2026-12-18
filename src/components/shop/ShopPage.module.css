@@ -1,0 +1,399 @@
+/* An open book: the hero before Prague, as on the main screen, and the shelves opposite */
+.sheet {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  font-family: var(--font-grenze), Georgia, serif; /* clear numbers */
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--mottle), var(--grain), #d3c19a;
+}
+
+.prague {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url('/creation/prague.webp') 37% 50% / cover no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+}
+
+/* A lighter patch of paper behind the hero */
+.prague::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(32% 60% at 30% 52%, #f3e6c6e0 30%, transparent);
+}
+
+.stage > svg {
+  position: absolute;
+  left: 5%;
+  top: 2.5%;
+  width: 46%;
+  height: 95%;
+  overflow: visible; /* weapons reach past the picture */
+}
+
+.card {
+  position: absolute;
+  top: 50%;
+  right: 34px;
+  translate: 0 -50%;
+  box-sizing: border-box;
+  width: min(268px, 43%);
+  padding: 22px 20px;
+  text-align: center;
+  font-size: 19px;
+  line-height: 1.25;
+  background: var(--mottle), var(--grain), #dccba2;
+  border: 2px solid #4a3520;
+  outline: 1.5px solid #b08a3e;
+  outline-offset: -7px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+
+.card h2 {
+  margin: 0 0 4px;
+  font: 600 38px/1 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.card p {
+  margin: 0;
+}
+
+.card .short {
+  margin-top: 10px;
+  color: var(--rubric);
+}
+
+.card [role='alert'] {
+  margin-top: 8px;
+  color: var(--bad);
+}
+
+.card button {
+  width: 100%;
+  min-height: 50px;
+  margin: 12px 0 8px;
+  border: 2px solid #3a1812;
+  outline: 1.5px solid #b08a3e;
+  outline-offset: -6px;
+  font: 600 22px/1 var(--font-grenze), Georgia, serif;
+  cursor: pointer;
+}
+
+.card button:focus-visible {
+  outline: 3px solid #2b2118;
+  outline-offset: 2px;
+}
+
+.card button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.card button svg {
+  width: 21px;
+  vertical-align: -3px;
+}
+
+.buy {
+  background: #8e2f25;
+  color: #f6ead0;
+}
+
+.buy:hover {
+  background: #a3382c;
+}
+
+.card .plain {
+  margin-bottom: 0;
+  background: #e9dab2;
+  color: var(--ink);
+}
+
+.side {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 14px;
+  padding: 34px 62px 30px;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+}
+
+.top > a {
+  grid-column: 1 / -1;
+  font-family: var(--font-text);
+}
+
+.top h1 {
+  margin: 0;
+  font: 600 54px/1 var(--font-display);
+}
+
+.purse {
+  margin: 0 0 4px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.purse svg {
+  width: 27px;
+  vertical-align: -4px;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #8d774f;
+}
+
+.tabs button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: var(--rubric);
+}
+
+.tabs [aria-pressed='true'] {
+  color: var(--rubric);
+  font-weight: 600;
+  box-shadow:
+    0 2px 0 var(--rubric),
+    inset 0 -2px 0 var(--rubric);
+}
+
+/* The shelves scroll inside the page, so the hero stays in sight. They fade out at the bottom instead of showing a scrollbar, which would push the items off the line above. */
+.room {
+  position: relative;
+}
+
+.shelf {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  mask: linear-gradient(#000 calc(100% - 26px), transparent);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 2px 0 28px;
+}
+
+.shelf button {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px 8px;
+  border: 1.5px solid #8d774f88;
+  background: #efe0bd73;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.08;
+  text-align: center;
+  cursor: pointer;
+}
+
+.shelf button:hover {
+  background: #f3e6c6b0;
+}
+
+.shelf img {
+  display: block;
+  width: 100%;
+  height: 104px;
+  object-fit: contain;
+}
+
+.shelf em {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.shelf em svg {
+  width: 18px;
+  vertical-align: -3px;
+}
+
+.shelf .yours {
+  color: var(--rubric);
+}
+
+.shelf .picked,
+.shelf .picked:hover {
+  border-color: var(--rubric);
+  box-shadow: inset 0 0 0 2px var(--rubric);
+  background: #f6ebcd;
+}
+
+/* Not enough coins yet */
+.dear em {
+  color: #66522f;
+}
+
+.dear img {
+  opacity: 0.72;
+}
+
+@media (max-width: 1180px) {
+  .side {
+    padding-inline: 34px;
+  }
+
+  .card {
+    right: 20px;
+    padding-inline: 14px;
+  }
+
+  .card h2 {
+    font-size: 31px;
+  }
+
+  .tabs button {
+    font-size: 19px;
+  }
+}
+
+/* Phones and narrow windows: the hero stays at the top while the shelves scroll under */
+@media (max-width: 900px) {
+  .sheet {
+    --stage: clamp(228px, 38vh, 310px);
+    display: block;
+  }
+
+  .stage {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    height: var(--stage);
+    margin: -14px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    border-bottom: 2px solid #6b4a24;
+  }
+
+  .stage > svg {
+    left: 3%;
+    width: 44%;
+  }
+
+  .card {
+    right: 14px;
+    width: min(260px, 50%);
+    padding: 15px 13px;
+    font-size: 16px;
+  }
+
+  .card h2 {
+    font-size: 27px;
+  }
+
+  .card button {
+    min-height: 46px;
+    margin: 9px 0 6px;
+    font-size: 20px;
+  }
+
+  .side {
+    display: block;
+    padding: 0;
+  }
+
+  .top {
+    padding-top: 6px;
+  }
+
+  .top h1 {
+    font-size: 36px;
+  }
+
+  .purse {
+    font-size: 25px;
+  }
+
+  .purse svg {
+    width: 23px;
+  }
+
+  .tabs {
+    position: sticky;
+    z-index: 1;
+    top: calc(var(--stage) + 2px);
+    margin: 6px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 12px calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding-inline: 12px;
+    background: var(--grain), #cfbc93;
+  }
+
+  .tabs button {
+    font-size: 18px;
+  }
+
+  .room {
+    margin: 0;
+  }
+
+  .shelf {
+    position: static;
+    overflow: visible;
+    mask: none;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 8px;
+    padding: 0;
+  }
+
+  .shelf button {
+    font-size: 16px;
+  }
+
+  .shelf img {
+    height: 88px;
+  }
+}
+
+@media (max-width: 380px) {
+  .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tabs button {
+    font-size: 16.5px;
+  }
+
+  .card {
+    right: 10px;
+    padding-inline: 10px;
+  }
+
+  .card h2 {
+    font-size: 24px;
+  }
+}

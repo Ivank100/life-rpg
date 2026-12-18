@@ -81,6 +81,15 @@
   animation: stamp 0.4s calc(var(--wait) + 0.2s) backwards ease-out;
 }
 
+.coins {
+  white-space: nowrap;
+}
+
+.coins svg {
+  width: 17px;
+  vertical-align: -3px;
+}
+
 .progress {
   display: grid;
   gap: 5px;

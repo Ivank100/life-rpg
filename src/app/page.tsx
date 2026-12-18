@@ -17,5 +17,5 @@ export default function Home() {
 async function Hero() {
   const data = await getHero();
   if (!data?.look) redirect('/hero'); // character creation comes first
-  return <HeroPage name={data.name} look={data.look} hero={data.hero} earned={[...data.earned.keys()]} />;
+  return <HeroPage name={data.name} look={data.look} gear={data.gear} hero={data.hero} earned={[...data.earned.keys()]} coins={data.coins} />;
 }

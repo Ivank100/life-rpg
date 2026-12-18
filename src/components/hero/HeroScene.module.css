@@ -47,6 +47,7 @@
 
 .hero svg {
   display: block;
+  overflow: visible; /* weapons reach past the picture */
   width: 100%;
   height: 100%;
   transition: scale 0.2s;
@@ -136,16 +137,20 @@
   font-size: 41px;
 }
 
-/* The way to the achievements, as wide as the XP bar above it */
-.achievements {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: center;
+/* The ways to the achievements and the shop, as wide as the XP bar above them */
+.links {
   width: min(330px, 100%);
   margin-top: 14px;
+  border-top: 1px solid rgba(43, 33, 24, 0.4);
+}
+
+.links a {
+  display: grid;
+  grid-template-columns: 63px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
   padding: 6px 2px;
-  border-block: 1px solid rgba(43, 33, 24, 0.4);
+  border-bottom: 1px solid rgba(43, 33, 24, 0.4);
   color: inherit;
   font-family: var(--font-grenze), Georgia, serif;
   font-size: 16px;
@@ -155,28 +160,37 @@
   white-space: nowrap;
 }
 
-.achievements:hover {
+.links a:hover {
   background: rgba(70, 42, 12, 0.13);
 }
 
-.achievements strong {
+.links a strong {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 20px;
   line-height: 1;
 }
 
-.achievements:hover strong,
-.achievements > span:last-child::after {
+.links a:hover strong,
+.links a > span:last-child::after {
   color: var(--rubric);
 }
 
-.achievements > span:last-child::after {
+.links a > span:last-child::after {
   content: ' ›' / '';
 }
 
 .newest {
   display: flex;
+}
+
+.coin {
+  display: grid;
+  justify-items: center;
+}
+
+.coin svg {
+  width: 29px;
 }
 
 .newest > span {
@@ -205,7 +219,7 @@
 /* Phones and narrow windows: a picture across the top, edge to edge, with the stats below */
 @media (max-width: 900px) {
   .scene {
-    min-height: 350px;
+    min-height: 372px;
     margin: -14px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
     border-bottom: 2px solid #6b4a24;
   }
@@ -240,8 +254,8 @@
   }
 
   .shield {
-    width: 66px;
-    font-size: 42px;
+    width: 60px;
+    font-size: 38px;
   }
 
   .twoDigits {
@@ -252,20 +266,24 @@
     font-size: 25px;
   }
 
-  .achievements {
+  .links {
+    margin-top: 8px;
+  }
+
+  .links a {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px;
     min-height: 44px;
-    margin-top: 8px;
     padding-block: 2px;
     font-size: 15px;
   }
 
-  .achievements strong {
+  .links a strong {
     font-size: 19px;
   }
 
-  .newest {
+  .newest,
+  .coin {
     display: none;
   }
 }
@@ -297,11 +315,12 @@
     font-size: 32px;
   }
 
-  .achievements {
+  .links a {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .newest {
+  .newest,
+  .coin {
     display: none;
   }
 }
@@ -314,12 +333,12 @@
     padding-inline: 11px;
   }
 
-  .achievements {
+  .links a {
     gap: 4px;
     font-size: 14px;
   }
 
-  .achievements strong {
+  .links a strong {
     font-size: 17px;
   }
 }

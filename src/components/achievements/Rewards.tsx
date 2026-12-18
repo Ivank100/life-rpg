@@ -3,7 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import Image from 'next/image';
 import type { Reward } from '@/lib/game/achievements';
+import { coinsFor } from '@/lib/game/shop';
 import type { LevelInfo } from '@/lib/game/xp';
+import { Coin } from '../shop/Coin';
 import { Toast, useToast, type ToastAction } from '../Toast';
 import { Plaque } from './Plaque';
 import styles from './Rewards.module.css';
@@ -105,7 +107,12 @@ function XpNotice({ reward: { skill, stat, xp, before, after }, onUndo }: { rewa
       <span className={styles.icon}>
         <Image src={`/hero/${stat}.png`} alt="" width={480} height={480} loading="eager" unoptimized />
       </span>
-      <p className={styles.gain}>+{xp.toLocaleString('en-US')} XP</p>
+      <div>
+        <p className={styles.gain}>+{xp.toLocaleString('en-US')} XP</p>
+        <p className={styles.coins}>
+          <Coin /> +{coinsFor(xp).toLocaleString('en-US')} coins
+        </p>
+      </div>
       <div className={styles.progress}>
         <p>{levelUp ? `${skill} level ${after.level}!` : `${skill} level ${after.level}`}</p>
         <span className={styles.bar} aria-hidden="true">

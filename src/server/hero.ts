@@ -5,11 +5,13 @@ import { cache } from 'react';
 import { boardStepsDone, chessRatings, onlineFinishedAt } from '@/db/chessStore';
 import { getDb } from '@/db/client';
 import { profile } from '@/db/schema';
+import { coinsPaid, ownedIds } from '@/db/shopStore';
 import { doneSteps, lastTicks } from '@/db/skillStore';
 import { chessProgress, earnedIn, skillProgress } from '@/lib/game/achievements';
 import { boardView, chessLevel, chessView, type BoardView, type ChessView } from '@/lib/game/chess';
 import { buildHero, CHESS, STAT_LIST, type DoneSteps, type HeroView } from '@/lib/game/skills';
 import { NAMELESS, readLook, type HeroLook } from '@/lib/game/look';
+import { purse, readGear, type Gear } from '@/lib/game/shop';
 import type { LevelInfo } from '@/lib/game/xp';
 
 export interface ChessPageData {
@@ -37,13 +39,19 @@ export interface HeroData {
   done: DoneSteps;
   chess: ChessPageData;
   earned: EarnedViews;
+  /** Coins to spend. */
+  coins: number;
+  /** Ids of the items bought. */
+  owned: string[];
+  /** What the hero wears from the shop. */
+  gear: Gear;
 }
 
 /** Everything the hero, stat, skill and Chess pages show; null before a hero exists. `io()` makes it per-request. */
 export const getHero = cache(async (): Promise<HeroData | null> => {
   await io();
   const db = getDb();
-  const row = db.select({ name: profile.name, look: profile.look, timeZone: profile.timeZone }).from(profile).where(eq(profile.id, 1)).get();
+  const row = db.select({ name: profile.name, look: profile.look, gear: profile.gear, timeZone: profile.timeZone }).from(profile).where(eq(profile.id, 1)).get();
   if (!row) return null;
   const online = chessView(chessRatings(db));
   const board = boardView(boardStepsDone(db));
@@ -60,12 +68,17 @@ export const getHero = cache(async (): Promise<HeroData | null> => {
     .sort((a, b) => b.at - a.at || b.paths.length - a.paths.length)
     .map(({ id, xp, at }): [string, EarnedView] => [id, { id, xp, date: day.format(at) }]);
 
+  const hero = buildHero(done, online.xp + board.xp);
+  const owned = ownedIds(db);
   return {
     name: row.name.trim() || NAMELESS,
     look: readLook(row.look),
-    hero: buildHero(done, online.xp + board.xp),
+    hero,
     done,
     chess: { online, board, level: chessLevel(online, board) },
     earned: new Map(earned),
+    coins: purse(hero.xp, coinsPaid(db)),
+    owned: [...owned],
+    gear: readGear(row.gear, owned),
   };
 });
