@@ -1,7 +1,7 @@
 /** Buying and wearing items. Coins are derived: what the hero's XP brought minus what was paid (lib/game/shop.ts). */
-import { eq, sum } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { boardView, chessView } from '@/lib/game/chess';
-import { findItem, purse, readGear, SLOTS, type Gear } from '@/lib/game/shop';
+import { findItem, paidFor, purse, readGear, SLOTS, type Gear } from '@/lib/game/shop';
 import { buildHero } from '@/lib/game/skills';
 import { boardStepsDone, chessRatings } from './chessStore';
 import type { DB } from './client';
@@ -17,7 +17,7 @@ type Conn = Pick<DB, 'select'>;
 export const ownedIds = (conn: Conn): Set<string> => new Set(conn.select({ item: ownedItems.item }).from(ownedItems).all().map((r) => r.item));
 
 /** Coins spent so far. */
-export const coinsPaid = (conn: Conn): number => Number(conn.select({ paid: sum(ownedItems.price) }).from(ownedItems).get()?.paid ?? 0);
+export const coinsPaid = (conn: Conn): number => conn.select().from(ownedItems).all().reduce((sum, r) => sum + paidFor(r.price, r.boughtAt), 0);
 
 function coinsNow(conn: Conn): number {
   const { xp } = buildHero(doneSteps(conn), chessView(chessRatings(conn)).xp + boardView(boardStepsDone(conn)).xp);

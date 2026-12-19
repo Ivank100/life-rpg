@@ -15,16 +15,16 @@ const gear = () => db.select({ gear: profile.gear }).from(profile).get()?.gear;
 
 describe('buying', () => {
   it('needs enough coins, and says how many are missing', () => {
-    expect(buyItem(db, 'boots-ranger')).toEqual({ ok: false, error: 'You need 50 more coins for that.' });
-    tickStep(db, 'first-aid', 1); // 25 XP, so 25 coins
     expect(buyItem(db, 'boots-ranger')).toEqual({ ok: false, error: 'You need 25 more coins for that.' });
+    tickStep(db, 'first-aid', 1); // 25 XP, so 12 coins
+    expect(buyItem(db, 'boots-ranger')).toEqual({ ok: false, error: 'You need 13 more coins for that.' });
     expect(db.select().from(ownedItems).all()).toEqual([]);
   });
 
   it('pays, keeps the price, and puts the item on', () => {
     tickStep(db, 'first-aid', 3);
     expect(buyItem(db, 'boots-ranger').ok).toBe(true);
-    expect(coinsPaid(db)).toBe(50);
+    expect(coinsPaid(db)).toBe(25);
     expect([...ownedIds(db)]).toEqual(['boots-ranger']);
     expect(gear()).toEqual({ boots: 'boots-ranger' });
     expect(buyItem(db, 'boots-ranger')).toEqual({ ok: false, error: 'You already own that.' });
@@ -37,6 +37,11 @@ describe('buying', () => {
     expect(ownedIds(db).has('boots-ranger')).toBe(true);
     tickStep(db, 'first-aid', 1);
     expect(buyItem(db, 'gloves-ranger').ok).toBe(false);
+  });
+
+  it('counts half of what was paid before coins were halved', () => {
+    db.insert(ownedItems).values([{ item: 'head-plague', price: 300, boughtAt: new Date('2026-12-17') }, { item: 'boots-wolf', price: 50, boughtAt: new Date('2026-12-19') }]).run();
+    expect(coinsPaid(db)).toBe(200);
   });
 
   it('refuses what the shop doesn’t have', () => {

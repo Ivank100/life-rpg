@@ -1,14 +1,15 @@
 /**
- * The shop: what it sells, and the coins to pay with. Every step pays as many
- * coins as XP, so big feats pay more; coins are never stored, only purchases.
+ * The shop: what it sells, and the coins to pay with. Every step pays one
+ * coin for two XP (the owner's pick, 18 Dec; it was one for one), so big feats pay more;
+ * coins are never stored, only purchases.
  *
  * Any piece goes with any other. Some armour belongs to a set, most doesn't,
  * and weapons never do (the owner's rules, 16 Dec). Saves keep item ids: never
  * rename one. Pictures: public/shop/<id>.webp, a chest piece has one for men
- * (-m) and one for women (-f).
+ * (-m) and one for women (-f). Pieces painted with Gemini are listed in painted.ts too.
  */
-import type { HeroArt } from '@/lib/heroArt';
 import type { Sex } from './look';
+import { PAINTED, paintedTile } from './painted';
 
 export const SLOTS = ['head', 'body', 'gloves', 'boots', 'weapon'] as const;
 export type Slot = (typeof SLOTS)[number];
@@ -21,90 +22,115 @@ export type SetKey = keyof typeof SETS;
 export interface ShopItem {
   id: string;
   slot: Slot;
-  /** Its name in the drawing (heroArt.js). */
+  /** Its name in the drawing (heroArt.js), or its picture's (painted.ts). */
   art: string;
   name: string;
   price: number;
   set?: SetKey;
 }
 
-/** By slot, the cheapest first: name in the drawing, name in the shop, price. */
+/**
+ * By slot, the cheapest first: name in the drawing, name in the shop, price. Basic gear costs 25 to 150, good 300 to
+ * 900, great 1,500 to 2,500 and the best 3,000 to 4,500 (the owner's pick, 18 Dec). Everything in the app pays about
+ * 21,600 coins, so nobody can have it all.
+ */
 const STOCK: Readonly<Record<Slot, readonly (readonly [art: string, name: string, price: number])[]>> = {
   head: [
-    ['ranger', 'Archer’s leather cap', 75],
-    ['knight', 'Plumed helm', 200],
-    ['shadow', 'Nightblade coif', 200],
-    ['mage', 'Star hat', 250],
-    ['wolf', 'Wolf’s head', 250],
-    ['plague', 'Plague mask', 300],
-    ['antlers', 'Antler crown', 300],
-    ['paladin', 'Winged helm', 450],
-    ['dragon', 'Horned helm', 500],
-    ['wyvern', 'Wyvern helm', 500],
-    ['doom', 'Doom crown', 600],
-    ['crown', 'King’s crown', 1000],
+    ['ranger', 'Archer’s leather cap', 50],
+    ['kettle-hat', 'Kettle hat', 125],
+    ['shadow', 'Nightblade coif', 300],
+    ['knight', 'Plumed helm', 400],
+    ['wolf', 'Wolf’s head', 450],
+    ['mage', 'Star hat', 500],
+    ['plague', 'Plague mask', 600],
+    ['antlers', 'Antler crown', 700],
+    ['paladin', 'Winged helm', 1500],
+    ['dragon', 'Horned helm', 1800],
+    ['wyvern', 'Wyvern helm', 1800],
+    ['doom', 'Doom crown', 2200],
+    ['crown', 'King’s crown', 3500],
   ],
   body: [
+    ['leather-apron', 'Leather apron', 50],
+    ['quilted-jack', 'Quilted jack', 75],
+    ['brigandine', 'Leather brigandine', 100],
     ['ranger', 'Forest jerkin', 150],
-    ['wolf', 'Wolf hunter’s furs', 300],
-    ['autumn', 'Autumn mantle', 300],
-    ['coat', 'Captain’s coat', 350],
-    ['shadow', 'Nightblade leathers', 400],
-    ['knight', 'Steel plate', 500],
-    ['mage', 'Star robe', 500],
-    ['plague', 'Waxed coat', 500],
-    ['paladin', 'Dawn plate', 800],
-    ['dragon', 'Crimson dragon', 900],
-    ['wyvern', 'Wyvern wings', 900],
-    ['doom', 'Doomplate', 1000],
-    ['king', 'Royal robe', 1500],
+    ['padded-gambeson', 'Padded gambeson', 150],
+    ['riveted-brigandine', 'Riveted brigandine', 300],
+    ['wolf', 'Wolf hunter’s furs', 400],
+    ['autumn', 'Autumn mantle', 450],
+    ['coat', 'Captain’s coat', 500],
+    ['shadow', 'Nightblade leathers', 600],
+    ['plague', 'Waxed coat', 750],
+    ['knight', 'Steel plate', 800],
+    ['mage', 'Star robe', 900],
+    ['dark-scale', 'Dark scale armour', 1500],
+    ['paladin', 'Dawn plate', 2200],
+    ['dragon', 'Crimson dragon', 2400],
+    ['wyvern', 'Wyvern wings', 2400],
+    ['winged-plate', 'Winged plate', 3000],
+    ['doom', 'Doomplate', 3500],
+    ['king', 'Royal robe', 4500],
   ],
   gloves: [
-    ['ranger', 'Forest gloves', 50],
-    ['wolf', 'Fur gloves', 75],
-    ['shadow', 'Nightblade gloves', 100],
-    ['mage', 'Star gloves', 125],
+    ['patched-gloves', 'Patched gloves', 25],
+    ['ranger', 'Forest gloves', 25],
+    ['wolf', 'Fur gloves', 50],
+    ['shadow', 'Nightblade gloves', 75],
+    ['mage', 'Star gloves', 100],
     ['plague', 'Doctor’s gloves', 125],
-    ['knight', 'Steel gauntlets', 150],
-    ['paladin', 'Dawn gauntlets', 250],
-    ['dragon', 'Dragon gauntlets', 300],
-    ['wyvern', 'Wyvern gloves', 300],
-    ['doom', 'Doom gauntlets', 350],
-    ['ember', 'Ember fists', 500],
-    ['midas', 'Golden touch', 750],
+    ['knight', 'Steel gauntlets', 300],
+    ['polished-gauntlets', 'Polished gauntlets', 350],
+    ['paladin', 'Dawn gauntlets', 600],
+    ['dragon', 'Dragon gauntlets', 800],
+    ['wyvern', 'Wyvern gloves', 800],
+    ['doom', 'Doom gauntlets', 900],
+    ['ember', 'Ember fists', 1500],
+    ['midas', 'Golden touch', 3000],
   ],
   boots: [
-    ['ranger', 'Forest boots', 50],
-    ['wolf', 'Fur boots', 75],
-    ['shadow', 'Nightblade boots', 100],
-    ['mage', 'Star slippers', 125],
+    ['foot-wraps', 'Foot wraps', 25],
+    ['ranger', 'Forest boots', 25],
+    ['ankle-boots', 'Ankle boots', 50],
+    ['wolf', 'Fur boots', 50],
+    ['shadow', 'Nightblade boots', 75],
+    ['mage', 'Star slippers', 100],
     ['plague', 'Buckled boots', 125],
-    ['knight', 'Steel greaves', 150],
-    ['league', 'Seven-league boots', 200],
-    ['paladin', 'Winged greaves', 250],
-    ['dragon', 'Dragon claws', 300],
-    ['wyvern', 'Wyvern boots', 300],
-    ['doom', 'Doom greaves', 350],
-    ['frost', 'Frostwalkers', 500],
+    ['riding-boots', 'Riding boots', 150],
+    ['knight', 'Steel greaves', 300],
+    ['league', 'Seven-league boots', 450],
+    ['paladin', 'Winged greaves', 600],
+    ['dragon', 'Dragon claws', 800],
+    ['wyvern', 'Wyvern boots', 800],
+    ['doom', 'Doom greaves', 900],
+    ['frost', 'Frostwalkers', 1500],
   ],
   weapon: [
-    ['ranger', 'Longbow', 75],
-    ['knight', 'Longsword', 150],
-    ['wolf', 'Great axe', 200],
-    ['flail', 'Morning star', 200],
-    ['shadow', 'Shadow daggers', 250],
-    ['paladin', 'War hammer', 300],
-    ['rapier', 'Rose rapier', 350],
-    ['wyvern', 'Viper glaive', 400],
-    ['dragon', 'Fire fang', 450],
-    ['mage', 'Crystal sceptre', 500],
-    ['trident', 'Sea trident', 500],
-    ['tome', 'Watching tome', 550],
-    ['storm', 'Storm spear', 600],
-    ['scythe', 'Soul scythe', 700],
-    ['doom', 'Cursed blade', 800],
-    ['frostbite', 'Frostbite', 900],
-    ['phoenix', 'Phoenix bow', 1200],
+    ['strap-club', 'Club with a strap', 25],
+    ['studded-club', 'Studded club', 50],
+    ['hatchet', 'Hatchet', 50],
+    ['rusty-sword', 'Rusty sword', 75],
+    ['ranger', 'Longbow', 150],
+    ['knight', 'Longsword', 300],
+    ['bearded-axe', 'Bearded axe', 300],
+    ['flanged-mace', 'Flanged mace', 350],
+    ['wolf', 'Great axe', 450],
+    ['flail', 'Morning star', 450],
+    ['shadow', 'Shadow daggers', 500],
+    ['crossbow', 'Crossbow', 500],
+    ['paladin', 'War hammer', 600],
+    ['rapier', 'Rose rapier', 700],
+    ['wyvern', 'Viper glaive', 800],
+    ['dragon', 'Fire fang', 900],
+    ['mage', 'Crystal sceptre', 1500],
+    ['trident', 'Sea trident', 1500],
+    ['tome', 'Watching tome', 1600],
+    ['storm', 'Storm spear', 1800],
+    ['scythe', 'Soul scythe', 2000],
+    ['doom', 'Cursed blade', 2300],
+    ['frostbite', 'Frostbite', 2500],
+    ['crystal-sword', 'Crystal sword', 3000],
+    ['phoenix', 'Phoenix bow', 4500],
   ],
 };
 
@@ -114,13 +140,19 @@ export const SHOP: readonly ShopItem[] = SLOTS.flatMap((slot) =>
 
 export const findItem = (id: unknown) => SHOP.find((item) => item.id === id);
 
-export const itemPicture = ({ id, slot }: ShopItem, sex: Sex) => `/shop/${id}${slot === 'body' ? `-${sex}` : ''}.webp`;
+export const itemPicture = ({ id, slot, art }: ShopItem, sex: Sex) => (art in PAINTED ? paintedTile(art, slot, sex) : `/shop/${id}${slot === 'body' ? `-${sex}` : ''}.webp`);
 
 /** The coins XP brings. */
-export const coinsFor = (xp: number) => xp;
+export const coinsFor = (xp: number) => Math.floor(xp / 2);
+
+/** When one coin for one XP became one for two. */
+const HALVED_AT = Date.UTC(2026, 11, 18, 10, 32);
+
+/** What a purchase takes from the purse. One made with the old coins counts half, as those coins now do. */
+export const paidFor = (price: number, boughtAt: Date) => (boughtAt.getTime() < HALVED_AT ? price / 2 : price);
 
 /** What's in the purse. Taking a step back after spending its coins leaves it empty, never below. */
-export const purse = (xp: number, paid: number) => Math.max(0, coinsFor(xp) - paid);
+export const purse = (xp: number, paid: number) => Math.max(0, Math.floor(coinsFor(xp) - paid));
 
 /** What the hero wears from the shop: an item's id for each slot that isn't empty. */
 export type Gear = Partial<Record<Slot, string>>;
@@ -135,12 +167,3 @@ export function readGear(value: unknown, owned: ReadonlySet<string>): Gear {
   }
   return gear;
 }
-
-/** What the drawing needs. */
-export const gearArt = (gear: Gear): NonNullable<HeroArt['wear']> =>
-  Object.fromEntries(
-    SLOTS.flatMap((slot) => {
-      const item = findItem(gear[slot]);
-      return item ? [[slot, item.art]] : [];
-    }),
-  );

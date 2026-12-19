@@ -6,8 +6,9 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { CLOTHES, defaultLook, HAIR_COLOURS, lookArt, lookOptions, MAX_NAME, NAMELESS, SKINS, type HeroLook, type Sex } from '@/lib/game/look';
-import { gearArt, type Gear } from '@/lib/game/shop';
-import { hero, heroView, type HeroArt } from '@/lib/heroArt';
+import { gearArt, gearView } from '@/lib/game/dress';
+import type { Gear } from '@/lib/game/shop';
+import { hero, heroView } from '@/lib/heroArt';
 import { saveHeroAction } from '@/server/actions/hero';
 import styles from './HeroBook.module.css';
 
@@ -77,7 +78,7 @@ export function HeroBook({ name: savedName, look: savedLook, gear, heroClass, le
     <main className={`${styles.book} ${editing ? '' : styles.done}`}>
       <div className={styles.picture}>
         <div className={styles.prague} />
-        <Portrait look={look} wear={editing ? {} : gearArt(gear)} near={near} onTap={() => setNear(!near)} />
+        <Portrait look={look} gear={editing ? {} : gear} near={near} onTap={() => setNear(!near)} />
       </div>
       {editing ? (
         <form
@@ -167,10 +168,10 @@ function blurOnEnter(e: React.KeyboardEvent<HTMLInputElement>) {
 }
 
 /** The hero, whole or only the face. Tapping moves between the two. */
-function Portrait({ look, wear, near, onTap }: { look: HeroLook; wear: NonNullable<HeroArt['wear']>; near: boolean; onTap: () => void }) {
+function Portrait({ look, gear, near, onTap }: { look: HeroLook; gear: Gear; near: boolean; onTap: () => void }) {
   const svg = useRef<SVGSVGElement>(null);
-  const full = heroView('story', false, wear).join(' ');
-  const box = useRef<number[]>([...heroView('story', false, wear)]);
+  const full = gearView(gear).join(' ');
+  const box = useRef<number[]>(gearView(gear));
   useEffect(() => {
     const from = [...box.current];
     const to = near ? FACE : full.split(' ').map(Number);
@@ -189,7 +190,7 @@ function Portrait({ look, wear, near, onTap }: { look: HeroLook; wear: NonNullab
   return (
     <button type="button" className={styles.portrait} onClick={onTap} aria-label={near ? 'Show the whole hero' : 'Look at the face'}>
       {/* Our own drawing: lookArt only hands it colours and numbers from fixed lists */}
-      <svg ref={svg} viewBox={full} aria-hidden="true" dangerouslySetInnerHTML={{ __html: hero({ ...lookArt(look), wear }) }} />
+      <svg ref={svg} viewBox={full} aria-hidden="true" dangerouslySetInnerHTML={{ __html: hero({ ...lookArt(look), ...gearArt(gear, look.sex) }) }} />
     </button>
   );
 }

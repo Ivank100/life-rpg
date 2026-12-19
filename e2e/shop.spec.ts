@@ -45,7 +45,7 @@ test('try an item on, buy it, take it off and wear it again', async ({ page }) =
   await page.getByRole('button', { name: 'Buy for' }).click();
   await expect(page.getByRole('button', { name: 'Take off' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Archer’s leather cap Wearing' })).toBeVisible();
-  expect(await coins()).toBe(before - 75);
+  expect(await coins()).toBe(before - 50);
   expect(savedGear()).toEqual({ head: 'head-ranger' });
 
   await page.getByRole('button', { name: 'Take off' }).click();
@@ -69,7 +69,7 @@ test('what costs too much can be tried on but not bought', async ({ page }) => {
   db.close();
   await page.goto('/shop');
   await page.getByRole('button', { name: 'King’s crown' }).click();
-  await expect(page.getByText('You need 1,000 more coins')).toBeVisible();
+  await expect(page.getByText('You need 3,500 more coins')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Buy/ })).toHaveCount(0);
 });
 
@@ -95,19 +95,19 @@ test('the shop fits: no page scroll on laptops, none sideways anywhere, and the 
   }
 });
 
-test('the Gemini test tab tries its pieces on for free', async ({ page }) => {
+test('pieces painted by Gemini are worn together with drawn ones, in the shop and on the hero pages', async ({ page }) => {
+  const db = new Database('data/e2e.db');
+  for (const id of ['head-kettle-hat', 'body-brigandine', 'gloves-ranger', 'gloves-patched-gloves', 'boots-riding-boots', 'weapon-hatchet']) db.prepare('insert into owned_items (item, price, bought_at) values (?, 0, 1)').run(id);
+  db.close();
   await page.goto('/shop');
-  await page.getByRole('button', { name: 'Gemini (test)' }).click();
-  await page.getByRole('button', { name: /^Leather brigandine/ }).click();
-  await expect(page.getByRole('heading', { name: 'Leather brigandine' })).toBeVisible();
-  await expect(page.getByText('Painted by Gemini: a test, free to try on')).toBeVisible();
-  await expect(page.locator('svg image[href^="/shop/gemini/brigandine-"]')).toHaveCount(1);
-  await page.getByRole('button', { name: /^Crystal sword/ }).click();
-  await expect(page.locator('svg image[href="/shop/gemini/crystal-sword.webp"]')).toHaveCount(1);
-  for (const [name, file] of [['Hatchet', 'hatchet'], ['Kettle hat', 'kettle-hat'], ['Crossbow', 'crossbow']]) {
+  for (const [tab, name] of [['Head', 'Kettle hat'], ['Chest', 'Leather brigandine'], ['Gloves', 'Patched gloves'], ['Boots', 'Riding boots'], ['Weapons', 'Hatchet']]) {
+    await page.getByRole('button', { name: tab, exact: true }).click();
     await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
-    await expect(page.locator(`svg image[href="/shop/gemini/${file}.webp"]`)).toHaveCount(1);
+    await expect(page.getByRole('button', { name: new RegExp(`^${name} (Wearing|Carrying)`) })).toBeVisible();
   }
-  await page.getByRole('button', { name: /^Crossbow/ }).click();
-  await expect(page.locator('svg image')).toHaveCount(0);
+  expect(savedGear()).toEqual({ head: 'head-kettle-hat', body: 'body-brigandine', gloves: 'gloves-patched-gloves', boots: 'boots-riding-boots', weapon: 'weapon-hatchet' });
+  for (const url of ['/shop', '/', '/hero']) {
+    await page.goto(url);
+    for (const file of ['kettle-hat.webp', 'brigandine-', 'riding-boots.webp', 'patched-gloves-open.webp', 'patched-gloves-hold.webp', 'hatchet.webp']) await expect(page.locator(`svg image[href^="/shop/gemini/${file}"]`)).toHaveCount(1);
+  }
 });

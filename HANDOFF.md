@@ -227,6 +227,23 @@ there is no undo there; copy a file before big changes, as the `*_roundN.cjs` fi
   `hero_gear_round14.cjs`. `npm run check` and the shop e2e tests pass. Committed and pushed.
   Still waiting on the owner: coin rescale and prices, then moving pieces into `STOCK`.
 
+- 18 Dec, owner said **yes to the coins and prices**: 1 coin per 2 XP, and the price tiers
+  in `shop.ts`. All 15 Gemini pieces moved from the test tab (gone) into the real shelves:
+  81 items. `geminiTest.ts` became `painted.ts`; `gearArt` moved to `dress.ts` and now
+  takes the sex; the hero page and `/hero` draw painted pieces too. The owner had spent
+  2,250 old coins, so purchases before the change count half (`paidFor`); the save itself
+  was not edited. To add a painted piece: cut it out, copy it to `public/shop/gemini`,
+  add it to `PAINTED` and `STOCK`, and raise the count in `shop.test.ts`.
+
+- 18 Dec, fourth Gemini batch, straight onto the shelves (87 items): leather apron, foot
+  wraps, ankle boots, riding boots, patched gloves, polished gauntlets. First painted boots
+  and gloves: cut with `cut-trace.py` in `~/Documents/gemini-kit` (outlines traced by hand).
+  Not committed yet, like the coin and price change.
+- 18 Dec, full e2e run after the shop change: 46 of 47 pass. `quests.spec.ts:73` ("edits a
+  quest in place") fails every time, and also on commit 60716f5 before this change: after
+  saving, focus doesn't return to the edit button (`QuestLog.tsx:120`). Old quests page
+  only (`/old`), not fixed.
+
 ## The owner's feedback on headwear (18 Dec)
 
 Their words, summarised:

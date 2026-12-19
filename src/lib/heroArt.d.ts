@@ -14,12 +14,16 @@ export interface HeroArt {
   mark?: number;
   /** Pieces by name (`art` in lib/game/shop.ts); what's left out keeps the starting clothes. An unknown name throws. */
   wear?: { head?: string; body?: string; gloves?: string; boots?: string; weapon?: string };
-  /** A painted chest piece, as SVG from our own code, worn instead of a drawn one (lib/game/geminiTest.ts). */
+  /** A painted chest piece, as SVG from our own code, worn instead of a drawn one (lib/game/painted.ts). '{skin}' becomes the hero's own colour. */
   paint?: string;
   /** A painted weapon, the same way: drawn under the fingers of `wear.weapon` 'grip' (straight) or 'slant' (axes). */
   held?: string;
   /** A painted helmet, the same way, for `wear.head` 'painted'. */
   topped?: string;
+  /** Painted boots, instead of drawn ones. */
+  shod?: string;
+  /** Painted gloves: the open and the closed hand ('{skin}' becomes the hero's own colour), the colour of our fist in them, and whether its fingers are bare. */
+  gloved?: { open: string; hold: string; hand: string; bare?: boolean };
   cloth?: { shirt?: string; dress?: string };
 }
 /** The inside of an <svg> whose viewBox is `heroView(...)`. */

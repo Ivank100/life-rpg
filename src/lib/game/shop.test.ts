@@ -1,13 +1,15 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { hero } from '@/lib/heroArt';
-import { findItem, gearArt, itemPicture, purse, readGear, SETS, SHOP, SLOTS } from './shop';
+import { gearArt, gearView } from './dress';
+import { PAINTED } from './painted';
+import { coinsFor, findItem, itemPicture, paidFor, purse, readGear, SETS, SHOP, SLOTS } from './shop';
 
 describe('the shop', () => {
-  it('sells 66 items with their own ids and names, the cheapest first', () => {
-    expect(SHOP).toHaveLength(66);
-    expect(new Set(SHOP.map((i) => i.id)).size).toBe(66);
-    expect(new Set(SHOP.map((i) => i.name)).size).toBe(66);
+  it('sells 87 items with their own ids and names, the cheapest first', () => {
+    expect(SHOP).toHaveLength(87);
+    expect(new Set(SHOP.map((i) => i.id)).size).toBe(87);
+    expect(new Set(SHOP.map((i) => i.name)).size).toBe(87);
     for (const slot of SLOTS) {
       const prices = SHOP.filter((i) => i.slot === slot).map((i) => i.price);
       expect(prices).toEqual([...prices].sort((a, b) => a - b));
@@ -25,7 +27,9 @@ describe('the shop', () => {
       const plain = hero({ sex });
       for (const item of SHOP) {
         expect(existsSync(`public${itemPicture(item, sex)}`), itemPicture(item, sex)).toBe(true);
-        const svg = hero({ sex, wear: gearArt({ [item.slot]: item.id }) });
+        const svg = hero({ sex, ...gearArt({ [item.slot]: item.id }, sex) });
+        for (const [, file] of svg.matchAll(/<image href="([^"]+)"/g)) expect(existsSync(`public${file}`), file).toBe(true);
+        expect(svg.includes('<image')).toBe(item.art in PAINTED);
         expect(svg).not.toBe(plain);
         expect(svg).not.toMatch(/undefined|NaN/);
       }
@@ -42,13 +46,37 @@ describe('gear', () => {
   });
 
   it('turns into names for the drawing', () => {
-    expect(gearArt({ head: 'head-crown', weapon: 'weapon-tome' })).toEqual({ head: 'crown', weapon: 'tome' });
-    expect(gearArt({})).toEqual({});
+    expect(gearArt({ head: 'head-crown', weapon: 'weapon-tome' }, 'm')).toEqual({ wear: { head: 'crown', weapon: 'tome' } });
+    expect(gearArt({}, 'm')).toEqual({ wear: {} });
+  });
+
+  it('mixes painted and drawn pieces', () => {
+    const art = gearArt({ head: 'head-kettle-hat', body: 'body-brigandine', boots: 'boots-ranger', weapon: 'weapon-hatchet' }, 'f');
+    expect(art.wear).toEqual({ head: 'painted', boots: 'ranger', weapon: 'slant' });
+    expect(art.paint).toContain('brigandine-f.webp');
+    expect(art.topped).toContain('kettle-hat.webp');
+    expect(art.held).toContain('translate(7.2 0)');
+    const worn = gearArt({ body: 'body-leather-apron', gloves: 'gloves-patched-gloves', boots: 'boots-riding-boots' }, 'f');
+    expect(worn.shod).toContain('riding-boots.webp');
+    expect(worn.gloved?.hold).toContain('patched-gloves-hold.webp');
+    expect(hero({ sex: 'f', skin: '#123456', ...worn })).not.toContain('{skin}');
+  });
+
+  it('widens the picture for weapons that reach far out', () => {
+    expect(gearView({ weapon: 'weapon-crossbow' })[2]).toBeGreaterThan(gearView({ weapon: 'weapon-studded-club' })[2]);
+    expect(gearView({})).toEqual([36, -30, 328, 846]);
   });
 });
 
 it('never shows less than an empty purse', () => {
-  expect(purse(500, 200)).toBe(300);
+  expect(purse(500, 200)).toBe(50);
   expect(purse(100, 200)).toBe(0);
   expect(findItem('nothing')).toBeUndefined();
+});
+
+it('pays a coin for two XP, and halves what was bought before that', () => {
+  expect(coinsFor(2000)).toBe(1000);
+  expect(coinsFor(25)).toBe(12);
+  expect(paidFor(400, new Date('2026-12-17'))).toBe(200);
+  expect(paidFor(400, new Date('2026-12-19'))).toBe(400);
 });

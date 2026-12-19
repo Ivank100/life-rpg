@@ -131,7 +131,8 @@ export const skillSteps = sqliteTable(
 
 /**
  * Items bought in the shop, one row each. Item ids are in lib/game/shop.ts. The price is kept as it was paid, so
- * changing prices later never changes what's in the purse: coins are what was earned minus what was paid.
+ * changing prices later never changes what's in the purse: coins are what was earned minus what was paid
+ * (`paidFor` in shop.ts halves what was bought with the old, smaller coins).
  */
 export const ownedItems = sqliteTable('owned_items', {
   item: text('item').primaryKey(),
