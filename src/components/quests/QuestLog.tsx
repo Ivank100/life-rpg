@@ -1,6 +1,6 @@
 'use client';
 
-import { useOptimistic, useRef, useState, useTransition } from 'react';
+import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react';
 import type { ActionResult } from '@/lib/actionResult';
 import type { QuestDraft, QuestKind } from '@/lib/game/quests';
 import type { QuestView } from '@/lib/game/sheet';
@@ -55,6 +55,8 @@ export function QuestLog({ dayTitle, dailies, openQuests, levels, className }: Q
   const [editingId, setEditingId] = useState<string | null>(null);
   // The quest whose seal was just stamped, so only that one animates.
   const [stampedId, setStampedId] = useState<string | null>(null);
+  // The quest whose edit button gets keyboard focus back once its editor is gone.
+  const refocusId = useRef<string | null>(null);
   const tempIds = useRef(0);
   const toast = useToast();
 
@@ -116,10 +118,17 @@ export function QuestLog({ dayTitle, dailies, openQuests, levels, className }: Q
   }
 
   function closeEditor(id: string) {
+    refocusId.current = id;
     setEditingId(null);
-    // Put keyboard focus back on the quest's edit button.
-    requestAnimationFrame(() => document.getElementById(editButtonId(id))?.focus());
   }
+
+  // An effect, not requestAnimationFrame: after a save React may draw the row later than
+  // the next frame, and the edit button doesn't exist until it does.
+  useEffect(() => {
+    const id = refocusId.current;
+    refocusId.current = null;
+    if (id && editingId === null) document.getElementById(editButtonId(id))?.focus();
+  }, [editingId]);
 
   // No dragging while a change is saving, or while a new quest has only a temporary id.
   const hasUnsavedRows = lists.daily.some((q) => q.pending) || lists.once.some((q) => q.pending);
