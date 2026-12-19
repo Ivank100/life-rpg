@@ -36,6 +36,7 @@ export interface ShopItem {
  */
 const STOCK: Readonly<Record<Slot, readonly (readonly [art: string, name: string, price: number])[]>> = {
   head: [
+    ['ragged-hood', 'Ragged hood', 25],
     ['ranger', 'Archer’s leather cap', 50],
     ['kettle-hat', 'Kettle hat', 125],
     ['shadow', 'Nightblade coif', 300],
@@ -52,6 +53,7 @@ const STOCK: Readonly<Record<Slot, readonly (readonly [art: string, name: string
   ],
   body: [
     ['leather-apron', 'Leather apron', 50],
+    ['pilgrims-habit', 'Pilgrim’s habit', 50],
     ['quilted-jack', 'Quilted jack', 75],
     ['brigandine', 'Leather brigandine', 100],
     ['ranger', 'Forest jerkin', 150],
@@ -107,6 +109,7 @@ const STOCK: Readonly<Record<Slot, readonly (readonly [art: string, name: string
   ],
   weapon: [
     ['strap-club', 'Club with a strap', 25],
+    ['shepherds-crook', 'Shepherd’s crook', 25],
     ['studded-club', 'Studded club', 50],
     ['hatchet', 'Hatchet', 50],
     ['rusty-sword', 'Rusty sword', 75],

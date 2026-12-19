@@ -23,7 +23,7 @@ export function gearArt(gear: Gear, sex: Sex): Dressed {
     }
     const layer = paintedLayer(item.art, slot, sex);
     if (slot === 'head') {
-      dressed.wear.head = 'painted';
+      dressed.wear.head = painted.hood ? 'hooded' : 'painted';
       dressed.topped = layer;
     } else if (slot === 'weapon') {
       dressed.wear.weapon = painted.grip ?? 'grip';

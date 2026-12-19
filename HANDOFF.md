@@ -1,4 +1,4 @@
-# Handoff: where we left off (18 Dec 2026)
+# Handoff: where we left off (19 Dec 2026)
 
 This file is for any AI picking up this project (Claude, Gemini or another one). Read it
 first, then `CLAUDE.md`, which holds the full project rules, layout and the owner's past
@@ -243,6 +243,23 @@ there is no undo there; copy a file before big changes, as the `*_roundN.cjs` fi
   quest in place") fails every time, and also on commit 60716f5 before this change: after
   saving, focus doesn't return to the edit button (`QuestLog.tsx:120`). Old quests page
   only (`/old`), not fixed.
+
+- 19 Dec: the shop work above is committed (0ffd8f2), and the `quests.spec.ts:73` focus bug is fixed (02b1ac2).
+  Both pushed.
+- 19 Dec, fifth Gemini batch, on the shelves (90 items), committed and pushed:
+  Ragged hood (25), Pilgrim's habit (50), Shepherd's crook (25). Cut with `cut-outline.py` in
+  `~/Documents/gemini-kit`. The hood uses a new head, `hooded` (`hood: true` in `painted.ts`), showing the
+  hero's own hair and neck; its cape lies over any chest piece. Positions on the head: the drawing moves the head
+  down about 18 units, painted pictures aren't moved, so convert before mixing them. Drawing saved as
+  `hero_gear_round16.cjs`. Pictures: `../reports/life-rpg-mockups/pilgrim-2026-12-19/`.
+- 19 Dec, headwear: crown, antlers, plague hat, wolf's head, plumed, horned, wyvern and winged helms and doom
+  crown redrawn so the head goes into them. **Mockup only, waiting for the owner's OK**: pictures in
+  `../reports/life-rpg-mockups/headwear-2026-12-19/` (`close-1.png`, `close-2.png`), drawing in
+  `hero_gear_heads_draft.cjs`. When approved: run `apply.py` there to rebuild the draft from the current
+  `hero_gear.cjs`, copy it over, export drawing and pictures, run the tests.
+- 19 Dec, review of the shop found three small things, not fixed: painted gloves close beside the great axe's
+  leaning shaft (`weapon-wolf`); after undoing XP that was already spent, "You need N more coins" leaves out the
+  coins still owed; an old purchase with an odd price can lose one coin to rounding.
 
 ## The owner's feedback on headwear (18 Dec)
 

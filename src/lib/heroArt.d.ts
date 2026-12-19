@@ -18,7 +18,7 @@ export interface HeroArt {
   paint?: string;
   /** A painted weapon, the same way: drawn under the fingers of `wear.weapon` 'grip' (straight) or 'slant' (axes). */
   held?: string;
-  /** A painted helmet, the same way, for `wear.head` 'painted'. */
+  /** A painted helmet, the same way, for `wear.head` 'painted' (a helmet) or 'hooded' (a hood). */
   topped?: string;
   /** Painted boots, instead of drawn ones. */
   shod?: string;

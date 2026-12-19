@@ -6,10 +6,10 @@ import { PAINTED } from './painted';
 import { coinsFor, findItem, itemPicture, paidFor, purse, readGear, SETS, SHOP, SLOTS } from './shop';
 
 describe('the shop', () => {
-  it('sells 87 items with their own ids and names, the cheapest first', () => {
-    expect(SHOP).toHaveLength(87);
-    expect(new Set(SHOP.map((i) => i.id)).size).toBe(87);
-    expect(new Set(SHOP.map((i) => i.name)).size).toBe(87);
+  it('sells 90 items with their own ids and names, the cheapest first', () => {
+    expect(SHOP).toHaveLength(90);
+    expect(new Set(SHOP.map((i) => i.id)).size).toBe(90);
+    expect(new Set(SHOP.map((i) => i.name)).size).toBe(90);
     for (const slot of SLOTS) {
       const prices = SHOP.filter((i) => i.slot === slot).map((i) => i.price);
       expect(prices).toEqual([...prices].sort((a, b) => a - b));
@@ -55,6 +55,7 @@ describe('gear', () => {
     expect(art.wear).toEqual({ head: 'painted', boots: 'ranger', weapon: 'slant' });
     expect(art.paint).toContain('brigandine-f.webp');
     expect(art.topped).toContain('kettle-hat.webp');
+    expect(gearArt({ head: 'head-ragged-hood' }, 'm').wear.head).toBe('hooded');
     expect(art.held).toContain('translate(7.2 0)');
     const worn = gearArt({ body: 'body-leather-apron', gloves: 'gloves-patched-gloves', boots: 'boots-riding-boots' }, 'f');
     expect(worn.shod).toContain('riding-boots.webp');
