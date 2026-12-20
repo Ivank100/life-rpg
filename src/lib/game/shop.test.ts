@@ -6,10 +6,10 @@ import { PAINTED } from './painted';
 import { coinsFor, findItem, itemPicture, paidFor, purse, readGear, SETS, SHOP, SLOTS } from './shop';
 
 describe('the shop', () => {
-  it('sells 90 items with their own ids and names, the cheapest first', () => {
-    expect(SHOP).toHaveLength(90);
-    expect(new Set(SHOP.map((i) => i.id)).size).toBe(90);
-    expect(new Set(SHOP.map((i) => i.name)).size).toBe(90);
+  it('sells 92 items with their own ids and names, the cheapest first', () => {
+    expect(SHOP).toHaveLength(92);
+    expect(new Set(SHOP.map((i) => i.id)).size).toBe(92);
+    expect(new Set(SHOP.map((i) => i.name)).size).toBe(92);
     for (const slot of SLOTS) {
       const prices = SHOP.filter((i) => i.slot === slot).map((i) => i.price);
       expect(prices).toEqual([...prices].sort((a, b) => a - b));

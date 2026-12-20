@@ -42,7 +42,7 @@ there is no undo there; copy a file before big changes, as the `*_roundN.cjs` fi
 
 ## Where things stand (20 Dec)
 
-- Branch `hero-journal`, everything committed and pushed. The shop sells 90 items; all tests passed on 19 Dec.
+- Branch `hero-journal`, everything committed and pushed. The shop sells 92 items; all tests passed on 20 Dec.
 - **Waiting for the owner: nine redrawn hats** (crown, antlers, plague hat, wolf's head, plumed, horned, wyvern and
   winged helms, doom crown). Mockups only: `close-1.png` and `close-2.png` in
   `../reports/life-rpg-mockups/headwear-2026-12-19/`. When approved: run `apply.py` there to rebuild

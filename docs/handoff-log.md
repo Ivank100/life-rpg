@@ -220,6 +220,8 @@ Add new finished work at the end of the progress log.
   axe moved 9 units into the hand, which also fixed painted gloves on it (`hero_gear_round18.cjs`).
 - 20 Dec, owner: both bows were held the wrong way round. They now curve away from him with the string on his side
   (`bow: true` in `WEAPON`; `hero_gear_round19.cjs`).
+- 20 Dec: sixth Gemini batch, two crossbows: Steel arbalest (850) and Dragonhead crossbow (2,400). Cut with
+  `cut-crossbow.py` in `~/Documents/gemini-kit`; the shop sells 92 items.
 
 ## The owner's feedback on headwear (18 Dec)
 
