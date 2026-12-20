@@ -587,8 +587,8 @@ export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86',
   const cuff = (y) => piece(`M84 ${y}H106L103 ${y + 18}H87Z`, GOLD, { depth: 0.3 });
   const WEAPON = (n) => ({
     // Nothing in the hand, closed as if holding something: a picture (the Gemini test) adds the weapon
-    // A painted weapon (`held`, an <image>) in a straight or a slanted fist
-    grip: () => ({ back: '', front: held }), slant: () => ({ back: '', front: held, slant: true }),
+    // A painted weapon (`held`, an <image>) in a straight or a slanted fist, or a tall one (a crook) that passes in front of the shoulder
+    grip: () => ({ back: '', front: held }), slant: () => ({ back: '', front: held, slant: true }), staff: () => ({ back: '', front: held, tall: true }),
     frostbite: () => ({ front: piece('M82 472L114 472L118 536L108 552L122 594L110 618L116 690L98 800L84 700L90 644L76 612L88 570L78 530Z', '#8fd0ee', { depth: 0.2, glow: '#9fe0ff' }) + `<path d="M82 472L98 472L98 800L84 700L90 644L76 612L88 570L78 530Z" fill="#e4f7ff" opacity=".7"/>` + pen('M98 480V780M98 552L108 552M98 570L88 570M98 618L110 618M98 644L90 644', 1.5, 0.55, '#3f7ba6') + piece('M92 398H104V462H92Z', '#e8e2d4', { depth: 0.1 }) + pen('M92 410L104 416M92 424L104 430M92 438L104 444', 1.8, 0.8, '#5f8fb4') + piece('M98 450L56 430L76 454L44 466L82 474L98 490L114 474L152 466L120 454L140 430Z', '#cdeefb', { depth: 0.3 }) + piece('M98 372L108 388L98 404L88 388Z', '#8fd0ee', { depth: 0.2 }) }),
     storm: () => {
       const bolt = piece('M86 130L52 96L66 92L38 40L80 80L68 86L92 116Z', '#e8b93c', { depth: 0.3 });
@@ -729,7 +729,9 @@ export function hero({ uid = 'h1', sex = 'm', style = 'story', skin = '#dcae86',
       const chin = head && head.hair === 'peek' && !noBeard && beard > 8 ? `<linearGradient id="${id}fade" gradientUnits="userSpaceOnUse" x1="0" y1="134" x2="0" y2="166"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}chin" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="500"><path d="M-99 -99H499V999H-99Z" fill="url(#${id}fade)"/></mask><g mask="url(#${id}chin)">${beards}</g>`.replace(/(id="|#)(h\d+c\d+)/g, '$1$2v') : '';
       figure = (head?.behind || '') + inHand(arms?.back) + slim(both((body.bare ? bare : arm) + (glove && !wide ? '' : tucked)) + (arms || gloved ? '' : hangHand(97, 402, palm) + back) + (arms?.other || gloved ? '' : other(hangHand(97, 402, palm) + back)) + legs(body.hose || C.hose, shod ? '' : body.boot || C.boot) + (shod ? side(shod) : '') + (wear.boots ? feet(BOOTS(wear.boots)) : '')) + (wide ? hands : '') + fit(body.low) + covered(backHair) + (paint ? neck + raw(paint.replaceAll('{skin}', skin)) : '') + slim(both(body.arms + (glove && !wide ? cuff : ''))) + (wide ? '' : hands) + (arms ? inHand(arms.front && held ? raw(arms.front) : arms.front) + (gloved && !arms.slant ? closed(worn.hold) : slim(arms.slant ? slantFist(palm, back, gloved?.bare ? skin : palm) : fist(97, 402, palm) + back)) : '') + (arms?.other ? inOther(arms.other) + (gloved ? closed(flip(worn.hold)) : slim(other(fist(97, 402, palm) + back))) : '')
         + fit(body.torso) + (paint ? '' : neck) + fit(body.collar) + fit(both(body.top)) + fit(body.last || '') + (head ? head.inside || '' : '') + (head && !['below', 'all'].includes(head.hair) || (W && HAIRS.f[cut] === 'Linen cap') ? '' : ear)
-        + (W ? covered(frontHair) + face + marks + covered(topHair) : face + (noBeard ? '' : beards) + covered(topHair) + covered(frontHair)) + hairIn + (head ? (head.shade || '') + head.over : '') + chin;
+        + (W ? covered(frontHair) + face + marks + covered(topHair) : face + (noBeard ? '' : beards) + covered(topHair) + covered(frontHair)) + hairIn + (head ? (head.shade || '') + head.over : '') + chin
+        // A tall painted weapon is held in front: what's above the hand goes over the shoulders, cape and sleeve too
+        + (arms?.tall ? raw(part(held, -99, 402)) : '');
     }
   }
   figure = bendAll(clips + figure, warp(S.body, W));

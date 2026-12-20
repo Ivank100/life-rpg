@@ -252,6 +252,8 @@ there is no undo there; copy a file before big changes, as the `*_roundN.cjs` fi
   hero's own hair and neck; its cape lies over any chest piece. Positions on the head: the drawing moves the head
   down about 18 units, painted pictures aren't moved, so convert before mixing them. Drawing saved as
   `hero_gear_round16.cjs`. Pictures: `../reports/life-rpg-mockups/pilgrim-2026-12-19/`.
+- 19 Dec, owner: the crook's top went behind the shoulder though he holds it in front. Fixed in `hero()`: a tall
+  painted weapon (`grip: 'staff'` in `painted.ts`) has the part above the hand drawn again last, over everything (`hero_gear_round17.cjs`).
 - 19 Dec, headwear: crown, antlers, plague hat, wolf's head, plumed, horned, wyvern and winged helms and doom
   crown redrawn so the head goes into them. **Mockup only, waiting for the owner's OK**: pictures in
   `../reports/life-rpg-mockups/headwear-2026-12-19/` (`close-1.png`, `close-2.png`), drawing in

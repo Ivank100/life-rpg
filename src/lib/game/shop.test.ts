@@ -56,6 +56,7 @@ describe('gear', () => {
     expect(art.paint).toContain('brigandine-f.webp');
     expect(art.topped).toContain('kettle-hat.webp');
     expect(gearArt({ head: 'head-ragged-hood' }, 'm').wear.head).toBe('hooded');
+    expect(gearArt({ weapon: 'weapon-shepherds-crook' }, 'm').wear.weapon).toBe('staff');
     expect(art.held).toContain('translate(7.2 0)');
     const worn = gearArt({ body: 'body-leather-apron', gloves: 'gloves-patched-gloves', boots: 'boots-riding-boots' }, 'f');
     expect(worn.shod).toContain('riding-boots.webp');

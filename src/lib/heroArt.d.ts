@@ -16,7 +16,7 @@ export interface HeroArt {
   wear?: { head?: string; body?: string; gloves?: string; boots?: string; weapon?: string };
   /** A painted chest piece, as SVG from our own code, worn instead of a drawn one (lib/game/painted.ts). '{skin}' becomes the hero's own colour. */
   paint?: string;
-  /** A painted weapon, the same way: drawn under the fingers of `wear.weapon` 'grip' (straight) or 'slant' (axes). */
+  /** A painted weapon, the same way: drawn under the fingers of `wear.weapon` 'grip' (straight), 'slant' (axes) or 'staff' (tall: in front of the shoulder). */
   held?: string;
   /** A painted helmet, the same way, for `wear.head` 'painted' (a helmet) or 'hooded' (a hood). */
   topped?: string;

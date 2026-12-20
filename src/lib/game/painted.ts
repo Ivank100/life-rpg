@@ -8,8 +8,8 @@ import type { Sex } from './look';
 import type { Slot } from './shop';
 
 export interface Painted {
-  /** How the hand closes round a weapon: straight unless it says slanted (axes). */
-  grip?: 'grip' | 'slant';
+  /** How the hand closes round a weapon: straight unless it says slanted (axes). A staff is straight too, and passes in front of the shoulder. */
+  grip?: 'grip' | 'slant' | 'staff';
   /** A hood rather than a helmet: open down to the collar, with the hero's own hair and neck in it. */
   hood?: boolean;
   /** Reaches out so far that the hero's picture has to be wider. */
@@ -42,7 +42,7 @@ export const PAINTED: Readonly<Record<string, Painted>> = {
   'crystal-sword': {},
   'leather-apron': { neck: 'M162.5 175.3L166.4 174.2L173.0 174.6L200.0 191.0L228.5 174.6L231.5 174.2L238.3 175.3L227.9 186.3L222.4 192.9L208.7 195.1L207.0 204.4L202.6 215.4L198.8 218.2L193.8 216.0L189.5 204.4L187.3 194.5L180.7 195.1L173.0 189.1L168.0 186.9Z' },
   'pilgrims-habit': { neck: 'M166 178L182 171H224L238 178L203 208Z' },
-  'shepherds-crook': {},
+  'shepherds-crook': { grip: 'staff' },
   'foot-wraps': {},
   'ankle-boots': {},
   'riding-boots': {},
