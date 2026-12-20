@@ -55,7 +55,6 @@ there is no undo there; copy a file before big changes, as the `*_roundN.cjs` fi
 
 ## Small known problems, not fixed
 
-- Painted gloves close beside the great axe's leaning shaft (`weapon-wolf`).
 - After undoing XP that was already spent, "You need N more coins" leaves out the coins still owed.
 - An old purchase with an odd price can lose one coin to rounding.
 

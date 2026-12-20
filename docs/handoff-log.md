@@ -215,6 +215,12 @@ Add new finished work at the end of the progress log.
   leaning shaft (`weapon-wolf`); after undoing XP that was already spent, "You need N more coins" leaves out the
   coins still owed; an old purchase with an odd price can lose one coin to rounding.
 
+- 20 Dec, owner: the great axe, sceptre and glaive also went behind the shoulder. All eight long drawn weapons (those
+  with `back` in `WEAPON`; also the trident, storm spear, scythe and both bows) now stand in front, like the crook, and the great
+  axe moved 9 units into the hand, which also fixed painted gloves on it (`hero_gear_round18.cjs`).
+- 20 Dec, owner: both bows were held the wrong way round. They now curve away from him with the string on his side
+  (`bow: true` in `WEAPON`; `hero_gear_round19.cjs`).
+
 ## The owner's feedback on headwear (18 Dec)
 
 Their words, summarised:
