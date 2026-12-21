@@ -5,6 +5,7 @@ import { cache } from 'react';
 import { boardStepsDone, chessRatings, onlineFinishedAt } from '@/db/chessStore';
 import { getDb } from '@/db/client';
 import { profile } from '@/db/schema';
+import { coinsFined } from '@/db/fineStore';
 import { coinsPaid, ownedIds } from '@/db/shopStore';
 import { doneSteps, lastTicks } from '@/db/skillStore';
 import { chessProgress, earnedIn, skillProgress } from '@/lib/game/achievements';
@@ -77,7 +78,7 @@ export const getHero = cache(async (): Promise<HeroData | null> => {
     done,
     chess: { online, board, level: chessLevel(online, board) },
     earned: new Map(earned),
-    coins: purse(hero.xp, coinsPaid(db)),
+    coins: purse(hero.xp, coinsPaid(db), coinsFined(db)),
     owned: [...owned],
     gear: readGear(row.gear, owned),
   };

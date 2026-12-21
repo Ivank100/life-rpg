@@ -7,6 +7,7 @@ import { boardStepsDone, chessRatings } from './chessStore';
 import type { DB } from './client';
 import { fail, ok, type StoreResult } from './result';
 import { ownedItems, profile } from './schema';
+import { coinsFined } from './fineStore';
 import { doneSteps } from './skillStore';
 
 const UNKNOWN = 'The shop doesn’t have that. Reload the page and try again.';
@@ -21,7 +22,7 @@ export const coinsPaid = (conn: Conn): number => conn.select().from(ownedItems).
 
 function coinsNow(conn: Conn): number {
   const { xp } = buildHero(doneSteps(conn), chessView(chessRatings(conn)).xp + boardView(boardStepsDone(conn)).xp);
-  return purse(xp, coinsPaid(conn));
+  return purse(xp, coinsPaid(conn), coinsFined(conn));
 }
 
 function changeGear(conn: Pick<DB, 'select' | 'update'>, change: (gear: Gear) => Gear): void {

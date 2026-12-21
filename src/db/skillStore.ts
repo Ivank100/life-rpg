@@ -4,6 +4,7 @@ import { and, asc, eq, inArray } from 'drizzle-orm';
 import { rewardFor, skillProgress, type Reward } from '@/lib/game/achievements';
 import { canUntick, findPath, isFinished, stepsToTick, type DoneSteps } from '@/lib/game/skills';
 import type { DB } from './client';
+import { fineSteps } from './fineStore';
 import { fail, ok, type StoreResult } from './result';
 import { skillSteps } from './schema';
 
@@ -48,14 +49,21 @@ export function tickStep(db: DB, pathId: string, step: number, now = new Date())
   });
 }
 
-export function untickSteps(db: DB, pathId: string, steps: number[]): StoreResult {
+export interface UntickReceipt {
+  /** Coins fined for steps ticked on an earlier day; 0 for a same-day undo. */
+  fined: number;
+}
+
+export function untickSteps(db: DB, pathId: string, steps: number[], now = new Date()): StoreResult<UntickReceipt> {
   const found = findPath(pathId);
   if (!found) return fail(STALE);
+  const { path } = found;
   return db.transaction((tx) => {
-    if (!canUntick(found.path, doneSteps(tx).get(pathId) ?? [], steps)) return fail(STALE);
-    tx.delete(skillSteps)
-      .where(and(eq(skillSteps.path, pathId), inArray(skillSteps.step, steps)))
-      .run();
-    return ok(null);
+    if (!canUntick(path, doneSteps(tx).get(pathId) ?? [], steps)) return fail(STALE);
+    const where = and(eq(skillSteps.path, pathId), inArray(skillSteps.step, steps));
+    const taken = tx.select({ step: skillSteps.step, doneAt: skillSteps.doneAt }).from(skillSteps).where(where).all();
+    const fined = fineSteps(tx, pathId, taken.map((t) => ({ ...t, xp: path.steps[t.step - 1]?.xp ?? 0 })), now);
+    tx.delete(skillSteps).where(where).run();
+    return ok({ fined });
   });
 }

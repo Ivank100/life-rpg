@@ -2,6 +2,7 @@
 
 import { useTransition } from 'react';
 import { tickStepAction, untickStepsAction } from '@/server/actions/skills';
+import { finedNote } from '@/lib/game/shop';
 import { useRewards } from '../achievements/Rewards';
 
 const OFFLINE = 'Couldn’t reach the journal. Check that the app is running, then try again.';
@@ -18,7 +19,7 @@ export function useSteps(pathId: string, wait = 0) {
     startTransition(async () => {
       try {
         const r = await untickStepsAction(pathId, steps);
-        note(r.ok ? (steps.length === 1 ? 'Took back 1 step' : `Took back ${steps.length} steps`) : r.error);
+        note(r.ok ? `${steps.length === 1 ? 'Took back 1 step' : `Took back ${steps.length} steps`}${finedNote(r.data.fined)}` : r.error);
       } catch {
         note(OFFLINE);
       }

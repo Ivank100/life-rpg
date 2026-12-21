@@ -35,7 +35,7 @@ export async function completeBoardStepAction(step: unknown): Promise<ActionResu
   return { ok: true, data: result.value };
 }
 
-export async function undoBoardStepAction(step: unknown): Promise<ActionResult<{ step: number }>> {
+export async function undoBoardStepAction(step: unknown): Promise<ActionResult<{ step: number; fined: number }>> {
   if (!isBoardStep(step)) return BAD_REQUEST;
   backupBeforeChange();
   const result = undoBoardStep(getDb(), step);

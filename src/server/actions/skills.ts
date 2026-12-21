@@ -2,7 +2,7 @@
 /** Server Actions for the skill paths (public POST endpoints, so they check their input). */
 import { refresh } from 'next/cache';
 import { backupBeforeChange, getDb } from '@/db/client';
-import { tickStep, untickSteps, type TickReceipt } from '@/db/skillStore';
+import { tickStep, untickSteps, type TickReceipt, type UntickReceipt } from '@/db/skillStore';
 import type { ActionResult } from '@/lib/actionResult';
 import { findPath } from '@/lib/game/skills';
 
@@ -20,12 +20,12 @@ export async function tickStepAction(pathId: unknown, step: unknown): Promise<Ac
   return { ok: true, data: result.value };
 }
 
-export async function untickStepsAction(pathId: unknown, steps: unknown): Promise<ActionResult> {
+export async function untickStepsAction(pathId: unknown, steps: unknown): Promise<ActionResult<UntickReceipt>> {
   const found = findPath(pathId);
   if (!found || !Array.isArray(steps) || steps.length > found.path.steps.length || !steps.every(isStep)) return BAD_REQUEST;
   backupBeforeChange();
   const result = untickSteps(getDb(), found.path.id, steps);
   if (!result.ok) return result;
   refresh();
-  return { ok: true, data: null };
+  return { ok: true, data: result.value };
 }

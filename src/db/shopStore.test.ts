@@ -4,7 +4,13 @@ import { openDb, type DB } from './client';
 import { saveHero } from './heroStore';
 import { ownedItems, profile } from './schema';
 import { buyItem, coinsPaid, ownedIds, takeOff, wearItem } from './shopStore';
-import { tickStep, untickSteps } from './skillStore';
+import { coinsFined } from './fineStore';
+import { findItem, purse } from '@/lib/game/shop';
+import { buildHero } from '@/lib/game/skills';
+import { doneSteps, tickStep, untickSteps } from './skillStore';
+
+const SHOP_PRICE = (id: string) => findItem(id)?.price ?? NaN;
+const coinsNow = () => purse(buildHero(doneSteps(db), 0).xp, coinsPaid(db), coinsFined(db));
 
 let db: DB;
 beforeEach(() => {
@@ -37,6 +43,25 @@ describe('buying', () => {
     expect(ownedIds(db).has('boots-ranger')).toBe(true);
     tickStep(db, 'first-aid', 1);
     expect(buyItem(db, 'gloves-ranger').ok).toBe(false);
+  });
+
+  it('counts the debt in what is missing', () => {
+    const monday = new Date('2026-12-21T05:00:00Z'); // noon in Bangkok
+    tickStep(db, 'first-aid', 2, monday);
+    expect(buyItem(db, 'boots-ranger', monday).ok).toBe(true); // 25 coins
+    untickSteps(db, 'first-aid', [1, 2], monday); // the same day: no fine, but the 25 spent are owed
+    expect(coinsNow()).toBe(-25);
+    expect(buyItem(db, 'gloves-ranger')).toEqual({ ok: false, error: `You need ${SHOP_PRICE('gloves-ranger') + 25} more coins for that.` });
+  });
+
+  it('fines a step taken back on a later day, by the hero’s own calendar', () => {
+    tickStep(db, 'first-aid', 1, new Date('2026-12-21T16:30:00Z')); // 23:30 in Bangkok
+    const late = untickSteps(db, 'first-aid', [1], new Date('2026-12-21T17:30:00Z')); // 00:30 the next day there
+    expect(late).toEqual({ ok: true, value: { fined: 6 } }); // half of 12 coins
+    expect(coinsFined(db)).toBe(6);
+    expect(coinsNow()).toBe(-6);
+    tickStep(db, 'first-aid', 1, new Date('2026-12-22T03:00:00Z'));
+    expect(untickSteps(db, 'first-aid', [1], new Date('2026-12-22T09:00:00Z'))).toEqual({ ok: true, value: { fined: 0 } });
   });
 
   it('counts half of what was paid before coins were halved', () => {

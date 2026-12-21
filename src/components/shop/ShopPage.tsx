@@ -117,7 +117,7 @@ export function ShopPage({ name, look, gear, owned, coins }: Props) {
             <Back href="/">Hero</Back>
             <h1>Shop</h1>
             <p className={styles.purse}>
-              <Coin /> {amount(coins)}
+              <Coin /> {coins < 0 ? `owes ${amount(-coins)}` : amount(coins)}
               <span className="sr-only"> coins</span>
             </p>
           </header>

@@ -140,6 +140,18 @@ export const ownedItems = sqliteTable('owned_items', {
   boughtAt: integer('bought_at', { mode: 'timestamp_ms' }).notNull(),
 });
 
+/**
+ * Fines for taking back a step on a later day than it was ticked (the owner's rule, 21 Dec): half the step's coins.
+ * An event log like the rest; the purse subtracts them, so it can fall into debt.
+ */
+export const fines = sqliteTable('fines', {
+  id: text('id').primaryKey(),
+  path: text('path').notNull(),
+  step: integer('step').notNull(),
+  coins: integer('coins').notNull(),
+  at: integer('at', { mode: 'timestamp_ms' }).notNull(),
+});
+
 export type ProfileRow = typeof profile.$inferSelect;
 export type QuestRow = typeof quests.$inferSelect;
 export type CompletionRow = typeof completions.$inferSelect;

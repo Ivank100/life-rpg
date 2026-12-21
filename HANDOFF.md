@@ -51,15 +51,34 @@ there is no undo there; copy a file before big changes, as the `*_roundN.cjs` fi
   scripts in `~/Documents/gemini-kit` (`cut-outline.py` is the newest), put it in `public/shop/gemini`, `PAINTED` and
   `STOCK`, raise the count in `shop.test.ts`, and look at it on the man and the woman, with drawn **and** painted
   chest pieces. Tall weapons need `grip: 'staff'`, hoods `hood: true`. Variety is wanted: don't trim similar pieces.
-- Only start agents when the owner asks for them, and say first what each would do (they use up the weekly limit).
+- Only start agents when the owner asks for them, or for a skill built around them (deep-research); say what each would do.
 
-## Small known problems, not fixed
+## Coins and undo (21 Dec, built, not committed)
 
-- After undoing XP that was already spent, "You need N more coins" leaves out the coins still owed.
-- An old purchase with an odd price can lose one coin to rounding.
+- The owner's rule: a step taken back on the day it was ticked costs nothing; on a later day (the hero's calendar) it
+  costs a fine of half the step's coins, rounded up (`fineFor` in `shop.ts`, `fines` table, migration 0007). The hero
+  keeps what they bought; the purse can go below zero and reads "owes N coins". The undo note names the fine.
+- Old purchases with odd prices now round down (in the hero's favour). Chess rating undo has no fine (it's only the
+  instant Undo after logging).
+- Not done: a warning *before* a fined undo (the note only comes after).
 
 ## Other open items (after the headwear)
 
+- Owner (21 Dec): the old version (quests, pillars, history) is to be deleted; not done yet.
+- **New paths (20 Dec), waiting for the owner's picks, nothing built:** research report in
+  `../reports/life-rpg-research/reports/What self improvement apps teach.md`. The owner likes Cooking best; proposed as
+  25 dishes in three any-order paths. Also suggested: Hiking or Jump rope, Memory, Home repairs, an instrument.
+  Second report, `Skills people wish they learned.md` beside it: after Cooking it suggests an instrument, Home (repairs,
+  mending), Money without amounts, People (set acts), and easier first steps in Swimming. Ticks are saved by step number,
+  so adding steps at the front of a path needs the saved ones moved too.
+- **Cooking prototype, second try (20 Dec): the owner likes the look and the idea; not yet asked to build it in.** The first (ten vague feats, feast table) was
+  rejected: unclear, too much text, not a book. Now a real medieval cookbook that teaches everyday cooking: six chapters
+  (Breakfast, Soups, Pasta, Meat and fish, Rice and vegetables, Desserts), each with four named dishes from Easy to Hard, a
+  full recipe per dish, pages that turn, one page at a time on a phone. Pictures are 14th-15th century Tacuinum sanitatis
+  miniatures (public domain, `miniatures/sources.json`). Recipes are written for the owner's kitchen: air fryer, oven, pans,
+  pot, microwave, whisk, and a plastic stand blender (never anything hot in it); no scale, thermometer or rolling pin. Not test-cooked.
+  `../reports/life-rpg-mockups/cooking-2026-12-20/cookbook.html` (edit `book.html` / `recipes.js`, run `node build.cjs`).
+- Owner's rule (20 Dec): no microtransactions or paid content, ever. It's for people, not for profit.
 - Quests: the owner hasn't decided what happens to the old quests (`/old`).
 - Pictures for single exercises.
 - Daily-login coins are on hold (owner's call).

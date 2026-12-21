@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { preload } from 'react-dom';
 import { BOARD_STEPS, type BoardView } from '@/lib/game/chess';
+import { finedNote } from '@/lib/game/shop';
 import { completeBoardStepAction, undoBoardStepAction } from '@/server/actions/chess';
 import type { EarnedView } from '@/server/hero';
 import { useRewards } from '../achievements/Rewards';
@@ -23,7 +24,7 @@ export function BoardChess({ board, earned }: { board: BoardView; earned?: Earne
     startTransition(async () => {
       try {
         const r = await undoBoardStepAction(step);
-        note(r.ok ? `Took back “${BOARD_STEPS[step - 1].goal}”` : r.error);
+        note(r.ok ? `Took back “${BOARD_STEPS[step - 1].goal}”${finedNote(r.data.fined)}` : r.error);
       } catch {
         note(OFFLINE);
       }

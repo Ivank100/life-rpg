@@ -153,11 +153,26 @@ export const coinsFor = (xp: number) => Math.floor(xp / 2);
 /** When one coin for one XP became one for two. */
 const HALVED_AT = Date.UTC(2026, 11, 18, 10, 32);
 
-/** What a purchase takes from the purse. One made with the old coins counts half, as those coins now do. */
-export const paidFor = (price: number, boughtAt: Date) => (boughtAt.getTime() < HALVED_AT ? price / 2 : price);
+/** What a purchase takes from the purse. One made with the old coins counts half, as those coins now do, rounded in the hero's favour. */
+export const paidFor = (price: number, boughtAt: Date) => (boughtAt.getTime() < HALVED_AT ? Math.floor(price / 2) : price);
 
-/** What's in the purse. Taking a step back after spending its coins leaves it empty, never below. */
-export const purse = (xp: number, paid: number) => Math.max(0, Math.floor(coinsFor(xp) - paid));
+/**
+ * The fine for taking back a step (the owner's rule, 21 Dec): nothing on the day it was ticked, so a misclick
+ * costs nothing; on any later day, half the coins the step brought, rounded up.
+ */
+export const fineFor = (stepXp: number, tickedOn: string, today: string) => (tickedOn === today ? 0 : Math.ceil(coinsFor(stepXp) / 2));
+
+/**
+ * What's in the purse. Below zero is a debt: taking back steps whose coins were spent, or a fine, keeps the
+ * items but leaves the hero owing, and new coins pay that off first.
+ */
+export const purse = (xp: number, paid: number, fined = 0) => coinsFor(xp) - paid - fined;
+
+/** The purse in words: "12 coins", or "owes 40 coins" in debt. */
+export const purseWords = (coins: number) => `${coins < 0 ? 'owes ' : ''}${Math.abs(coins).toLocaleString('en-US')} ${Math.abs(coins) === 1 ? 'coin' : 'coins'}`;
+
+/** Added to the note after an undo, so a fine is never a surprise found later in the purse. */
+export const finedNote = (fined: number) => (fined > 0 ? `, fined ${fined} ${fined === 1 ? 'coin' : 'coins'} for an earlier day` : '');
 
 /** What the hero wears from the shop: an item's id for each slot that isn't empty. */
 export type Gear = Partial<Record<Slot, string>>;

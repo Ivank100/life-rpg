@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ACHIEVEMENT_IDS } from '@/lib/game/achievements';
 import { lookArt, type HeroLook } from '@/lib/game/look';
 import { gearArt, gearView } from '@/lib/game/dress';
-import type { Gear } from '@/lib/game/shop';
+import { purseWords, type Gear } from '@/lib/game/shop';
 import type { HeroView } from '@/lib/game/skills';
 import { hero as drawHero } from '@/lib/heroArt';
 import { Seal } from '../achievements/Plaque';
@@ -42,9 +42,7 @@ export function HeroScene({ name, look, gear, hero, earned, coins }: HeroScenePr
               <Coin />
             </span>
             <strong>Shop</strong>{' '}
-            <span>
-              {coins.toLocaleString('en-US')} {coins === 1 ? 'coin' : 'coins'}
-            </span>
+            <span>{purseWords(coins)}</span>
           </Link>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { and, asc, count, eq, gte, sql } from 'drizzle-orm';
 import { chessProgress, rewardFor, type Reward } from '@/lib/game/achievements';
 import { BOARD_STEPS, boardView, CHESS_STEPS, chessView, isRating, MAX_RATING, MIN_RATING } from '@/lib/game/chess';
 import type { DB } from './client';
+import { fineSteps } from './fineStore';
 import { fail, ok, type StoreResult } from './result';
 import { ratingLogs, skillSteps } from './schema';
 
@@ -90,13 +91,14 @@ export function completeBoardStep(db: DB, step: number, now = new Date()): Store
   });
 }
 
-/** Take back the last step ticked over the board. */
-export function undoBoardStep(db: DB, step: number): StoreResult<{ step: number }> {
+/** Take back the last step ticked over the board, with a fine if it was ticked on an earlier day. */
+export function undoBoardStep(db: DB, step: number, now = new Date()): StoreResult<{ step: number; fined: number }> {
   return db.transaction((tx) => {
     if (step < 1 || step !== boardStepsDone(tx)) return fail('Only the last step can be taken back.');
-    tx.delete(skillSteps)
-      .where(and(eq(skillSteps.path, BOARD), eq(skillSteps.step, step)))
-      .run();
-    return ok({ step });
+    const where = and(eq(skillSteps.path, BOARD), eq(skillSteps.step, step));
+    const taken = tx.select({ step: skillSteps.step, doneAt: skillSteps.doneAt }).from(skillSteps).where(where).all();
+    const fined = fineSteps(tx, BOARD, taken.map((t) => ({ ...t, xp: BOARD_STEPS[t.step - 1]?.xp ?? 0 })), now);
+    tx.delete(skillSteps).where(where).run();
+    return ok({ step, fined });
   });
 }

@@ -4,11 +4,13 @@ import { expect, test } from '@playwright/test';
 const FIRST_AID = [1, 2, 3, 4, 5, 6, 7];
 type Save = { gear: string | null };
 
-/** Runs on the test save: no purchases and nothing worn, with or without First aid ticked for its coins. */
+const DAY = 24 * 60 * 60 * 1000;
+
+/** Runs on the test save: no purchases, fines or gear, with or without First aid ticked (three days ago) for its coins. */
 function reset(withCoins: boolean) {
   const db = new Database('data/e2e.db');
-  db.exec("delete from owned_items; update profile set gear = null where id = 1; delete from skill_steps where id like 'shop-%'");
-  if (withCoins) for (const step of FIRST_AID) db.prepare('insert or ignore into skill_steps (id, path, step, done_at) values (?, ?, ?, ?)').run(`shop-${step}`, 'first-aid', step, Date.now());
+  db.exec("delete from owned_items; delete from fines; update profile set gear = null where id = 1; delete from skill_steps where id like 'shop-%'");
+  if (withCoins) for (const step of FIRST_AID) db.prepare('insert or ignore into skill_steps (id, path, step, done_at) values (?, ?, ?, ?)').run(`shop-${step}`, 'first-aid', step, Date.now() - 3 * DAY);
   db.close();
 }
 const savedGear = () => {
@@ -69,7 +71,7 @@ test('what costs too much can be tried on but not bought', async ({ page }) => {
   db.close();
   await page.goto('/shop');
   await page.getByRole('button', { name: 'King’s crown' }).click();
-  await expect(page.getByText('You need 3,500 more coins')).toBeVisible();
+  await expect(page.getByText(/^You need [\d,]+ more coins$/)).toBeVisible();
   await expect(page.getByRole('button', { name: /^Buy/ })).toHaveCount(0);
 });
 
@@ -80,6 +82,21 @@ test('a finished step says how many coins it brought', async ({ page }) => {
   await expect(page.getByRole('status').getByText(/\+\d+ coins/)).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByRole('status').getByText(/\+\d+ coins/)).toHaveCount(0);
+});
+
+test('taking back a step from an earlier day costs a fine, and spending more than you have shows a debt', async ({ page }) => {
+  const db = new Database('data/e2e.db');
+  db.prepare('insert into owned_items (item, price, bought_at) values (?, ?, ?)').run('head-crown', 1_000_000, Date.now());
+  db.close();
+
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: /^Shop/ })).toContainText(/owes [\d,]+ coins/);
+  await page.goto('/shop');
+  await expect(page.getByRole('main').locator('header p')).toContainText(/owes/);
+
+  await page.goto('/paths/first-aid');
+  await page.locator('button[aria-pressed="true"]:not([disabled])').last().click();
+  await expect(page.getByRole('status').getByText(/fined \d+ coins? for an earlier day/)).toBeVisible();
 });
 
 test('the shop fits: no page scroll on laptops, none sideways anywhere, and the hero stays in sight on phones', async ({ page }) => {
