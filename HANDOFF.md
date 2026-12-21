@@ -42,7 +42,7 @@ there is no undo there; copy a file before big changes, as the `*_roundN.cjs` fi
 
 ## Where things stand (20 Dec)
 
-- Branch `hero-journal`, everything committed and pushed. The shop sells 92 items; all tests passed on 20 Dec.
+- Branch `hero-journal`, everything committed and pushed (21 Dec). The shop sells 92 items; all tests passed on 20 Dec.
 - **Waiting for the owner: nine redrawn hats** (crown, antlers, plague hat, wolf's head, plumed, horned, wyvern and
   winged helms, doom crown). Mockups only: `close-1.png` and `close-2.png` in
   `../reports/life-rpg-mockups/headwear-2026-12-19/`. When approved: run `apply.py` there to rebuild
@@ -53,7 +53,7 @@ there is no undo there; copy a file before big changes, as the `*_roundN.cjs` fi
   chest pieces. Tall weapons need `grip: 'staff'`, hoods `hood: true`. Variety is wanted: don't trim similar pieces.
 - Only start agents when the owner asks for them, or for a skill built around them (deep-research); say what each would do.
 
-## Coins and undo (21 Dec, built, not committed)
+## Coins and undo (21 Dec, built and pushed)
 
 - The owner's rule: a step taken back on the day it was ticked costs nothing; on a later day (the hero's calendar) it
   costs a fine of half the step's coins, rounded up (`fineFor` in `shop.ts`, `fines` table, migration 0007). The hero
